@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.23.0" date="2026-11-29">
+      <description>
+        <p>Supports already placed can keep their sizes, so stronger ones can be added by hand without changing the rest. Arrange the selection packs only the chosen models and leaves the others in place. Drain holes now show in the 3D view and the preview, and the Shift-drag selection box is visible again. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.23.0</url>
+    </release>
     <release version="0.22.0" date="2026-11-27">
       <description>
         <p>The window gets the look and menus of the other Craft apps: the right-click menus work like the menu bar, and the keyboard shortcut list changes one key at a time and records combinations such as Ctrl+Shift+F whole. Saving the same plate twice gives the same file, and printer instructions are unchanged.</p>
