@@ -893,6 +893,31 @@ mod tests {
     }
 
     #[test]
+    fn drain_hole_on_a_side_wall_shows_in_the_layer() {
+        // A drain hole clicked on the front of a block, the way the drain hole tool adds it.
+        let mut o = crate::scene::PlateObject::new("block", make_box(Vec3::splat(20.0)));
+        o.pos = Vec3::new(40.0, 40.0, 10.0);
+        o.drop_to_plate(0.0);
+        let (a, b) = o.world_bounds();
+        let front = Vec3::new((a.x + b.x) * 0.5, a.y, 10.0);
+        let inv = o.matrix().inverse();
+        o.holes.push(crate::scene::DrainHole { pos: inv.transform_point3(front).to_array(), normal: [0.0, -1.0, 0.0], diameter: 4.0 });
+        let r = slice(&job(o.world_mesh(), o.world_holes()), None, &Progress::default()).unwrap();
+        let spec = r.spec.clone().unwrap();
+        let layer = r.stats.iter().position(|s| (s.z - 10.0).abs() < 0.06).unwrap();
+        let mut px = vec![0u8; (spec.width * spec.height) as usize];
+        r.layers[layer].decode(&mut px);
+        let at = |x: f32, y: f32| {
+            let (u, v) = spec.to_px(x, y);
+            px[v as usize * spec.width as usize + u as usize]
+        };
+        // Dark in the hole, 2 mm into the wall; lit beside it and further in than the hole reaches.
+        assert_eq!(at(front.x, front.y + 2.0), 0, "the hole is cut");
+        assert_eq!(at(front.x + 5.0, front.y + 2.0), 255, "the wall beside it stays");
+        assert_eq!(at(front.x, front.y + o.hole_depth() + 1.0), 255, "the hole ends inside");
+    }
+
+    #[test]
     fn sealed_cavity_warns_and_drain_hole_clears_it() {
         let outer = make_box(Vec3::splat(30.0)).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, 0.0)));
         let cavity = hollow::hollow_cavity(

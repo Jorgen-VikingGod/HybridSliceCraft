@@ -1148,6 +1148,20 @@ impl App {
                     }
                 }
                 if self.resin() {
+                    // Drain holes as dark shafts, so they show on the model and,
+                    // in the preview, in the cut at the current layer.
+                    for (p, n, r) in o.hole_shafts() {
+                        let depth = o.hole_depth();
+                        let rot = glam::Quat::from_rotation_arc(Vec3::Z, n);
+                        objects.push(DrawObject {
+                            mesh_id: HOLE_MESH,
+                            model: Mat4::from_scale_rotation_translation(Vec3::new(r, r, depth + 0.05), rot, p - n * depth),
+                            color: [0.07, 0.07, 0.09, 1.0],
+                            selected: false,
+                            overhang: false,
+                            ghost: false,
+                        });
+                    }
                     if let Some(s) = self.supports.get(&o.id) {
                         objects.push(DrawObject {
                             mesh_id: s.mesh_id,
@@ -1238,6 +1252,11 @@ impl App {
                 continue;
             }
             let plate = &self.plates[self.active];
+            if d.mesh_id == HOLE_MESH {
+                // One cylinder, 1 mm wide and 1 mm long, placed and sized for each hole.
+                vp.upload_mesh(HOLE_MESH, &crate::mesh::make_frustum(Vec3::ZERO, Vec3::Z, 1.0, 1.0, 24));
+                continue;
+            }
             if d.mesh_id & PAINT_TAG != 0 {
                 // A painted piece: cut the model by paint and upload every piece.
                 let pid = (d.mesh_id >> 8) & ((1u64 << 54) - 1);
@@ -1273,6 +1292,10 @@ impl App {
 /// Painted models are drawn as one piece per filament. Their ids carry a tag
 /// bit so they can't be mistaken for ordinary model ids.
 const PAINT_TAG: u64 = 1 << 62;
+
+/// The one cylinder every drain hole is drawn with. Its id has a tag bit of its own,
+/// so it can't be mistaken for a model or a painted piece.
+const HOLE_MESH: u64 = 1 << 61;
 
 fn paint_piece_id(paint_id: u64, value: u8) -> u64 {
     PAINT_TAG | (paint_id << 8) | value as u64

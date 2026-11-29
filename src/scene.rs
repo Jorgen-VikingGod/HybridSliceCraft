@@ -293,22 +293,32 @@ impl PlateObject {
 
     pub fn world_holes(&self) -> Mesh {
         let mut out = Mesh::default();
-        let m = self.matrix();
-        for h in &self.holes {
-            let p = m.transform_point3(Vec3::from(h.pos));
-            let n = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
-            let n = if n == Vec3::ZERO { Vec3::Z } else { n };
-            let depth = self.hole_depth();
-            let a = p + n * 1.0;
-            let b = p - n * depth;
-            let r = h.diameter * 0.5;
-            // Outward-facing cylinder, used as a cutting shape.
-            out.append(&make_frustum(a, b, r, r, 24));
+        for (p, n, r) in self.hole_shafts() {
+            // Outward-facing cylinder, used as a cutting shape. It starts a little
+            // above the surface so the hole opens cleanly.
+            out.append(&make_frustum(p + n * 1.0, p - n * self.hole_depth(), r, r, 24));
         }
         out
     }
 
-    fn hole_depth(&self) -> f32 {
+    /// Each drain hole in printing position: where it opens, the outward direction
+    /// and its radius. The 3D view draws the holes from the same numbers the slicer
+    /// cuts them with.
+    pub fn hole_shafts(&self) -> Vec<(Vec3, Vec3, f32)> {
+        let m = self.matrix();
+        self.holes
+            .iter()
+            .map(|h| {
+                let p = m.transform_point3(Vec3::from(h.pos));
+                let n = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
+                let n = if n == Vec3::ZERO { Vec3::Z } else { n };
+                (p, n, h.diameter * 0.5)
+            })
+            .collect()
+    }
+
+    /// How far a drain hole reaches into the model, in mm.
+    pub fn hole_depth(&self) -> f32 {
         let s = self.size();
         (s.min_element() * 0.5).clamp(3.0, 40.0)
     }

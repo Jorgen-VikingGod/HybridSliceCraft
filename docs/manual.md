@@ -463,6 +463,7 @@ A closed hollow traps liquid resin, so add **drain holes**:
 - **Place by hand**: click the model where a hole should go.
   ![Drain holes](manual/images/resin-drain-holes.png)
 - **Drain hole size** is in the Hollow settings (*Print settings → Hollow*). A hollow print needs holes for the resin to escape.
+- Each hole shows as a dark opening on the model, as deep as it is cut. In the **Preview** you see it in the cut at the current layer too.
 
 **Hint:** the *cut view* (see below) shows the inside so you can check the wall; if the model changes size, hollow it again to keep walls right.
 
