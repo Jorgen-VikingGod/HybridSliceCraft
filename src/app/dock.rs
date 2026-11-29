@@ -449,6 +449,9 @@ impl App {
             if ui.button(crate::i18n::tr("Arrange plate")).on_hover_text(format!("{} {}", crate::i18n::tr("Shortcut:"), self.keys.hint(Command::Arrange))).clicked() {
                 self.arrange_now(&ctx);
             }
+            if ui.add_enabled(has, egui::Button::new(crate::i18n::tr("Arrange selected"))).on_hover_text(format!("{} {} {}", crate::i18n::tr("Arranges only the selected models. The others stay where they are."), crate::i18n::tr("Shortcut:"), self.keys.hint(Command::ArrangeSelection))).clicked() {
+                self.arrange_selection_now(&ctx);
+            }
         });
         if !has {
             self.select_hint(ui, "orient it");

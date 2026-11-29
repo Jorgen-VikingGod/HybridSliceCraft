@@ -95,6 +95,8 @@ impl App {
             Node::submenu(tr("Mirror"), mirror).english("Mirror"),
             self.keyed(Command::Delete, "Delete").enabled(selected).into(),
             Node::Separator,
+            self.keyed(Command::ArrangeSelection, "Arrange the selection").enabled(selected).into(),
+            self.keyed(Command::Arrange, "Arrange the plate").into(),
             item("edit.clear", "Clear the plate").into(),
         ];
 
@@ -184,6 +186,9 @@ impl App {
             nodes.push(Node::Separator);
         }
         nodes.push(self.keyed(Command::AddModels, "Add models…").into());
+        if !self.selection.is_empty() {
+            nodes.push(self.keyed(Command::ArrangeSelection, "Arrange the selection").into());
+        }
         nodes.push(self.keyed(Command::Arrange, "Arrange the plate").into());
         nodes
     }

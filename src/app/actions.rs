@@ -319,6 +319,21 @@ impl App {
         }
     }
 
+    /// Arranges only the selected models. The others on the plate stay where they are, and
+    /// the ones beside the plate stay there too.
+    pub fn arrange_selection_now(&mut self, ctx: &egui::Context) {
+        if self.selection.is_empty() {
+            return;
+        }
+        self.push_undo();
+        let (bx, by) = self.bed();
+        let areas = self.exclude_areas();
+        let chosen = self.selection.clone();
+        if !crate::scene::arrange_chosen(&mut self.plates[self.active].objects, &chosen, Vec2::new(bx, by), 5.0, &areas) {
+            self.toast(ctx, ToastKind::Warn, crate::i18n::tr("Not everything fits on this plate. Try adding another plate."));
+        }
+    }
+
     pub fn orient_selected(&mut self) {
         if self.selection.is_empty() {
             return;
@@ -1173,6 +1188,7 @@ impl App {
             Command::LayFlat => self.tool = Tool::LayFlat,
             Command::Cut => self.tool = Tool::Cut,
             Command::Arrange => self.arrange_now(ctx),
+            Command::ArrangeSelection => self.arrange_selection_now(ctx),
             Command::Orient => self.orient_selected(),
             Command::HomeView => self.frame_all(),
             // The window fills the screen, without a title bar; F11 again brings it back.

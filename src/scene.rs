@@ -387,6 +387,27 @@ pub fn arrange_avoiding(objects: &mut [PlateObject], bed: Vec2, gap: f32, areas:
     all
 }
 
+/// Arranges only the `chosen` models. The other models standing on the plate stay where they
+/// are and are kept clear of, like no-go areas; models beside the plate are left out.
+pub fn arrange_chosen(objects: &mut [PlateObject], chosen: &[u64], bed: Vec2, gap: f32, areas: &[[f32; 4]]) -> bool {
+    let mut blocked = areas.to_vec();
+    for o in objects.iter().filter(|o| !chosen.contains(&o.id)) {
+        let (a, b) = o.world_bounds();
+        let on_plate = a.x < bed.x && b.x > 0.0 && a.y < bed.y && b.y > 0.0;
+        if on_plate {
+            blocked.push([a.x - gap, a.y - gap, b.x - a.x + gap * 2.0, b.y - a.y + gap * 2.0]);
+        }
+    }
+    let mut picked: Vec<PlateObject> = objects.iter().filter(|o| chosen.contains(&o.id)).cloned().collect();
+    let fits = arrange_avoiding(&mut picked, bed, gap, &blocked);
+    for p in picked {
+        if let Some(o) = objects.iter_mut().find(|o| o.id == p.id) {
+            o.pos = p.pos;
+        }
+    }
+    fits
+}
+
 pub fn arrange(objects: &mut [PlateObject], bed: Vec2, gap: f32) -> bool {
     if objects.is_empty() {
         return true;
@@ -984,6 +1005,31 @@ mod tests {
         }
         let (mn, mx) = world_bounds_of(&list).unwrap();
         assert!(mn.x >= 0.0 && mn.y >= 0.0 && mx.x <= 220.0 && mx.y <= 220.0);
+    }
+
+    #[test]
+    fn arrange_chosen_leaves_the_others_alone() {
+        let bed = Vec2::new(220.0, 220.0);
+        // One model stays in the middle of the plate, one waits beside it, two are chosen.
+        let mut list = vec![obj(60.0, 60.0, 5.0), obj(30.0, 30.0, 5.0), obj(40.0, 40.0, 5.0), obj(40.0, 40.0, 5.0)];
+        list[0].pos = Vec3::new(110.0, 110.0, 2.5);
+        list[1].pos = Vec3::new(-50.0, 50.0, 2.5);
+        list[2].pos = Vec3::new(110.0, 110.0, 2.5);
+        list[3].pos = Vec3::new(300.0, 300.0, 2.5);
+        let (fixed, beside) = (list[0].pos, list[1].pos);
+        let chosen = vec![list[2].id, list[3].id];
+        assert!(arrange_chosen(&mut list, &chosen, bed, 5.0, &[]));
+        assert_eq!(list[0].pos, fixed);
+        assert_eq!(list[1].pos, beside);
+        let (c, d) = list[0].world_bounds();
+        for o in &list[2..] {
+            let (a, b) = o.world_bounds();
+            assert!(a.x >= 0.0 && a.y >= 0.0 && b.x <= 220.0 && b.y <= 220.0, "on the plate");
+            assert!(a.x >= d.x + 5.0 || b.x <= c.x - 5.0 || a.y >= d.y + 5.0 || b.y <= c.y - 5.0, "clear of the model that stayed");
+        }
+        let (a, b) = list[2].world_bounds();
+        let (p, q) = list[3].world_bounds();
+        assert!(a.x >= q.x || b.x <= p.x || a.y >= q.y || b.y <= p.y, "chosen models apart");
     }
 
     #[test]
