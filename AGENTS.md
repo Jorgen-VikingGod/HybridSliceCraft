@@ -136,6 +136,12 @@ release is named `HybridSliceCraft X.Y.Z`.
      why (a new default, a fix).
    Collect the content from the commits and merged PRs since the last tag
    (`git log vPREVIOUS..main`). Leave out internal changes that the person never sees.
+   - When an entry fixes or answers a GitHub issue, name the issue and link it at the end of
+     the entry, for example
+     `([#122 Resin hole slice](https://github.com/Jorgen-VikingGod/HybridSliceCraft/issues/122))`.
+     The release notes are also the text of the GitHub release, so the links show up there.
+     List the fixed issues, with their names and links, in the release pull request's
+     description too.
 3. **Bump the version** in one commit named `Release X.Y.Z`:
    - `Cargo.toml` (`version = "X.Y.Z"`) and `Cargo.lock` (run `cargo build` so the lock
      file follows);
