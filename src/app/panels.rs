@@ -519,8 +519,35 @@ impl App {
                 }
             }
         });
+        let following = o.support_points.iter().filter(|s| s.size.is_none()).count();
+        let kept = o.support_points.len() - following;
+        ui.horizontal_wrapped(|ui| {
+            let keep = ui
+                .add_enabled(following > 0, egui::Button::new(crate::i18n::tr("Keep these sizes")))
+                .on_hover_text(crate::i18n::tr("The supports placed so far keep their thickness. Then pick another strength, or change the sizes, for the supports you add next."));
+            if keep.clicked() {
+                self.push_undo();
+                let size = crate::resin::supports::SupportSize::of(&self.resin_process);
+                if let Some(s) = self.selected_mut() {
+                    for p in s.support_points.iter_mut().filter(|p| p.size.is_none()) {
+                        p.size = Some(size);
+                    }
+                }
+            }
+            if kept > 0 && ui.button(crate::i18n::tr("Follow the settings")).on_hover_text(crate::i18n::tr("All supports take the sizes from the print settings again.")).clicked() {
+                self.push_undo();
+                if let Some(s) = self.selected_mut() {
+                    for p in &mut s.support_points {
+                        p.size = None;
+                    }
+                }
+            }
+        });
         if !o.support_points.is_empty() {
             stat(ui, "Touch points", o.support_points.len().to_string());
+            if kept > 0 {
+                stat(ui, "Keep their own sizes", kept.to_string());
+            }
             if let Some(c) = cache {
                 stat(ui, "Pillars", c.pillars.to_string());
                 stat(ui, "Branches", c.branches.to_string());

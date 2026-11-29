@@ -390,6 +390,7 @@ impl App {
             normal: local_n.to_array(),
             manual: true,
             critical: true,
+            size: None,
         });
         // Clear the plate so a first support has room to reach it.
         if first {

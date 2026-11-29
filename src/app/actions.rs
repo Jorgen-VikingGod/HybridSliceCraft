@@ -582,13 +582,16 @@ impl App {
 
     fn support_key(&self, o: &PlateObject) -> String {
         let p = &self.resin_process;
+        // Supports that keep their own sizes rebuild when those change.
+        let kept: f32 = o.support_points.iter().filter_map(|s| s.size).map(|z| z.tip_diameter + z.contact_depth * 3.0 + z.pillar_diameter * 7.0 + z.base_diameter * 11.0).sum();
         format!(
-            "{:?}{:?}{:?}{:?}|{}|{:?}{:?}",
+            "{:?}{:?}{:?}{:?}|{}|{}|{:?}{:?}",
             o.mesh_id,
             o.pos,
             o.rot,
             o.scale,
             o.support_points.iter().map(|s| s.pos[0] + s.pos[1] * 3.0 + s.pos[2] * 7.0).sum::<f32>(),
+            kept,
             (o.support_points.len(), p.tip_diameter, p.tip_length, p.pillar_diameter, p.base_diameter, p.branch_merge, p.brace, p.raft, p.raft_height, p.raft_margin),
             (p.raft_chamfer, p.raft_vents, p.raft_vent_width, p.raft_vent_pitch),
         )
@@ -644,6 +647,7 @@ impl App {
                 normal: normal_m.transform_vector3(t.normal).normalize_or_zero().to_array(),
                 manual: false,
                 critical: t.critical,
+                size: None,
             })
             .collect();
         o.support_points.len()

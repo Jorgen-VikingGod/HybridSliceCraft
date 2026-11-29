@@ -444,6 +444,7 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - The raft keeps clear of any part of the model that stands on the plate.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.
   ![Placing supports by hand](manual/images/resin-support-points.png)
+- **Keep these sizes** fixes the thickness of the supports placed so far. A new *Strength* or new sizes then apply only to supports added after that, so you can add light supports automatically, keep them, pick *Heavy* and place a few thick ones by hand where the model needs more. **Follow the settings** lets all of them take the print settings again.
 - *Print settings → Supports*: **Support needed from** (angle), **Spacing**, **Tip diameter**, **Contact depth** (shallower snaps off more cleanly, deeper holds better), **Tip length**, **Pillar diameter**, **Base diameter**, **Join pillars within**, **Cross-bracing**, **Allow on the model**, and the **Raft** (thickness, margin, edge slope, vent holes).
 - **Raft vent holes** (on by default) punch round holes on a staggered grid through the raft, clear of the pillar feet and the raft's edge. They save resin (about a quarter of the raft with the default 2 mm holes every 3 mm), let resin flow through and lower the pull while peeling. Larger holes or closer spacing save more; turn them off for a solid raft.
 

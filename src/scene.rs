@@ -333,6 +333,7 @@ impl PlateObject {
                 pos: m.transform_point3(Vec3::from(p.pos)),
                 normal: nm.transform_vector3(Vec3::from(p.normal)).normalize_or_zero(),
                 critical: p.critical || p.manual,
+                size: p.size,
             })
             .collect()
     }
@@ -903,7 +904,7 @@ mod tests {
             o.scale = Vec3::new(1.0, 1.5, 0.8);
             let before = o.world_mesh();
             let vol = before.volume();
-            o.support_points.push(SupportPoint { pos: [1.0, 2.0, -2.0], normal: [0.0, 0.0, -1.0], manual: true, critical: false });
+            o.support_points.push(SupportPoint { pos: [1.0, 2.0, -2.0], normal: [0.0, 0.0, -1.0], manual: true, critical: false, size: None });
             let (p0, n0) = (o.matrix().transform_point3(Vec3::new(1.0, 2.0, -2.0)), o.matrix().inverse().transpose().transform_vector3(Vec3::NEG_Z).normalize());
             o.mirror(axis);
             let after = o.world_mesh();

@@ -629,6 +629,7 @@ pub fn slice_resin(state: &mut State, args: &Value) -> Result<Output, String> {
                     normal: normal_m.transform_vector3(t.normal).normalize_or_zero().to_array(),
                     manual: false,
                     critical: t.critical,
+                    size: None,
                 })
                 .collect();
             support_count += o.support_points.len();

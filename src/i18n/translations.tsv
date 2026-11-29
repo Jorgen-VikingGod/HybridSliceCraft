@@ -256,6 +256,11 @@ Top layers	Obere Schichten	Couches supérieures	Capas superiores
 Top pattern	Muster oben	Motif du dessus	Patrón superior
 Top surface	Oberseite	Surface supérieure	Superficie superior
 Touch points	Berührungspunkte	Points de contact	Puntos de contacto
+Keep these sizes	Diese Größen behalten	Garder ces tailles	Mantener estos tamaños
+The supports placed so far keep their thickness. Then pick another strength, or change the sizes, for the supports you add next.	Die bisher gesetzten Stützen behalten ihre Stärke. Wähle dann eine andere Stärke oder ändere die Größen für die Stützen, die du als Nächstes hinzufügst.	Les supports déjà placés gardent leur épaisseur. Choisissez ensuite une autre force, ou changez les tailles, pour les supports que vous ajoutez ensuite.	Los soportes colocados hasta ahora mantienen su grosor. Después elige otra resistencia, o cambia los tamaños, para los soportes que añadas.
+Follow the settings	Einstellungen folgen	Suivre les réglages	Seguir los ajustes
+All supports take the sizes from the print settings again.	Alle Stützen übernehmen wieder die Größen aus den Druckeinstellungen.	Tous les supports reprennent les tailles des réglages d'impression.	Todos los soportes vuelven a tomar los tamaños de los ajustes de impresión.
+Keep their own sizes	Behalten eigene Größen	Gardent leurs propres tailles	Mantienen sus propios tamaños
 Tower X	Turm X	Tour X	Torre X
 Tower Y	Turm Y	Tour Y	Torre Y
 Tower width	Turmbreite	Largeur de la tour	Ancho de la torre
