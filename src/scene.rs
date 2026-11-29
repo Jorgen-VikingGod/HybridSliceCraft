@@ -293,22 +293,32 @@ impl PlateObject {
 
     pub fn world_holes(&self) -> Mesh {
         let mut out = Mesh::default();
-        let m = self.matrix();
-        for h in &self.holes {
-            let p = m.transform_point3(Vec3::from(h.pos));
-            let n = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
-            let n = if n == Vec3::ZERO { Vec3::Z } else { n };
-            let depth = self.hole_depth();
-            let a = p + n * 1.0;
-            let b = p - n * depth;
-            let r = h.diameter * 0.5;
-            // Outward-facing cylinder, used as a cutting shape.
-            out.append(&make_frustum(a, b, r, r, 24));
+        for (p, n, r) in self.hole_shafts() {
+            // Outward-facing cylinder, used as a cutting shape. It starts a little
+            // above the surface so the hole opens cleanly.
+            out.append(&make_frustum(p + n * 1.0, p - n * self.hole_depth(), r, r, 24));
         }
         out
     }
 
-    fn hole_depth(&self) -> f32 {
+    /// Each drain hole in printing position: where it opens, the outward direction
+    /// and its radius. The 3D view draws the holes from the same numbers the slicer
+    /// cuts them with.
+    pub fn hole_shafts(&self) -> Vec<(Vec3, Vec3, f32)> {
+        let m = self.matrix();
+        self.holes
+            .iter()
+            .map(|h| {
+                let p = m.transform_point3(Vec3::from(h.pos));
+                let n = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
+                let n = if n == Vec3::ZERO { Vec3::Z } else { n };
+                (p, n, h.diameter * 0.5)
+            })
+            .collect()
+    }
+
+    /// How far a drain hole reaches into the model, in mm.
+    pub fn hole_depth(&self) -> f32 {
         let s = self.size();
         (s.min_element() * 0.5).clamp(3.0, 40.0)
     }
@@ -323,6 +333,7 @@ impl PlateObject {
                 pos: m.transform_point3(Vec3::from(p.pos)),
                 normal: nm.transform_vector3(Vec3::from(p.normal)).normalize_or_zero(),
                 critical: p.critical || p.manual,
+                size: p.size,
             })
             .collect()
     }
@@ -385,6 +396,27 @@ pub fn arrange_avoiding(objects: &mut [PlateObject], bed: Vec2, gap: f32, areas:
         taken.push(objects[i].world_bounds());
     }
     all
+}
+
+/// Arranges only the `chosen` models. The other models standing on the plate stay where they
+/// are and are kept clear of, like no-go areas; models beside the plate are left out.
+pub fn arrange_chosen(objects: &mut [PlateObject], chosen: &[u64], bed: Vec2, gap: f32, areas: &[[f32; 4]]) -> bool {
+    let mut blocked = areas.to_vec();
+    for o in objects.iter().filter(|o| !chosen.contains(&o.id)) {
+        let (a, b) = o.world_bounds();
+        let on_plate = a.x < bed.x && b.x > 0.0 && a.y < bed.y && b.y > 0.0;
+        if on_plate {
+            blocked.push([a.x - gap, a.y - gap, b.x - a.x + gap * 2.0, b.y - a.y + gap * 2.0]);
+        }
+    }
+    let mut picked: Vec<PlateObject> = objects.iter().filter(|o| chosen.contains(&o.id)).cloned().collect();
+    let fits = arrange_avoiding(&mut picked, bed, gap, &blocked);
+    for p in picked {
+        if let Some(o) = objects.iter_mut().find(|o| o.id == p.id) {
+            o.pos = p.pos;
+        }
+    }
+    fits
 }
 
 pub fn arrange(objects: &mut [PlateObject], bed: Vec2, gap: f32) -> bool {
@@ -872,7 +904,7 @@ mod tests {
             o.scale = Vec3::new(1.0, 1.5, 0.8);
             let before = o.world_mesh();
             let vol = before.volume();
-            o.support_points.push(SupportPoint { pos: [1.0, 2.0, -2.0], normal: [0.0, 0.0, -1.0], manual: true, critical: false });
+            o.support_points.push(SupportPoint { pos: [1.0, 2.0, -2.0], normal: [0.0, 0.0, -1.0], manual: true, critical: false, size: None });
             let (p0, n0) = (o.matrix().transform_point3(Vec3::new(1.0, 2.0, -2.0)), o.matrix().inverse().transpose().transform_vector3(Vec3::NEG_Z).normalize());
             o.mirror(axis);
             let after = o.world_mesh();
@@ -984,6 +1016,31 @@ mod tests {
         }
         let (mn, mx) = world_bounds_of(&list).unwrap();
         assert!(mn.x >= 0.0 && mn.y >= 0.0 && mx.x <= 220.0 && mx.y <= 220.0);
+    }
+
+    #[test]
+    fn arrange_chosen_leaves_the_others_alone() {
+        let bed = Vec2::new(220.0, 220.0);
+        // One model stays in the middle of the plate, one waits beside it, two are chosen.
+        let mut list = vec![obj(60.0, 60.0, 5.0), obj(30.0, 30.0, 5.0), obj(40.0, 40.0, 5.0), obj(40.0, 40.0, 5.0)];
+        list[0].pos = Vec3::new(110.0, 110.0, 2.5);
+        list[1].pos = Vec3::new(-50.0, 50.0, 2.5);
+        list[2].pos = Vec3::new(110.0, 110.0, 2.5);
+        list[3].pos = Vec3::new(300.0, 300.0, 2.5);
+        let (fixed, beside) = (list[0].pos, list[1].pos);
+        let chosen = vec![list[2].id, list[3].id];
+        assert!(arrange_chosen(&mut list, &chosen, bed, 5.0, &[]));
+        assert_eq!(list[0].pos, fixed);
+        assert_eq!(list[1].pos, beside);
+        let (c, d) = list[0].world_bounds();
+        for o in &list[2..] {
+            let (a, b) = o.world_bounds();
+            assert!(a.x >= 0.0 && a.y >= 0.0 && b.x <= 220.0 && b.y <= 220.0, "on the plate");
+            assert!(a.x >= d.x + 5.0 || b.x <= c.x - 5.0 || a.y >= d.y + 5.0 || b.y <= c.y - 5.0, "clear of the model that stayed");
+        }
+        let (a, b) = list[2].world_bounds();
+        let (p, q) = list[3].world_bounds();
+        assert!(a.x >= q.x || b.x <= p.x || a.y >= q.y || b.y <= p.y, "chosen models apart");
     }
 
     #[test]

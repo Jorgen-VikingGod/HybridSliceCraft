@@ -24,6 +24,7 @@ pub enum Command {
     LayFlat,
     Cut,
     Arrange,
+    ArrangeSelection,
     Orient,
     TogglePreview,
     HomeView,
@@ -31,7 +32,7 @@ pub enum Command {
 }
 
 impl Command {
-    pub const ALL: [Command; 20] = [
+    pub const ALL: [Command; 21] = [
         Command::AddModels,
         Command::SaveProject,
         Command::SaveProjectAs,
@@ -48,6 +49,7 @@ impl Command {
         Command::LayFlat,
         Command::Cut,
         Command::Arrange,
+        Command::ArrangeSelection,
         Command::Orient,
         Command::TogglePreview,
         Command::HomeView,
@@ -72,6 +74,7 @@ impl Command {
             Command::LayFlat => "Lay a face flat",
             Command::Cut => "Cut",
             Command::Arrange => "Arrange the plate",
+            Command::ArrangeSelection => "Arrange the selection",
             Command::Orient => "Auto-orient",
             Command::TogglePreview => "Prepare / preview",
             Command::HomeView => "Reset the view",
@@ -98,6 +101,7 @@ impl Command {
             Command::LayFlat => "lay_flat",
             Command::Cut => "cut",
             Command::Arrange => "arrange",
+            Command::ArrangeSelection => "arrange_selection",
             Command::Orient => "orient",
             Command::TogglePreview => "toggle_preview",
             Command::HomeView => "home_view",
@@ -198,6 +202,7 @@ pub fn defaults() -> BTreeMap<Command, Vec<Binding>> {
         (LayFlat, vec![k(Key::F, false, false)]),
         (Cut, vec![k(Key::C, false, false)]),
         (Arrange, vec![k(Key::A, false, false)]),
+        (ArrangeSelection, vec![k(Key::A, false, true)]),
         (Orient, vec![k(Key::O, false, false)]),
         (TogglePreview, vec![k(Key::Tab, false, false)]),
         (HomeView, vec![k(Key::Home, false, false)]),

@@ -86,7 +86,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
   ![Cut tool](manual/images/fdm-cut.png)
 - **Measure**: click two points to read the distance.
   ![Measure tool](manual/images/fdm-measure.png)
-- **Arrange the plate** (A) packs the models; **Auto-orient** (O) turns a model so it needs the fewest supports. **On the plate** lowers it to the bed.
+- **Arrange the plate** (A) packs the models; **Arrange the selection** (Shift+A) packs only the selected ones around the models already on the plate and leaves the rest where they are; **Auto-orient** (O) turns a model so it needs the fewest supports. **On the plate** lowers it to the bed.
 - **Repair** (in the *Model* card) fixes holes and faces pointing the wrong way; **Split into parts** separates pieces that are not joined. **Edit → Merge into one** does the opposite: it joins the selected models into one, as they are placed. **File → Save selection as STL…** saves just the selected models as one STL file. The card tells you if the model is *Solid and watertight*.
 - **Several copies:** *Duplicate* (Ctrl+D) or *Make several copies* with the space between them. **Several plates** (the *Plates* card) hold different arrangements in one project.
 - **Undo / Redo** (Ctrl+Z, Ctrl+Shift+Z).
@@ -427,7 +427,7 @@ Everything in [Preparing the plate](#preparing-the-plate) (move, turn, resize, l
 
 The **Orient** card (and the O key) tilts the model to spread the peel forces and keep surfaces facing down to a minimum. **Do this before adding supports:** turning a model clears its supports. The card also shows **How it sits now**: the print height, the area lying on the plate, the *flat roof (suction)* area and the area that *needs support*, with a warning when a big flat roof would trap resin or the model is tall and narrow enough to sway while peeling.
 
-Other buttons there: **Lay a face flat** (then click a surface) and **Arrange plate**.
+Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate** and **Arrange selected**.
 
 **Hint:** large flat surfaces facing the plate pull hard when peeling; a tilt of 15–45° reduces the suction.
 
@@ -444,6 +444,7 @@ Other buttons there: **Lay a face flat** (then click a surface) and **Arrange pl
   - The raft keeps clear of any part of the model that stands on the plate.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.
   ![Placing supports by hand](manual/images/resin-support-points.png)
+- **Keep these sizes** fixes the thickness of the supports placed so far. A new *Strength* or new sizes then apply only to supports added after that, so you can add light supports automatically, keep them, pick *Heavy* and place a few thick ones by hand where the model needs more. **Follow the settings** lets all of them take the print settings again.
 - *Print settings → Supports*: **Support needed from** (angle), **Spacing**, **Tip diameter**, **Contact depth** (shallower snaps off more cleanly, deeper holds better), **Tip length**, **Pillar diameter**, **Base diameter**, **Join pillars within**, **Cross-bracing**, **Allow on the model**, and the **Raft** (thickness, margin, edge slope, vent holes).
 - **Raft vent holes** (on by default) punch round holes on a staggered grid through the raft, clear of the pillar feet and the raft's edge. They save resin (about a quarter of the raft with the default 2 mm holes every 3 mm), let resin flow through and lower the pull while peeling. Larger holes or closer spacing save more; turn them off for a solid raft.
 
@@ -463,6 +464,7 @@ A closed hollow traps liquid resin, so add **drain holes**:
 - **Place by hand**: click the model where a hole should go.
   ![Drain holes](manual/images/resin-drain-holes.png)
 - **Drain hole size** is in the Hollow settings (*Print settings → Hollow*). A hollow print needs holes for the resin to escape.
+- Each hole shows as a dark opening on the model, as deep as it is cut. In the **Preview** you see it in the cut at the current layer too.
 
 **Hint:** the *cut view* (see below) shows the inside so you can check the wall; if the model changes size, hollow it again to keep walls right.
 
@@ -570,7 +572,7 @@ The manual you are reading is also offered to the agent as the resource `hybrids
 | Ctrl+D, Ctrl+A, Delete | Duplicate, select all, delete |
 | M, R, S | Move, turn, resize tool |
 | F, C | Lay a face flat, cut |
-| A, O | Arrange the plate, auto-orient |
+| A, Shift+A, O | Arrange the plate, arrange the selection, auto-orient |
 | Tab | Prepare / preview |
 | Home | Reset the view |
 | F11 | Full screen, and back |

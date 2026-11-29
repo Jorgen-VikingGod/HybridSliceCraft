@@ -156,6 +156,7 @@ impl App {
         }
 
         if self.stage == Stage::Prepare {
+            self.draw_marquee(ui, rect);
             self.draw_handles(ui, rect);
             self.draw_markers(ui, rect);
             self.tool_buttons(ui, rect);
@@ -265,9 +266,6 @@ impl App {
             }
             let (a, b) = self.marquee.unwrap_or((start, start));
             let r = Rect::from_two_pos(a, b).intersect(rect);
-            let painter = ui.painter_at(rect);
-            painter.rect_filled(r, 0.0, self.accent().gamma_multiply(0.16));
-            painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, self.accent()), egui::StrokeKind::Inside);
             if resp.drag_stopped() || !ui.input(|i| i.pointer.primary_down()) {
                 self.marquee = None;
                 if r.width() > 3.0 || r.height() > 3.0 {
@@ -392,6 +390,7 @@ impl App {
             normal: local_n.to_array(),
             manual: true,
             critical: true,
+            size: None,
         });
         // Clear the plate so a first support has room to reach it.
         if first {
@@ -435,6 +434,16 @@ impl App {
 
     fn handle_len(&self) -> f32 {
         self.camera.dist * 0.11
+    }
+
+    /// The shift-drag selection box. It is drawn after the 3D picture, which
+    /// would otherwise paint over it.
+    fn draw_marquee(&self, ui: &egui::Ui, rect: Rect) {
+        let Some((a, b)) = self.marquee else { return };
+        let r = Rect::from_two_pos(a, b).intersect(rect);
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(r, 0.0, self.accent().gamma_multiply(0.16));
+        painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, self.accent()), egui::StrokeKind::Inside);
     }
 
     /// Selecting tools can draw a selection box with shift held.
@@ -1140,6 +1149,20 @@ impl App {
                     }
                 }
                 if self.resin() {
+                    // Drain holes as dark shafts, so they show on the model and,
+                    // in the preview, in the cut at the current layer.
+                    for (p, n, r) in o.hole_shafts() {
+                        let depth = o.hole_depth();
+                        let rot = glam::Quat::from_rotation_arc(Vec3::Z, n);
+                        objects.push(DrawObject {
+                            mesh_id: HOLE_MESH,
+                            model: Mat4::from_scale_rotation_translation(Vec3::new(r, r, depth + 0.05), rot, p - n * depth),
+                            color: [0.07, 0.07, 0.09, 1.0],
+                            selected: false,
+                            overhang: false,
+                            ghost: false,
+                        });
+                    }
                     if let Some(s) = self.supports.get(&o.id) {
                         objects.push(DrawObject {
                             mesh_id: s.mesh_id,
@@ -1230,6 +1253,11 @@ impl App {
                 continue;
             }
             let plate = &self.plates[self.active];
+            if d.mesh_id == HOLE_MESH {
+                // One cylinder, 1 mm wide and 1 mm long, placed and sized for each hole.
+                vp.upload_mesh(HOLE_MESH, &crate::mesh::make_frustum(Vec3::ZERO, Vec3::Z, 1.0, 1.0, 24));
+                continue;
+            }
             if d.mesh_id & PAINT_TAG != 0 {
                 // A painted piece: cut the model by paint and upload every piece.
                 let pid = (d.mesh_id >> 8) & ((1u64 << 54) - 1);
@@ -1265,6 +1293,10 @@ impl App {
 /// Painted models are drawn as one piece per filament. Their ids carry a tag
 /// bit so they can't be mistaken for ordinary model ids.
 const PAINT_TAG: u64 = 1 << 62;
+
+/// The one cylinder every drain hole is drawn with. Its id has a tag bit of its own,
+/// so it can't be mistaken for a model or a painted piece.
+const HOLE_MESH: u64 = 1 << 61;
 
 fn paint_piece_id(paint_id: u64, value: u8) -> u64 {
     PAINT_TAG | (paint_id << 8) | value as u64

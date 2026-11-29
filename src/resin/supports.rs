@@ -22,6 +22,27 @@ pub struct SupportPoint {
     /// part that would otherwise fall off, or a point placed by hand.
     #[serde(default)]
     pub critical: bool,
+    /// Sizes this support keeps whatever the print settings say. Without them
+    /// it follows the settings (see `SupportSize`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<SupportSize>,
+}
+
+/// How thick one support is. The person can keep the sizes of the supports
+/// already placed, and then pick another strength for supports added after.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
+pub struct SupportSize {
+    pub tip_diameter: f32,
+    pub contact_depth: f32,
+    pub pillar_diameter: f32,
+    pub base_diameter: f32,
+}
+
+impl SupportSize {
+    /// The sizes the print settings give now.
+    pub fn of(p: &ResinProcess) -> Self {
+        SupportSize { tip_diameter: p.tip_diameter, contact_depth: p.contact_depth, pillar_diameter: p.pillar_diameter, base_diameter: p.base_diameter }
+    }
 }
 
 /// A place to hold, in printing position.
@@ -30,11 +51,13 @@ pub struct Target {
     pub pos: Vec3,
     pub normal: Vec3,
     pub critical: bool,
+    /// Sizes of its own; without them the print settings decide.
+    pub size: Option<SupportSize>,
 }
 
 impl From<(Vec3, Vec3)> for Target {
     fn from((pos, normal): (Vec3, Vec3)) -> Self {
-        Target { pos, normal, critical: true }
+        Target { pos, normal, critical: true, size: None }
     }
 }
 
@@ -191,7 +214,7 @@ fn rim_points(mesh: &Mesh, bvh: &Bvh, cos_limit: f32, step: f32, inset: f32) -> 
             }
             if entered_from_air(bvh, point, mn.z, mx.z) {
                 near.add(point);
-                out.push(Target { pos: point, normal: normals[face], critical: false });
+                out.push(Target { pos: point, normal: normals[face], critical: false, size: None });
             }
         }
     }
@@ -287,7 +310,7 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
             if !near.any(p, 0.6, 0.6) {
                 // Where a part starts in mid-air: it must be held.
                 near.add(p);
-                out.push(Target { pos: p, normal: n, critical: true });
+                out.push(Target { pos: p, normal: n, critical: true, size: None });
             }
         }
     }
@@ -333,7 +356,7 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
                     let r = spacing * (0.55 + 0.75 * (1.0 - flatness));
                     if !near.any(hit.point, r, r * 1.5) {
                         near.add(hit.point);
-                        out.push(Target { pos: hit.point, normal: hit.normal, critical: false });
+                        out.push(Target { pos: hit.point, normal: hit.normal, critical: false, size: None });
                     }
                 }
                 origin = hit.point + Vec3::Z * 0.01;
@@ -364,6 +387,9 @@ struct Pillar {
     branches: u32,
     /// Radius at the foot.
     radius: f32,
+    /// Radius of its shaft and of its neck, from the support it was built for.
+    shaft: f32,
+    neck: f32,
 }
 
 /// A pillar's radius at its foot. Tall pillars sway and bend in the peel, so
@@ -393,10 +419,14 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
         return s;
     }
     let bvh = Bvh::new(model);
-    let tip_r = (p.tip_diameter * 0.5).max(0.05);
-    let depth = p.contact_depth.clamp(0.0, 1.0);
-    let shaft_r = (p.pillar_diameter * 0.5).max(tip_r);
-    let neck_r = (shaft_r * 0.6).max(tip_r * 1.4);
+    // Tip, contact depth, shaft, neck and foot of one support: its own kept
+    // sizes, or the print settings.
+    let sizes = |t: &Target| {
+        let s = t.size.unwrap_or_else(|| SupportSize::of(p));
+        let tip_r = (s.tip_diameter * 0.5).max(0.05);
+        let shaft_r = (s.pillar_diameter * 0.5).max(tip_r);
+        (tip_r, s.contact_depth.clamp(0.0, 1.0), shaft_r, (shaft_r * 0.6).max(tip_r * 1.4), s.base_diameter * 0.5)
+    };
     let sides = 10;
     let base_z = if p.raft { p.raft_height * 0.5 } else { 0.0 };
     let max_lean = MAX_LEAN_DEG.to_radians();
@@ -436,7 +466,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     };
     let clear = |a: Vec3, b: Vec3, r: f32| clear_rod(a, b, r, true);
     // A pillar from here straight down to the plate.
-    let drops_clear = |from: Vec3| clear(from, Vec3::new(from.x, from.y, base_z), shaft_r);
+    let drops_clear = |from: Vec3, shaft_r: f32| clear(from, Vec3::new(from.x, from.y, base_z), shaft_r);
 
     // Highest points first, so lower ones can attach to pillars that exist.
     let mut ordered: Vec<Target> = points.to_vec();
@@ -446,6 +476,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     let mut out = Mesh::default();
     for t in ordered {
         let (point, normal) = (t.pos, t.normal.normalize_or_zero());
+        let (tip_r, depth, shaft_r, neck_r, base_r) = sizes(&t);
         // Leave along the surface's own direction, but never lean further
         // from straight down than the critical angle.
         let flat = Vec3::new(normal.x, normal.y, 0.0);
@@ -492,7 +523,8 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
         let mut candidates: Vec<(usize, f32)> = pillars
             .iter()
             .enumerate()
-            .filter(|(_, pil)| pil.branches < MAX_BRANCHES)
+            // A support never hangs off a pillar thinner than its own.
+            .filter(|(_, pil)| pil.branches < MAX_BRANCHES && pil.shaft >= shaft_r)
             .map(|(i, pil)| (i, pil.xy.distance(joint.truncate())))
             .filter(|(_, d)| *d <= p.branch_merge)
             .collect();
@@ -507,7 +539,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
         }
         // Option 2: straight down, or one leaning step to a clear spot first.
         if plan.is_none() {
-            if drops_clear(joint) {
+            if drops_clear(joint, shaft_r) {
                 plan = Some((joint, None));
             } else {
                 'search: for dist in [1.5f32, 3.0, 5.0, 8.0, 11.0, 15.0] {
@@ -517,7 +549,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
                         if cand.z < base_z + shaft_r * 2.0 {
                             continue;
                         }
-                        if clear(joint, cand, neck_r) && drops_clear(cand) {
+                        if clear(joint, cand, neck_r) && drops_clear(cand, shaft_r) {
                             plan = Some((cand, None));
                             break 'search;
                         }
@@ -581,7 +613,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
         if !p.raft {
             // Flared foot so it grips the build plate.
             let flare = Vec3::new(top.x, top.y, (0.8f32).min(top.z));
-            out.append(&make_frustum(foot, flare, (p.base_diameter * 0.5).max(foot_r * 1.5), foot_r, 14));
+            out.append(&make_frustum(foot, flare, base_r.max(foot_r * 1.5), foot_r, 14));
         }
         pillars.push(Pillar {
             xy: top.truncate(),
@@ -589,13 +621,14 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
             bottom: base_z,
             branches: 0,
             radius: foot_r,
+            shaft: shaft_r,
+            neck: neck_r,
         });
         s.pillars += 1;
     }
 
     // Cross-bracing keeps tall pillars from swaying in the peel.
     if p.brace {
-        let brace_r = neck_r * 0.7;
         let mut used = vec![0u8; pillars.len()];
         for i in 0..pillars.len() {
             if pillars[i].top - pillars[i].bottom < 10.0 {
@@ -621,6 +654,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
                 let (a, b) = if left { (i, j) } else { (j, i) };
                 let from = Vec3::new(pillars[a].xy.x, pillars[a].xy.y, z);
                 let to = Vec3::new(pillars[b].xy.x, pillars[b].xy.y, z + d);
+                let brace_r = pillars[i].neck.min(pillars[j].neck) * 0.7;
                 if clear(from, to, brace_r) {
                     out.append(&make_frustum(from, to, brace_r, brace_r, 8));
                 }
@@ -1158,6 +1192,30 @@ mod tests {
     }
 
     #[test]
+    fn kept_sizes_stay_when_the_strength_changes() {
+        use crate::profiles::SupportPreset;
+        let m = make_box(Vec3::splat(10.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
+        let (mut light, mut heavy) = (proc(), proc());
+        (light.raft, heavy.raft) = (false, false);
+        SupportPreset::Light.apply(&mut light);
+        SupportPreset::Heavy.apply(&mut heavy);
+        let at = |size| vec![Target { pos: Vec3::new(45.0, 45.0, 6.0), normal: -Vec3::Z, critical: false, size }];
+        let volume = |t: &[Target], p: &ResinProcess| build_structure(t, &m, p).mesh.volume();
+        let light_now = volume(&at(None), &light);
+        let heavy_now = volume(&at(None), &heavy);
+        assert!(heavy_now > light_now * 1.5, "{heavy_now} vs {light_now}");
+        // A support kept at light stays light after switching to heavy, and the other way round.
+        assert_eq!(volume(&at(Some(SupportSize::of(&light))), &heavy), light_now);
+        assert_eq!(volume(&at(Some(SupportSize::of(&heavy))), &light), heavy_now);
+        // Kept and new supports side by side: a light one and a heavy one.
+        let mut both = at(Some(SupportSize::of(&light)));
+        both.push(Target { pos: Vec3::new(42.0, 42.0, 6.0), normal: -Vec3::Z, critical: false, size: None });
+        let s = build_structure(&both, &m, &heavy);
+        // The heavy one does not hang off the thinner pillar of the light one.
+        assert_eq!(s.pillars, 2);
+    }
+
+    #[test]
     fn surface_spots_without_a_path_are_left_out_not_planted_on_the_model() {
         // A small hood over a block: under it there's no route to the plate.
         let base = (Vec3::new(20.0, 20.0, 0.0), Vec3::new(50.0, 50.0, 10.0));
@@ -1165,7 +1223,7 @@ mod tests {
         let mut m = make_box(base.1 - base.0).transformed(&Mat4::from_translation(base.0));
         m.append(&make_box(hood.1 - hood.0).transformed(&Mat4::from_translation(hood.0)));
         let p = proc();
-        let surface_only: Vec<Target> = vec![Target { pos: Vec3::new(35.0, 35.0, 18.0), normal: -Vec3::Z, critical: false }];
+        let surface_only: Vec<Target> = vec![Target { pos: Vec3::new(35.0, 35.0, 18.0), normal: -Vec3::Z, critical: false, size: None }];
         let s = build_structure(&surface_only, &m, &p);
         assert_eq!(s.landed_on_model, 0);
         assert_eq!(s.skipped, 1);
