@@ -156,6 +156,7 @@ impl App {
         }
 
         if self.stage == Stage::Prepare {
+            self.draw_marquee(ui, rect);
             self.draw_handles(ui, rect);
             self.draw_markers(ui, rect);
             self.tool_buttons(ui, rect);
@@ -265,9 +266,6 @@ impl App {
             }
             let (a, b) = self.marquee.unwrap_or((start, start));
             let r = Rect::from_two_pos(a, b).intersect(rect);
-            let painter = ui.painter_at(rect);
-            painter.rect_filled(r, 0.0, self.accent().gamma_multiply(0.16));
-            painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, self.accent()), egui::StrokeKind::Inside);
             if resp.drag_stopped() || !ui.input(|i| i.pointer.primary_down()) {
                 self.marquee = None;
                 if r.width() > 3.0 || r.height() > 3.0 {
@@ -435,6 +433,16 @@ impl App {
 
     fn handle_len(&self) -> f32 {
         self.camera.dist * 0.11
+    }
+
+    /// The shift-drag selection box. It is drawn after the 3D picture, which
+    /// would otherwise paint over it.
+    fn draw_marquee(&self, ui: &egui::Ui, rect: Rect) {
+        let Some((a, b)) = self.marquee else { return };
+        let r = Rect::from_two_pos(a, b).intersect(rect);
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(r, 0.0, self.accent().gamma_multiply(0.16));
+        painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, self.accent()), egui::StrokeKind::Inside);
     }
 
     /// Selecting tools can draw a selection box with shift held.
