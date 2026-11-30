@@ -1152,12 +1152,14 @@ impl App {
     }
 
     pub fn handle_keys(&mut self, ctx: &egui::Context) {
-        // While a new key is being picked, the keypress belongs to that.
-        if self.capturing.is_some() || ctx.egui_wants_keyboard_input() {
-            return;
-        }
-        // An open menu, or the menu bar holding the keyboard (Alt or F10), drives the keys.
-        if craft_menu::bar::is_open(ctx) || craft_menu::bar::is_focused(ctx) {
+        // While a new key is being picked, the keypress belongs to that; in a text field, Delete
+        // deletes text; an open menu, or the menu bar holding the keyboard (Alt or F10), drives the keys.
+        if self.capturing.is_some()
+            || ctx.egui_wants_keyboard_input()
+            || craft_menu::bar::is_open(ctx)
+            || craft_menu::bar::is_focused(ctx)
+        {
+            self.delete_pressed = false;
             return;
         }
         let mut commands = Vec::new();
@@ -1168,6 +1170,13 @@ impl App {
                 }
             }
         });
+        // The Delete key seen in the window's own input but not here, with nothing else focused:
+        // the runtime kept it from the plate (on Windows it did, #128). It still deletes the
+        // selection. A focused field or list keeps its Delete.
+        let plate_has_keys = ctx.memory(|m| m.focused()).is_none_or(|id| Some(id) == self.plate_view);
+        if std::mem::take(&mut self.delete_pressed) && plate_has_keys && !commands.contains(&Command::Delete) {
+            commands.push(Command::Delete);
+        }
         for c in commands {
             self.run_command(c, ctx);
         }
@@ -1341,6 +1350,18 @@ fn merged_name<'a>(names: impl Iterator<Item = &'a str>) -> String {
     if c.chars().count() < 2 { "Merged model".into() } else { c }
 }
 
+/// Whether `events`, the window's input before the craft-ui runtime routes it, hold a fresh press
+/// of a key bound to Delete, with that key's modifiers.
+pub(super) fn delete_pressed(keys: &crate::keys::Keymap, events: &[egui::Event]) -> bool {
+    let bound = keys.bindings(Command::Delete);
+    events.iter().any(|e| match e {
+        egui::Event::Key { key, pressed: true, repeat: false, modifiers, .. } => {
+            bound.iter().any(|b| b.key == *key && modifiers.matches_logically(b.modifiers()))
+        }
+        _ => false,
+    })
+}
+
 #[cfg(test)]
 mod merge_tests {
     #[test]
@@ -1349,4 +1370,19 @@ mod merge_tests {
         assert_eq!(super::merged_name(["Bear lower", "Bear upper"].into_iter()), "Bear");
         assert_eq!(super::merged_name(["Cube", "Ball"].into_iter()), "Merged model");
     }
+
+    #[test]
+    fn the_delete_key_is_seen_before_the_runtime_routes_it() {
+        use egui::{Event, Key, Modifiers};
+        let keys = crate::keys::Keymap::default();
+        let press = |key, pressed, repeat, modifiers| Event::Key { key, physical_key: None, pressed, repeat, modifiers };
+        assert!(super::delete_pressed(&keys, &[press(Key::Delete, true, false, Modifiers::NONE)]));
+        assert!(super::delete_pressed(&keys, &[press(Key::Backspace, true, false, Modifiers::NONE)]));
+        // A release, a held key's repeat, Ctrl+Delete or another key deletes nothing.
+        assert!(!super::delete_pressed(&keys, &[press(Key::Delete, false, false, Modifiers::NONE)]));
+        assert!(!super::delete_pressed(&keys, &[press(Key::Delete, true, true, Modifiers::NONE)]));
+        assert!(!super::delete_pressed(&keys, &[press(Key::Delete, true, false, Modifiers::COMMAND)]));
+        assert!(!super::delete_pressed(&keys, &[press(Key::D, true, false, Modifiers::NONE)]));
+    }
 }
+

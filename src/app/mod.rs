@@ -338,6 +338,12 @@ pub struct App {
     craft: craft::Runtime,
     /// Menu entries chosen last frame, run at the start of this one.
     menu_fired: Vec<craft_menu::CommandRef>,
+    /// A key bound to Delete was pressed this frame, as the window reported it before the
+    /// craft-ui runtime routed the keys. `handle_keys` deletes on it when the key didn't reach
+    /// it the usual way, which happened on Windows (#128).
+    delete_pressed: bool,
+    /// The plate view's id in the last frame, the window's document canvas.
+    plate_view: Option<egui::Id>,
     /// The control server, when `HYBRIDSLICECRAFT_CONTROL_PORT` asks for one (craft-automation).
     control: Option<control::Control>,
     pub screenshot_sent: bool,
@@ -515,6 +521,8 @@ impl App {
             frames: 0,
             craft: craft::Runtime::default(),
             menu_fired: Vec::new(),
+            delete_pressed: false,
+            plate_view: None,
             control: control::Control::start(&cc.egui_ctx),
             screenshot_sent: false,
             auto_slice: opts.slice,
@@ -823,6 +831,7 @@ impl eframe::App for App {
             self.craft.frame_input(model, accent)
         });
         self.menu_fired.extend(fired);
+        self.delete_pressed = actions::delete_pressed(&self.keys, &raw_input.events);
         if self.screenshot.is_some() {
             raw_input.events.retain(|e| !matches!(e, egui::Event::PointerMoved(_) | egui::Event::PointerButton { .. }));
             raw_input.events.push(egui::Event::PointerGone);
