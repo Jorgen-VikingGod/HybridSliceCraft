@@ -959,7 +959,7 @@ impl App {
         }
         let dialog = FileDialog::save()
             .filter("G-code", &["gcode"])
-            .file_name(format!("{}.gcode", self.default_name()))
+            .file_name(format!("{}.gcode", super::dialogs::file_stem(&self.default_name())))
             .title("Save printer instructions");
         self.dialogs.ask(dialog, Pick::SaveGcode);
     }
@@ -985,7 +985,7 @@ impl App {
         let ext = format.extension_for(&self.resin_printer.format);
         let dialog = FileDialog::save()
             .filter(format.label(), &[ext])
-            .file_name(format!("{}.{ext}", self.default_name()))
+            .file_name(format!("{}.{ext}", super::dialogs::file_stem(&self.default_name())))
             .title("Save the print");
         self.dialogs.ask(dialog, Pick::SaveResin(format));
     }
@@ -1031,7 +1031,7 @@ impl App {
             (true, many) => merged_name(many.iter().map(|o| o.name.as_str())),
             _ => self.default_name(),
         };
-        let dialog = FileDialog::save().filter("STL", &["stl"]).file_name(format!("{}.stl", name.replace(['/', '\\'], "-")));
+        let dialog = FileDialog::save().filter("STL", &["stl"]).file_name(format!("{}.stl", super::dialogs::file_stem(&name)));
         self.dialogs.ask(dialog, Pick::SaveStl { only_selection });
     }
 
@@ -1077,7 +1077,7 @@ impl App {
             _ => {
                 let dialog = FileDialog::save()
                     .filter("HybridSliceCraft project", &["hscproject"])
-                    .file_name(format!("{}.hscproject", self.default_name()));
+                    .file_name(format!("{}.hscproject", super::dialogs::file_stem(&self.default_name())));
                 self.dialogs.ask(dialog, Pick::SaveProject);
             }
         }
