@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.24.0" date="2026-11-30">
+      <description>
+        <p>Save dialogs save again: since 0.22.0 choosing a name saved no printer file, STL or project. Each model can have its own brim width, or none, and every infill pattern shows a small picture of itself in the pattern list. The Delete key deletes the selected models when the window kept the key from the plate. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.24.0</url>
+    </release>
     <release version="0.23.0" date="2026-11-29">
       <description>
         <p>Supports already placed can keep their sizes, so stronger ones can be added by hand without changing the rest. Arrange the selection packs only the chosen models and leaves the others in place. Drain holes now show in the 3D view and the preview, and the Shift-drag selection box is visible again. Printer instructions are unchanged.</p>
