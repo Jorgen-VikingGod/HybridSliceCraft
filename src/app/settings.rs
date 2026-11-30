@@ -134,6 +134,30 @@ impl Rows {
             *v = base;
         }
     }
+
+    /// The infill pattern row: [`pick`](Self::pick) with each pattern's picture beside its name,
+    /// and the chosen one's in front of the list.
+    fn pick_pattern(&mut self, ui: &mut egui::Ui, label: &str, v: &mut InfillPattern, base: InfillPattern, adv: bool) {
+        if !self.visible(label, adv) {
+            return;
+        }
+        let mut reset = false;
+        let changed = *v != base;
+        self.row(ui, label, "", changed, &mut reset, |ui| {
+            egui::ComboBox::from_id_salt(label).selected_text(InfillPattern::label(*v)).width(128.0).show_ui(ui, |ui| {
+                for o in InfillPattern::ALL {
+                    ui.horizontal(|ui| {
+                        super::patterns::show(ui, o, 22.0);
+                        ui.selectable_value(v, o, InfillPattern::label(o));
+                    });
+                }
+            });
+            super::patterns::show(ui, *v, 20.0);
+        });
+        if reset {
+            *v = base;
+        }
+    }
 }
 
 fn group(_ui: &mut egui::Ui, rows: &mut Rows, title: &str) {
@@ -782,7 +806,7 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.num(ui, "Bottom surface density", "Fill the bottom surface less than solid; 100 is solid.", &mut p.bottom_density, b.bottom_density, 10.0..=100.0, "%", 0, true);
             group(ui, r, "INFILL");
             r.num(ui, "Infill density", "How full the inside is. 15% suits most decorative prints.", &mut p.infill_density, b.infill_density, 0.0..=100.0, "%", 0, false);
-            r.pick(ui, "Infill pattern", "", &mut p.infill_pattern, b.infill_pattern, &InfillPattern::ALL, InfillPattern::label, false);
+            r.pick_pattern(ui, "Infill pattern", &mut p.infill_pattern, b.infill_pattern, false);
             r.num(ui, "Infill angle", "", &mut p.infill_angle, b.infill_angle, 0.0..=180.0, "°", 0, true);
             r.num(ui, "Infill anchor", "Longest link joining neighbouring infill lines. Longer links mean fewer travel moves. Zero uses the default.", &mut p.infill_anchor, b.infill_anchor, 0.0..=50.0, "mm", 1, true);
             r.num(ui, "Infill overlap", "How far infill reaches into the walls.", &mut p.infill_overlap, b.infill_overlap, 0.0..=50.0, "%", 0, true);

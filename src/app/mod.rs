@@ -12,6 +12,7 @@ pub mod frame;
 pub mod placement;
 mod mixes;
 mod panels;
+mod patterns;
 mod preview;
 mod settings;
 pub mod theme;

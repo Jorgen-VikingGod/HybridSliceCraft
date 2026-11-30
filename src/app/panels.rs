@@ -478,9 +478,15 @@ impl App {
                     egui::ComboBox::from_id_salt(("range_pattern", o.id, i)).selected_text(shown).show_ui(ui, |ui| {
                         changed |= ui.selectable_value(&mut r.pattern, None, crate::i18n::tr("As the print settings")).changed();
                         for pat in crate::profiles::InfillPattern::ALL {
-                            changed |= ui.selectable_value(&mut r.pattern, Some(pat), crate::i18n::tr(pat.label())).changed();
+                            ui.horizontal(|ui| {
+                                super::patterns::show(ui, pat, 22.0);
+                                changed |= ui.selectable_value(&mut r.pattern, Some(pat), crate::i18n::tr(pat.label())).changed();
+                            });
                         }
                     });
+                    if let Some(pat) = r.pattern {
+                        super::patterns::show(ui, pat, 20.0);
+                    }
                 });
             });
         }
