@@ -19,17 +19,51 @@ pub enum Pick {
     ImportProfiles,
 }
 
+/// The files a dialog's answer names. A Save dialog answers with the one name the person typed
+/// (`Answer::Saved`), an Open dialog with the files chosen; anything else picks nothing.
+fn picked_paths(answer: Answer) -> Option<Vec<PathBuf>> {
+    match answer {
+        Answer::Paths(paths) if !paths.is_empty() => Some(paths),
+        Answer::Saved { path, .. } => Some(vec![path]),
+        _ => None,
+    }
+}
+
+/// `path` with the file type's extension added when the person typed a name without one, so
+/// "benchy" is saved as "benchy.gcode" and the printer still finds it.
+fn with_extension(path: PathBuf, ext: &str) -> PathBuf {
+    match path.extension() {
+        Some(e) if e.eq_ignore_ascii_case(ext) => path,
+        _ => {
+            let mut name = path.file_name().map(|n| n.to_os_string()).unwrap_or_default();
+            name.push(format!(".{ext}"));
+            path.with_file_name(name)
+        }
+    }
+}
+
+/// A model's name made safe as a file name everywhere: Windows refuses `< > : " / \ | ? *`
+/// in a name, so a model called "part: v2" would leave the Save dialog with nothing to save.
+pub fn file_stem(name: &str) -> String {
+    let clean: String = name.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '-' } else { c }).collect();
+    let clean = clean.trim().trim_end_matches('.').to_string();
+    if clean.is_empty() { "print".into() } else { clean }
+}
+
 impl App {
     /// Act on the dialogs that were answered since the last frame.
     pub(super) fn take_dialog_answers(&mut self, ctx: &egui::Context) {
         for (then, answer) in self.dialogs.take_answers() {
             match answer {
-                Answer::Paths(paths) if !paths.is_empty() => self.picked(ctx, then, paths),
                 Answer::Unavailable(why) => {
                     let text = format!("{} {why}", crate::i18n::tr("The file dialog couldn't be shown."));
                     self.toast(ctx, ToastKind::Bad, text);
                 }
-                _ => {}
+                answer => {
+                    if let Some(paths) = picked_paths(answer) {
+                        self.picked(ctx, then, paths);
+                    }
+                }
             }
         }
     }
@@ -41,14 +75,51 @@ impl App {
             one => {
                 let path = paths.swap_remove(0);
                 match one {
-                    Pick::SaveGcode => self.export_gcode_to(ctx, path),
-                    Pick::SaveResin(format) => self.export_resin_to(ctx, format, path),
-                    Pick::SaveStl { only_selection } => self.export_stl_to(ctx, only_selection, path),
-                    Pick::SaveProject => self.save_project_to(ctx, path),
+                    Pick::SaveGcode => self.export_gcode_to(ctx, with_extension(path, "gcode")),
+                    Pick::SaveResin(format) => {
+                        let ext = format.extension_for(&self.resin_printer.format);
+                        self.export_resin_to(ctx, format, with_extension(path, ext))
+                    }
+                    Pick::SaveStl { only_selection } => self.export_stl_to(ctx, only_selection, with_extension(path, "stl")),
+                    Pick::SaveProject => self.save_project_to(ctx, with_extension(path, "hscproject")),
                     Pick::OpenProject => self.load_project_from(ctx, path),
                     Pick::AddModels | Pick::ImportProfiles => unreachable!("handled above"),
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_save_dialog_answer_is_a_file_to_save() {
+        // Since 0.22 a Save dialog answers `Saved`, which was dropped, so nothing was saved (#131).
+        let p = PathBuf::from("/prints/benchy.gcode");
+        assert_eq!(picked_paths(Answer::Saved { path: p.clone(), filter: None }), Some(vec![p.clone()]));
+        assert_eq!(picked_paths(Answer::Saved { path: p.clone(), filter: Some(0) }), Some(vec![p.clone()]));
+        assert_eq!(picked_paths(Answer::Paths(vec![p.clone()])), Some(vec![p]));
+        assert_eq!(picked_paths(Answer::Paths(vec![])), None);
+        assert_eq!(picked_paths(Answer::Cancelled), None);
+    }
+
+    #[test]
+    fn a_typed_name_gets_the_file_type() {
+        assert_eq!(with_extension("/p/benchy".into(), "gcode"), PathBuf::from("/p/benchy.gcode"));
+        assert_eq!(with_extension("/p/benchy.gcode".into(), "gcode"), PathBuf::from("/p/benchy.gcode"));
+        assert_eq!(with_extension("/p/benchy.GCODE".into(), "gcode"), PathBuf::from("/p/benchy.GCODE"));
+        assert_eq!(with_extension("/p/v1.2 part".into(), "stl"), PathBuf::from("/p/v1.2 part.stl"));
+        assert_eq!(with_extension("/p/part.stl".into(), "gcode"), PathBuf::from("/p/part.stl.gcode"));
+    }
+
+    #[test]
+    fn a_model_name_is_a_file_name_on_windows_too() {
+        assert_eq!(file_stem("part: v2"), "part- v2");
+        assert_eq!(file_stem("a/b\\c|d?e*f<g>h\"i"), "a-b-c-d-e-f-g-h-i");
+        assert_eq!(file_stem("cube."), "cube");
+        assert_eq!(file_stem("  "), "print");
+        assert_eq!(file_stem("Benchy (2)"), "Benchy (2)");
     }
 }

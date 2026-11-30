@@ -158,6 +158,8 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
 | Flexible or decorative walls | Concentric, honeycomb |
 | Pretty see-through prints | Hilbert curve, octagram spiral |
 
+Each pattern in the *Infill pattern* list has a small picture of one layer beside its name, drawn by the slicer itself. Hold the pointer over a picture for a larger one, with a layer higher up shown faintly behind it: that shows which patterns turn or shift from layer to layer.
+
 **Examples:** *0.20 mm Strong (40% infill)* for a bracket; 5% lightning for a vase that only needs its top supported.
 
 **Hints:** give one model its own density with *This model only → Own infill*. Print the infill with a bigger nozzle for speed (see [A filament for each feature](#a-filament-for-each-feature)).
@@ -252,6 +254,8 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 - **Raft layers** and **Raft margin**: a disposable base under the whole print.
 
 **Example:** a tall thin box that lifts at its corners: brim type *Mouse ears*, width 6 mm.
+
+**A brim for some models only:** select a model and tick *This model only → Own brim*. Its width is that model's brim; **0 mm** gives it none. A model left unticked follows *Brim width*. So with a 5 mm brim in the print settings, set *Own brim* to 0 on the models that don't need one; or keep the brim at 0 and give only the tall, thin model its own. A brim stops short of a model next to it that has no brim.
 
 ## Spiral vase
 
