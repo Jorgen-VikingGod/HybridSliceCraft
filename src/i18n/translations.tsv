@@ -147,6 +147,7 @@ Outer wall first	Außenwand zuerst	Paroi extérieure d'abord	Pared exterior prim
 Outer wall width	Breite der Außenwand	Largeur de la paroi extérieure	Ancho de la pared exterior
 Overhang	Überhang	Surplomb	Voladizo
 Own infill	Eigene Füllung	Remplissage propre	Relleno propio
+Own brim	Eigener Rand	Bordure propre	Borde propio
 Own wall loops	Eigene Wandlinien	Parois propres	Perímetros propios
 PLACING	PLATZIERUNG	PLACEMENT	COLOCACIÓN
 PRINT	DRUCK	IMPRESSION	IMPRESIÓN
@@ -611,3 +612,4 @@ Not assigned	Nicht belegt	Non attribué	Sin asignar
 {key} was on {command}. It has no key now.	{key} war auf {command}. Das hat jetzt keine Taste mehr.	{key} était sur {command}. Cette commande n’a plus de touche.	{key} estaba en {command}. Ya no tiene tecla.
 Move to the right panel	In die rechte Leiste	Déplacer dans le panneau de droite	Mover al panel derecho
 Move to the left panel	In die linke Leiste	Déplacer dans le panneau de gauche	Mover al panel izquierdo
+A brim width for this model only. 0 mm prints no brim round it, whatever the print settings say.	Eine Randbreite nur für dieses Modell. Mit 0 mm bekommt es keinen Rand, egal was die Druckeinstellungen sagen.	Une largeur de bordure pour ce modèle seulement. Avec 0 mm, il n'a pas de bordure, quels que soient les réglages d'impression.	Un ancho de borde solo para este modelo. Con 0 mm no lleva borde, digan lo que digan los ajustes de impresión.

@@ -147,6 +147,8 @@ pub struct JobObject {
     pub flow: f32,
     pub infill: Option<f32>,
     pub walls: Option<u32>,
+    /// This model's own brim width in mm, 0 for none; `None` follows the print settings.
+    pub brim: Option<f32>,
     /// Settings that change between two heights of this model.
     pub ranges: Vec<crate::profiles::LayerRange>,
     /// Filament painted on the surface, one number per triangle (see `paint`).

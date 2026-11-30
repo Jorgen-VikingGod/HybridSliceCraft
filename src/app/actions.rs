@@ -424,6 +424,7 @@ impl App {
         merged.flow = first.flow;
         merged.infill = first.infill;
         merged.walls = first.walls;
+        merged.brim = first.brim;
         merged.ranges = first.ranges.clone();
         merged.paint_depth = first.paint_depth;
         if painted {
@@ -510,6 +511,7 @@ impl App {
                 piece.flow = sel.flow;
                 piece.infill = sel.infill;
                 piece.walls = sel.walls;
+                piece.brim = sel.brim;
                 piece.ranges = sel.ranges.clone();
                 // The cut face down, unless it points straight up: then the piece
                 // still stands on the model's own bottom.
@@ -723,7 +725,7 @@ impl App {
         for o in &self.plate().objects {
             h = hash_text(
                 &format!(
-                    "{} {:?} {:?} {:?} {} {:?} {} {:?} {:?} {} {} {} {} {:?}",
+                    "{} {:?} {:?} {:?} {} {:?} {} {:?} {:?} {:?} {} {} {} {} {:?}",
                     o.mesh_id,
                     o.pos,
                     o.rot,
@@ -742,6 +744,7 @@ impl App {
                     o.flow,
                     o.infill,
                     o.walls,
+                    o.brim,
                     o.support_points.len(),
                     o.holes.len(),
                     o.cavity_id,
@@ -820,6 +823,7 @@ impl App {
                     flow: o.flow,
                     infill: o.infill,
                     walls: o.walls,
+                    brim: o.brim,
                     ranges: o.ranges.clone(),
                     paint: o.paint.clone().filter(|p| p.len() == o.mesh.t.len()),
                     paint_depth: o.paint_depth,

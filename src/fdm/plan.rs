@@ -707,6 +707,58 @@ fn brim_ears(footprint: &Region, radius: f64, max_angle_deg: f64, w: f64, spacin
     out
 }
 
+/// The first layer of one model with its supports: what its brim goes round.
+fn first_layer(slices: &[Region], support: &[SupportLayer]) -> Region {
+    let mut f = geom::union2(&Vec::new(), &slices[0]);
+    f = geom::union2(&f, &support[0].body);
+    geom::union2(&f, &support[0].interface)
+}
+
+/// The brim of `width` mm round `footprint`, of the print settings' kind, innermost rings first
+/// so the brim bonds to the part.
+fn brim(footprint: &Region, width: f64, p: &FdmProcess, w0: f64, s0: f64) -> Vec<ExPath> {
+    let mut out = Vec::new();
+    if width <= 0.0 {
+        return out;
+    }
+    if p.brim_type == BrimType::Ears {
+        return brim_ears(footprint, width, p.brim_ear_angle as f64, w0, s0);
+    }
+    let count = ((width / s0).ceil() as usize).max(1);
+    for k in 0..count {
+        let ring = geom::offset_round(footprint, s0 * (k as f64 + 0.5));
+        for path in &ring {
+            let hole = geom::path_area_mm2(path) < 0.0;
+            let wanted = match p.brim_type {
+                BrimType::Outer => !hole,
+                BrimType::Inner => hole,
+                BrimType::Both | BrimType::Ears => true,
+            };
+            if wanted && geom::path_area_mm2(path).abs() > 0.0 {
+                out.push(ExPath::closed(geom::path_to_mm(path), w0, Feature::Brim));
+            }
+        }
+    }
+    out
+}
+
+/// The parts of a brim line inside `room`. A loop that stays whole stays a loop.
+fn clip_to(path: ExPath, room: &EdgeIndex, out: &mut Vec<ExPath>) {
+    let mut line = path.pts.clone();
+    if path.closed && line.len() > 1 {
+        line.push(line[0]);
+    }
+    let mut pieces = Vec::new();
+    room.clip_polyline(&line, &mut pieces);
+    if pieces.len() == 1 && pieces[0].len() == line.len() {
+        out.push(path);
+        return;
+    }
+    for piece in pieces {
+        out.push(ExPath::open(piece, path.width, Feature::Brim));
+    }
+}
+
 pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     let t0 = std::time::Instant::now();
     let lap = |what: &str| super::lap(&t0, what);
@@ -1195,23 +1247,32 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         }
         z_shift = z + 0.15;
     } else if !footprint.is_empty() {
-        if p.brim_width > 0.0 && p.brim_type == BrimType::Ears {
-            adhesion.extend(brim_ears(&footprint, p.brim_width as f64, p.brim_ear_angle as f64, w0, s0));
-        } else if p.brim_width > 0.0 {
-            // Innermost rings first so the brim bonds to the part.
-            let count = ((p.brim_width as f64 / s0).ceil() as usize).max(1);
-            for k in 0..count {
-                let ring = geom::offset_round(&footprint, s0 * (k as f64 + 0.5));
-                for path in &ring {
-                    let hole = geom::path_area_mm2(path) < 0.0;
-                    let wanted = match p.brim_type {
-                        BrimType::Outer => !hole,
-                        BrimType::Inner => hole,
-                        BrimType::Both | BrimType::Ears => true,
-                    };
-                    if wanted && geom::path_area_mm2(path).abs() > 0.0 {
-                        adhesion.push(ExPath::closed(geom::path_to_mm(path), w0, Feature::Brim));
+        // Each model's brim width: its own, or the print settings'. 0 is no brim.
+        let widths: Vec<f64> = job.objects.iter().map(|o| o.brim.unwrap_or(p.brim_width).max(0.0) as f64).collect();
+        if widths.iter().all(|w| *w == widths[0]) {
+            adhesion.extend(brim(&footprint, widths[0], p, w0, s0));
+        } else {
+            // Models with the same width share one brim, as all models do without a width of
+            // their own; it keeps a line's width away from the models with another width.
+            let own: Vec<Region> = (0..all_slices.len()).map(|oi| first_layer(&all_slices[oi], &all_support[oi])).collect();
+            let mut done: Vec<f64> = Vec::new();
+            for &w in &widths {
+                if w <= 0.0 || done.contains(&w) {
+                    continue;
+                }
+                done.push(w);
+                let (mut mine, mut others): (Region, Region) = (Vec::new(), Vec::new());
+                for (oi, f) in own.iter().enumerate() {
+                    if widths[oi] == w {
+                        mine = geom::union2(&mine, f);
+                    } else {
+                        others = geom::union2(&others, f);
                     }
+                }
+                let keep_out = geom::offset_round(&others, s0);
+                let room = EdgeIndex::new(&geom::diff(&geom::offset_round(&mine, w + 2.0 * s0), &keep_out));
+                for path in brim(&mine, w, p, w0, s0) {
+                    clip_to(path, &room, &mut adhesion);
                 }
             }
         }
@@ -1219,7 +1280,8 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
             // The skirt goes round the shadow of the whole print, not just the first layer, so a
             // part that leans out over its base doesn't print over the skirt line (issue #111).
             let shadow = geom::union2(&footprint, &print_shadow(&all_slices, &all_support));
-            let d = p.skirt_distance as f64 + if p.brim_width > 0.0 { p.brim_width as f64 } else { 0.0 };
+            let widest = widths.iter().copied().fold(0.0, f64::max);
+            let d = p.skirt_distance as f64 + widest;
             let hull = geom::offset_round(&shadow, d);
             let hull = geom::union(&hull);
             let mut rings = Vec::new();

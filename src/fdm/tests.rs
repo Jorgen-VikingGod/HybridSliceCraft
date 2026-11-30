@@ -481,6 +481,57 @@ fn brim_type_picks_where_the_brim_goes() {
 }
 
 #[test]
+fn each_model_can_have_its_own_brim() {
+    // Two 20 mm cubes: A spans x 60..80, B spans x 80 + gap .. 100 + gap.
+    let run = |plate: f32, a: Option<f32>, b: Option<f32>, gap: f32| {
+        let mut p = FdmProcess::default();
+        p.brim_width = plate;
+        let cube = |x: f32| make_box(Vec3::new(20.0, 20.0, 4.0)).transformed(&Mat4::from_translation(Vec3::new(x, 90.0, 0.0)));
+        let mut j = job(cube(60.0), p);
+        j.objects[0].brim = a;
+        j.objects.push(JobObject { name: "b".into(), mesh: cube(80.0 + gap), flow: 1.0, brim: b, ..Default::default() });
+        let r = slice(&j, &Progress::default()).unwrap();
+        let brim: Vec<PreviewSeg> = r.segs.iter().filter(|s| s.feature == Feature::Brim as u32).copied().collect();
+        // Brim plastic laid nearer to A's middle (x 70) than to B's, and the other way round.
+        let length = |near_a: bool| -> f32 {
+            let mid_b = 90.0 + gap;
+            brim.iter()
+                .filter(|s| {
+                    let x = (s.a[0] + s.b[0]) / 2.0;
+                    ((x - 70.0).abs() < (x - mid_b).abs()) == near_a
+                })
+                .map(|s| ((s.b[0] - s.a[0]).powi(2) + (s.b[1] - s.a[1]).powi(2)).sqrt())
+                .sum()
+        };
+        (length(true), length(false), brim)
+    };
+    // No brim in the print settings, 5 mm on A only.
+    let (a, b, _) = run(0.0, Some(5.0), None, 40.0);
+    assert!(a > 100.0 && b == 0.0, "A {a} mm, B {b} mm");
+    // A 5 mm brim for the plate, none on B.
+    let (a, b, _) = run(5.0, None, Some(0.0), 40.0);
+    assert!(a > 100.0 && b == 0.0, "A {a} mm, B {b} mm");
+    // The same width on both, given or not, is the plate's brim exactly.
+    let (_, _, plate) = run(5.0, None, None, 40.0);
+    let (_, _, own) = run(0.0, Some(5.0), Some(5.0), 40.0);
+    assert_eq!(plate.len(), own.len());
+    assert!(plate.iter().zip(&own).all(|(x, y)| x.a == y.a && x.b == y.b));
+    // Only 2 mm apart: A's brim stops short of B, its lines' edges clear of B's first layer.
+    let (a, _, brim) = run(0.0, Some(5.0), None, 2.0);
+    assert!(a > 50.0);
+    let to_b = |at: [f32; 3]| {
+        let dx = (82.0 - at[0]).max(at[0] - 102.0).max(0.0);
+        let dy = (90.0 - at[1]).max(at[1] - 110.0).max(0.0);
+        (dx * dx + dy * dy).sqrt()
+    };
+    for s in &brim {
+        for at in [s.a, s.b] {
+            assert!(to_b(at) > s.width / 2.0, "brim at {at:?} runs into B");
+        }
+    }
+}
+
+#[test]
 fn fuzzy_skin_modes_run() {
     use crate::profiles::FuzzyMode;
     for m in FuzzyMode::ALL {

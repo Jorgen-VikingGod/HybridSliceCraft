@@ -34,6 +34,8 @@ struct SavedObject {
     infill: Option<f32>,
     walls: Option<u32>,
     #[serde(default)]
+    brim: Option<f32>,
+    #[serde(default)]
     ranges: Vec<crate::profiles::LayerRange>,
     visible: bool,
     support_points: Vec<SupportPoint>,
@@ -118,6 +120,7 @@ fn write_project(file: &mut std::fs::File, plates: &[Plate], s: &ProjectSettings
                 flow: o.flow,
                 infill: o.infill,
                 walls: o.walls,
+                brim: o.brim,
                 ranges: o.ranges.clone(),
                 visible: o.visible,
                 support_points: o.support_points.clone(),
@@ -201,6 +204,7 @@ pub fn load(path: &Path) -> Result<(Vec<Plate>, ProjectSettings), String> {
             o.flow = s.flow;
             o.infill = s.infill;
             o.walls = s.walls;
+            o.brim = s.brim;
             o.ranges = s.ranges;
             o.visible = s.visible;
             o.support_points = s.support_points;
@@ -494,6 +498,7 @@ mod tests {
         o.support_extruder = Some(0);
         o.support_interface_extruder = Some(1);
         o.infill = Some(33.0);
+        o.brim = Some(0.0);
         o.holes.push(DrainHole { pos: [1.0, 2.0, 3.0], normal: [0.0, 0.0, -1.0], diameter: 3.0 });
         let mut plate = Plate::default();
         plate.layer_actions.push(crate::fdm::LayerAction { z: 4.2, kind: crate::fdm::LayerActionKind::Pause });
@@ -526,6 +531,7 @@ mod tests {
         );
         assert_eq!((back.top_surface_extruder, back.bottom_surface_extruder), (Some(1), Some(2)));
         assert_eq!(back.infill, Some(33.0));
+        assert_eq!(back.brim, Some(0.0), "a model without a brim stays without one");
         assert_eq!(plates[0].layer_actions, vec![
             crate::fdm::LayerAction { z: 4.2, kind: crate::fdm::LayerActionKind::Pause },
             crate::fdm::LayerAction { z: 6.0, kind: crate::fdm::LayerActionKind::Gcode("M117 hi".into()) },

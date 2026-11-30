@@ -253,6 +253,8 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 
 **Example:** a tall thin box that lifts at its corners: brim type *Mouse ears*, width 6 mm.
 
+**A brim for some models only:** select a model and tick *This model only → Own brim*. Its width is that model's brim; **0 mm** gives it none. A model left unticked follows *Brim width*. So with a 5 mm brim in the print settings, set *Own brim* to 0 on the models that don't need one; or keep the brim at 0 and give only the tall, thin model its own. A brim stops short of a model next to it that has no brim.
+
 ## Spiral vase
 
 *Print settings → Strength → Special → Spiral vase.* One continuous wall rising in a spiral with no top. Pick the *0.20 mm Vase* preset, and print a hollow model with a solid base (bottom layers).
