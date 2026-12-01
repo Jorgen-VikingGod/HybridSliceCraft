@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.25.0" date="2026-12-01">
+      <description>
+        <p>Automatic resin supports hold thin parts, edges that point down and rounded undersides, with supports closer together on parts less than 3 mm across. Looking from below the plate, the raft turns see-through. Highlight overhangs colours surfaces from orange to red and marks every part that starts in mid-air. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.25.0</url>
+    </release>
     <release version="0.24.0" date="2026-11-30">
       <description>
         <p>Save dialogs save again: since 0.22.0 choosing a name saved no printer file, STL or project. Each model can have its own brim width, or none, and every infill pattern shows a small picture of itself in the pattern list. The Delete key deletes the selected models when the window kept the key from the plate. Printer instructions are unchanged.</p>
