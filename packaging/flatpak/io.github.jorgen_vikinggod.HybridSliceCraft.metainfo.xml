@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.25.1" date="2026-12-01">
+      <description>
+        <p>Brings back the Linux packages, the AppImage and the Apple silicon download that 0.25.0 was missing. The program is the same as 0.25.0: automatic resin supports hold thin, sharp and rounded parts, the raft turns see-through from below, and overhangs are shaded from orange to red. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.25.1</url>
+    </release>
     <release version="0.25.0" date="2026-12-01">
       <description>
         <p>Automatic resin supports hold thin parts, edges that point down and rounded undersides, with supports closer together on parts less than 3 mm across. Looking from below the plate, the raft turns see-through. Highlight overhangs colours surfaces from orange to red and marks every part that starts in mid-air. Printer instructions are unchanged.</p>
