@@ -197,13 +197,27 @@ pub struct Toast {
 #[derive(Clone)]
 pub struct SupportCache {
     pub key: String,
+    /// Supports and raft together: what gets sliced.
     pub mesh: Arc<Mesh>,
+    /// For drawing, the supports without their raft (`mesh_id`) and the raft
+    /// alone (`raft_id`), split at `raft_start` (see `supports::Structure`).
     pub mesh_id: u64,
+    pub raft_id: u64,
+    pub raft_start: usize,
     pub pillars: usize,
     pub branches: usize,
     pub landed: usize,
     pub unreachable: usize,
     pub skipped: usize,
+}
+
+/// The island starts found for one object. Sliding an object across the
+/// plate doesn't change them, so they are kept relative to its position
+/// sideways and only found again when its shape, turn, size or height changes.
+#[derive(Clone)]
+pub struct IslandCache {
+    pub key: String,
+    pub starts: Vec<Vec3>,
 }
 
 /// Dragging a move, turn or size handle.
@@ -312,6 +326,9 @@ pub struct App {
     pub layer_pan: egui::Vec2,
 
     pub supports: AHashMap<u64, SupportCache>,
+    /// Where each object's parts start in mid-air, for "Highlight overhangs"
+    /// (see `App::refresh_islands`).
+    pub islands: AHashMap<u64, IslandCache>,
     pub toasts: Vec<Toast>,
     /// File dialogs asked for and not answered yet.
     pub dialogs: craft_dialogs::Dialogs<dialogs::Pick>,
@@ -498,6 +515,7 @@ impl App {
             layer_zoom: 1.0,
             layer_pan: egui::Vec2::ZERO,
             supports: AHashMap::new(),
+            islands: AHashMap::new(),
             toasts: Vec::new(),
             dialogs: {
                 let ctx = cc.egui_ctx.clone();

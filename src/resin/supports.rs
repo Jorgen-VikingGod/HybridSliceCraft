@@ -94,6 +94,22 @@ impl Nearby {
         }
         false
     }
+    /// Whether a chosen point lies within `r` of `p`, measured straight
+    /// through space rather than only sideways.
+    fn any3(&self, p: Vec3, r: f32) -> bool {
+        let (kx, ky) = self.key(p);
+        let reach = (r / self.cell).ceil() as i32;
+        for x in kx - reach..=kx + reach {
+            for y in ky - reach..=ky + reach {
+                if let Some(list) = self.grid.get(&(x, y)) {
+                    if list.iter().any(|o| o.distance(p) < r) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
 }
 
 /// Whether `point`, on the model's surface, is where a ray coming up from
@@ -221,24 +237,25 @@ fn rim_points(mesh: &Mesh, bvh: &Bvh, cos_limit: f32, step: f32, inset: f32) -> 
     out
 }
 
-/// Where the model needs holding: the lowest point of every part that would
-/// start in mid-air, the rims of down-facing areas, and the rest of every
-/// down-facing surface sampled on a staggered grid. Flat surfaces get the full
-/// density; slopes that nearly hold themselves get fewer supports.
-pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
-    let mut out: Vec<Target> = Vec::new();
-    if mesh.is_empty() {
-        return out;
-    }
-    let bvh = Bvh::new(mesh);
+/// The finest layer step `find_points` looks for islands with: fine enough
+/// to catch small parts, coarse enough to stay quick on large models.
+pub fn island_cell(mesh: &Mesh) -> f32 {
     let (mn, mx) = mesh.bounds();
-    let spacing = p.support_spacing.max(0.5);
-    let cos_limit = p.support_angle.to_radians().cos();
-    let mut near = Nearby::new(spacing);
+    0.1f32.max(mn.distance(mx) / 1500.0)
+}
 
+/// Where each part of the model starts in mid-air, with nothing beneath it:
+/// its lowest point and the way the surface faces there. Each of these
+/// would fall off without a support. `cell` is the size of one step, both
+/// across and up: smaller finds smaller parts but takes longer.
+pub fn island_starts(mesh: &Mesh, cell: f32) -> Vec<(Vec3, Vec3)> {
+    let mut starts = Vec::new();
+    if mesh.is_empty() {
+        return starts;
+    }
+    let (mn, mx) = mesh.bounds();
+    let cell = cell.max(0.02);
     // Slice coarsely and find every part that starts with nothing beneath it.
-    // Each of those would fall off without a support at its lowest point.
-    let cell = 0.1f32.max(mn.distance(mx) / 1500.0);
     let width = ((mx.x - mn.x) / cell).ceil() as u32 + 4;
     let height = ((mx.y - mn.y) / cell).ceil() as u32 + 4;
     let spec = RasterSpec {
@@ -307,11 +324,36 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
             }
             let n = corner_normal[i as usize].normalize_or_zero();
             let n = if n.z < -0.05 { n } else { -Vec3::Z };
-            if !near.any(p, 0.6, 0.6) {
-                // Where a part starts in mid-air: it must be held.
-                near.add(p);
-                out.push(Target { pos: p, normal: n, critical: true, size: None });
-            }
+            starts.push((p, n));
+        }
+    }
+    starts
+}
+
+
+/// Where the model needs holding: the lowest point of every part that would
+/// start in mid-air, the rims of down-facing areas, and the rest of every
+/// down-facing surface sampled on a staggered grid. Edges that point down get
+/// held along their length, and a last pass fills what the grid missed: thin
+/// parts it shot past and curved undersides, measured along the surface. Flat
+/// surfaces get the full density; slopes that nearly hold themselves get fewer
+/// supports, and thin parts get more.
+pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
+    let mut out: Vec<Target> = Vec::new();
+    if mesh.is_empty() {
+        return out;
+    }
+    let bvh = Bvh::new(mesh);
+    let (mn, mx) = mesh.bounds();
+    let spacing = p.support_spacing.max(0.5);
+    let cos_limit = p.support_angle.to_radians().cos();
+    let mut near = Nearby::new(spacing);
+
+    // Every part that starts in mid-air must be held at its lowest point.
+    for (p, n) in island_starts(mesh, island_cell(mesh)) {
+        if !near.any(p, 0.6, 0.6) {
+            near.add(p);
+            out.push(Target { pos: p, normal: n, critical: true, size: None });
         }
     }
 
@@ -363,6 +405,190 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
             }
         }
     }
+    // Edges that point down like a knife's edge: two faces, each steep enough
+    // to hold itself, meeting in a ridge that runs nearly flat. No face there
+    // needs support, but the ridge itself starts in the air all along.
+    // The border of a down-facing area on a rounded part is held like a
+    // sharp rim: that is where the layer's outline starts to peel.
+    let edge_step = spacing * 0.5;
+    // These space themselves out; here they only keep clear of points chosen before.
+    for t in down_edge_points(mesh, &bvh, cos_limit, edge_step, rim_step, inset) {
+        if !near.any3(t.pos, edge_step * 0.9) {
+            near.add(t.pos);
+            out.push(t);
+        }
+    }
+
+    // Fill in what the grid missed: thin parts it shot past, and curved
+    // undersides where its points lie far apart along the surface. Every face
+    // that needs support offers spots on itself; the lowest unheld spot is
+    // taken first, since that is where a layer first hangs in the air.
+    let thin_r = spacing * 0.6 * THIN_DENSITY;
+    let step = (thin_r * 0.5).max(0.2);
+    let mut spots: Vec<(Vec3, Vec3, f32)> = Vec::new();
+    for i in 0..mesh.t.len() {
+        let n = mesh.tri_normal(i);
+        let facing_down = -n.z;
+        if facing_down <= cos_limit {
+            continue;
+        }
+        let [a, b, c] = mesh.t[i].map(|k| mesh.v[k as usize]);
+        if a.z.min(b.z).min(c.z) <= 0.1 {
+            continue;
+        }
+        let longest = a.distance(b).max(b.distance(c)).max(c.distance(a));
+        let k = ((longest / step).ceil() as usize).clamp(1, 128);
+        // Middles of the upright small triangles a k-by-k split makes.
+        for u in 0..k {
+            for v in 0..k - u {
+                let (fu, fv) = ((u as f32 + 1.0 / 3.0) / k as f32, (v as f32 + 1.0 / 3.0) / k as f32);
+                let p = a + (b - a) * fu + (c - a) * fv;
+                if p.z > 0.1 {
+                    spots.push((p, n, facing_down));
+                }
+            }
+        }
+    }
+    spots.sort_by(|x, y| x.0.z.total_cmp(&y.0.z).then(x.0.x.total_cmp(&y.0.x)).then(x.0.y.total_cmp(&y.0.y)));
+    for (p, n, facing_down) in spots {
+        let flatness = ((facing_down - cos_limit) / (1.0 - cos_limit).max(1e-3)).clamp(0.0, 1.0);
+        // Measured along the surface: from the spacing on a flat ceiling to
+        // one and a half times it on a slope that nearly holds itself. The
+        // grid leaves gaps of up to about 0.58 x spacing, so 0.6 adds nothing there.
+        let r = spacing * (0.6 + 0.9 * (1.0 - flatness));
+        if near.any3(p, r * THIN_DENSITY) {
+            continue;
+        }
+        if !is_thin(&bvh, p, n) && near.any3(p, r) {
+            continue;
+        }
+        if entered_from_air(&bvh, p, mn.z, mx.z) {
+            near.add(p);
+            out.push(Target { pos: p, normal: n, critical: false, size: None });
+        }
+    }
+    out
+}
+
+/// How much closer together supports stand on a thin part. Thin parts bend
+/// and twist in the peel, and one missing support there loses the part.
+const THIN_DENSITY: f32 = 0.7;
+/// A part narrower than this, across its underside, counts as thin.
+const THIN_PART: f32 = 3.0;
+
+/// Whether the model is thin where `p` sits on its underside: narrower than
+/// `THIN_PART` in some direction along the surface.
+fn is_thin(bvh: &Bvh, p: Vec3, n: Vec3) -> bool {
+    let n = n.normalize_or_zero();
+    // A little way into the solid, so sideways rays meet its walls from inside.
+    let inside = p - n * 0.2;
+    let level = n.cross(Vec3::Z);
+    let u = if level.length() > 1e-3 { level.normalize() } else { Vec3::X };
+    let w = n.cross(u).normalize_or_zero();
+    let across = |d: Vec3| {
+        let reach = |d: Vec3| bvh.cast(inside, d, THIN_PART).map(|h| h.point.distance(inside)).unwrap_or(THIN_PART);
+        reach(d) + reach(-d)
+    };
+    across(u) < THIN_PART || across(w) < THIN_PART
+}
+
+/// Every edge shared by two faces that both face down: the two faces and,
+/// for the second, which of its corners the edge starts at.
+fn down_face_pairs(mesh: &Mesh, normals: &[Vec3]) -> Vec<(u32, u32, u8)> {
+    let q = |v: Vec3| ((v.x * 1e4).round() as i64, (v.y * 1e4).round() as i64, (v.z * 1e4).round() as i64);
+    let mut first: ahash::AHashMap<((i64, i64, i64), (i64, i64, i64)), u32> = ahash::AHashMap::new();
+    let mut pairs: Vec<(u32, u32, u8)> = Vec::new();
+    for (i, t) in mesh.t.iter().enumerate() {
+        if normals[i].z >= 0.0 {
+            continue;
+        }
+        for k in 0..3u8 {
+            let (a, b) = (q(mesh.v[t[k as usize] as usize]), q(mesh.v[t[(k as usize + 1) % 3] as usize]));
+            let key = if a < b { (a, b) } else { (b, a) };
+            match first.get(&key) {
+                Some(&j) => pairs.push((j, i as u32, k)),
+                None => {
+                    first.insert(key, i as u32);
+                }
+            }
+        }
+    }
+    pairs.sort_unstable();
+    pairs
+}
+
+/// What one shared edge between two down-facing faces is, for holding it.
+enum DownEdge {
+    /// A sharp ridge pointing down whose faces each hold themselves, but
+    /// which runs flatter than the support angle.
+    Knife,
+    /// The border of an area that needs support, where the surface turns
+    /// smoothly steeper. The first face named is the one that needs holding.
+    Rim(u32),
+}
+
+/// Points along the edges that point down: knife edges (see `DownEdge`)
+/// every `knife_step`, and the outer border of down-facing areas on rounded
+/// parts every `rim_step`, moved `inset` onto the face that needs holding.
+/// Only convex edges count; in a valley the lower face starts first and holds it.
+fn down_edge_points(mesh: &Mesh, bvh: &Bvh, cos_limit: f32, knife_step: f32, rim_step: f32, inset: f32) -> Vec<Target> {
+    let normals: Vec<Vec3> = (0..mesh.t.len()).map(|i| mesh.tri_normal(i)).collect();
+    let needs = |n: Vec3| -n.z > cos_limit;
+    let (mn, mx) = mesh.bounds();
+    let mut out = Vec::new();
+    let mut near = Nearby::new(knife_step.min(rim_step));
+    for (f1, f2, k) in down_face_pairs(mesh, &normals) {
+        let (n1, n2) = (normals[f1 as usize], normals[f2 as usize]);
+        let t2 = mesh.t[f2 as usize];
+        let (a, b) = (mesh.v[t2[k as usize] as usize], mesh.v[t2[(k as usize + 1) % 3] as usize]);
+        // Convex: the far corner of one face lies behind the other's plane.
+        let far = mesh.v[t2[(k as usize + 2) % 3] as usize];
+        if (far - a).dot(n1) > -1e-5 {
+            continue;
+        }
+        let mid_n = (n1 + n2).normalize_or_zero();
+        let kind = match (needs(n1), needs(n2)) {
+            (true, true) => continue,
+            // Sharp, the faces meeting at more than 60 degrees, and the ridge
+            // itself facing down within the support angle.
+            (false, false) if n1.dot(n2) <= 0.5 && -mid_n.z > cos_limit => DownEdge::Knife,
+            (false, false) => continue,
+            (true, false) => DownEdge::Rim(f1),
+            (false, true) => DownEdge::Rim(f2),
+        };
+        // The way from the edge onto a face, square to the edge.
+        let along = (b - a).normalize_or_zero();
+        let onto = |face: u32| {
+            let [p, q, r] = mesh.t[face as usize].map(|c| mesh.v[c as usize]);
+            let to_centre = (p + q + r) / 3.0 - a;
+            ((to_centre - along * to_centre.dot(along)).normalize_or_zero(), to_centre.length())
+        };
+        // `probe` is where to look for air below: a ray cast right along a
+        // ridge can slip between its two faces, so it looks just beside it.
+        let (step, normal, shift, probe) = match kind {
+            DownEdge::Knife => (knife_step, mid_n, Vec3::ZERO, onto(f1).0 * 0.05),
+            DownEdge::Rim(face) => {
+                // Step in from the border along the face, so the tip sits fully on it.
+                let (inward, room) = onto(face);
+                let shift = inward * inset.min(room);
+                (rim_step, normals[face as usize], shift, shift)
+            }
+        };
+        let len = a.distance(b);
+        let count = (len / step).floor() as usize;
+        for j in 0..=count {
+            let t = if count == 0 { 0.5 } else { (j as f32 + 0.5) / (count + 1) as f32 };
+            let on_edge = a.lerp(b, t);
+            let point = on_edge + shift;
+            if point.z <= 0.1 || near.any3(point, step * 0.9) {
+                continue;
+            }
+            if entered_from_air(bvh, on_edge + probe, mn.z, mx.z) {
+                near.add(point);
+                out.push(Target { pos: point, normal, critical: false, size: None });
+            }
+        }
+    }
     out
 }
 
@@ -378,6 +604,31 @@ pub struct Structure {
     /// Surface spots left out because no clean path reached them; their
     /// neighbours hold that area.
     pub skipped: usize,
+    /// The raft is the last part of `mesh`, from this triangle on; without a
+    /// raft this is the number of triangles. The view draws it apart, so it
+    /// can show see-through from below.
+    pub raft_start: usize,
+}
+
+/// Split built supports into the supports themselves and their raft, at the
+/// triangle `raft_start` (see `Structure`). Each piece keeps only its own corners.
+pub fn split_raft(mesh: &Mesh, raft_start: usize) -> (Mesh, Mesh) {
+    let piece = |tris: &[[u32; 3]]| {
+        let mut map: ahash::AHashMap<u32, u32> = ahash::AHashMap::new();
+        let mut m = Mesh::default();
+        for t in tris {
+            let t = t.map(|c| {
+                *map.entry(c).or_insert_with(|| {
+                    m.v.push(mesh.v[c as usize]);
+                    (m.v.len() - 1) as u32
+                })
+            });
+            m.t.push(t);
+        }
+        m
+    };
+    let k = raft_start.min(mesh.t.len());
+    (piece(&mesh.t[..k]), piece(&mesh.t[k..]))
 }
 
 struct Pillar {
@@ -664,6 +915,7 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
         }
     }
 
+    s.raft_start = out.t.len();
     // A raft ties all the feet together on the plate.
     if p.raft && !pillars.is_empty() {
         let feet: Vec<(DVec2, f64)> = pillars
@@ -1092,6 +1344,95 @@ mod tests {
         assert!(flat > 40, "{flat}");
         assert!((sloped as f32) < flat as f32 * 0.8, "flat {flat}, sloped {sloped}");
         assert!(sloped > 0, "a slope inside the support angle still gets supports");
+    }
+
+    /// The largest stretch of `len` along `axis` from `start` that has no
+    /// support point within `reach` of the line.
+    fn longest_gap(points: &[Target], start: Vec3, axis: Vec3, len: f32, reach: f32) -> f32 {
+        let mut along: Vec<f32> = points
+            .iter()
+            .filter_map(|t| {
+                let s = (t.pos - start).dot(axis);
+                let off = (t.pos - start - axis * s).length();
+                (off < reach).then_some(s.clamp(0.0, len))
+            })
+            .collect();
+        along.push(0.0);
+        along.push(len);
+        along.sort_by(f32::total_cmp);
+        along.windows(2).map(|w| w[1] - w[0]).fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn a_thin_arm_is_held_all_along() {
+        // 2 mm wide, much narrower than the 5 mm spacing, rising at 20 degrees.
+        let p = proc();
+        let tilt = Mat4::from_rotation_y(-20f32.to_radians());
+        let m = make_box(Vec3::new(40.0, 2.0, 2.0)).transformed(&(Mat4::from_translation(Vec3::new(20.0, 30.0, 8.0)) * tilt));
+        let points = find_points(&m, &p);
+        let start = Vec3::new(20.0, 31.0, 8.0);
+        let axis = tilt.transform_vector3(Vec3::X);
+        let gap = longest_gap(&points, start, axis, 40.0 * 0.94, 2.0);
+        assert!(gap < p.support_spacing, "gap of {gap} mm along the arm, {} points", points.len());
+    }
+
+    #[test]
+    fn a_knife_edge_pointing_down_is_held_all_along() {
+        // A ridge with steep sides, each holding itself, whose edge runs at 20 degrees.
+        let p = proc();
+        let mut m = Mesh::default();
+        for x in [0.0f32, 40.0] {
+            m.v.push(Vec3::new(x, 0.0, 0.0));
+            m.v.push(Vec3::new(x, -3.0, 6.0));
+            m.v.push(Vec3::new(x, 3.0, 6.0));
+        }
+        m.t = vec![[0, 1, 2], [3, 5, 4], [0, 4, 1], [0, 3, 4], [0, 5, 3], [0, 2, 5], [1, 5, 2], [1, 4, 5]];
+        let tilt = Mat4::from_rotation_y(-20f32.to_radians());
+        let m = m.transformed(&(Mat4::from_translation(Vec3::new(20.0, 30.0, 8.0)) * tilt));
+        assert!(m.volume() > 0.0, "the ridge is closed and faces outward");
+        let points = find_points(&m, &p);
+        let axis = tilt.transform_vector3(Vec3::X);
+        let gap = longest_gap(&points, Vec3::new(20.0, 30.0, 8.0), axis, 40.0 * 0.94, 0.3);
+        assert!(gap < p.support_spacing, "gap of {gap} mm along the edge, {} points", points.len());
+        for t in points.iter().filter(|t| !t.critical) {
+            assert!(t.normal.z < -0.5, "contacts face down: {:?}", t.normal);
+        }
+    }
+
+    #[test]
+    fn a_curved_underside_is_held_evenly() {
+        let p = proc();
+        let (c, r) = (Vec3::new(40.0, 40.0, 25.0), 15.0);
+        let m = make_sphere(c, r, 96, 48);
+        let points = find_points(&m, &p);
+        // Every spot of the part that needs holding has a support close by,
+        // measured through space, up to its slope's allowance.
+        let mut worst: f32 = 0.0;
+        for i in 0..200 {
+            for j in 0..40 {
+                let a = i as f32 / 200.0 * std::f32::consts::TAU;
+                let down = (j as f32 + 0.5) / 40.0 * p.support_angle.to_radians();
+                let n = Vec3::new(down.sin() * a.cos(), down.sin() * a.sin(), -down.cos());
+                let spot = c + n * r;
+                let d = points.iter().map(|t| t.pos.distance(spot)).fold(f32::MAX, f32::min);
+                worst = worst.max(d);
+            }
+        }
+        assert!(worst < p.support_spacing * 1.2, "a spot {worst} mm from the nearest support ({} points)", points.len());
+    }
+
+    #[test]
+    fn the_raft_comes_last_and_splits_off_whole() {
+        let m = make_box(Vec3::splat(20.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
+        let p = proc();
+        assert!(p.raft);
+        let s = build_structure(&find_points(&m, &p), &m, &p);
+        let (body, raft) = split_raft(&s.mesh, s.raft_start);
+        assert_eq!(body.t.len() + raft.t.len(), s.mesh.t.len());
+        let (lo, hi) = raft.bounds();
+        assert!(lo.z.abs() < 1e-4 && (hi.z - p.raft_height).abs() < 1e-4, "{lo:?} {hi:?}");
+        assert!(body.bounds().1.z > 5.0, "the pillars stay with the supports");
+        assert!((body.volume() + raft.volume() - s.mesh.volume()).abs() < 1e-2 * s.mesh.volume());
     }
 
     #[test]

@@ -107,6 +107,9 @@ impl App {
     pub fn central(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         if self.stage == Stage::Prepare && self.resin() && !ui.input(|i| i.pointer.any_down()) {
             self.refresh_supports();
+            if self.show_overhang {
+                self.refresh_islands();
+            }
         }
         self.sync_toolpath();
         let full = ui.available_rect_before_wrap();
@@ -914,7 +917,7 @@ impl App {
                                     ui.label(crate::i18n::tr("Hole size"));
                                     ui.add(egui::DragValue::new(&mut self.resin_process.drain_diameter).range(0.5..=15.0).speed(0.05).suffix(" mm"));
                                 } else {
-                                    ui.checkbox(&mut self.show_overhang, crate::i18n::tr("Highlight overhangs"));
+                                    ui.checkbox(&mut self.show_overhang, crate::i18n::tr("Highlight overhangs")).on_hover_text(crate::i18n::tr("Surfaces that need supports turn orange, deepening to red where they face straight down. A red dot marks where a part starts in mid-air; it turns dim once a support holds it."));
                                 }
                             });
                         });
@@ -1164,15 +1167,40 @@ impl App {
                             ghost: false,
                         });
                     }
+                    if let Some(c) = self.islands.get(&o.id).filter(|_| overhang_on) {
+                        // Each part that starts in mid-air gets a red dot at its
+                        // lowest point; a dimmer one once a support holds it.
+                        let held = o.world_points();
+                        let shift = Vec3::new(o.pos.x, o.pos.y, 0.0);
+                        for p in &c.starts {
+                            let p = *p + shift;
+                            let is_held = held.iter().any(|t| t.pos.distance(p) < 1.5);
+                            objects.push(DrawObject {
+                                mesh_id: ISLAND_MESH,
+                                model: Mat4::from_scale_rotation_translation(Vec3::splat(0.7), glam::Quat::IDENTITY, p),
+                                color: if is_held { [0.55, 0.32, 0.30, 1.0] } else { [1.0, 0.12, 0.10, 1.0] },
+                                selected: false,
+                                overhang: false,
+                                ghost: false,
+                            });
+                        }
+                    }
                     if let Some(s) = self.supports.get(&o.id) {
-                        objects.push(DrawObject {
-                            mesh_id: s.mesh_id,
-                            model: Mat4::IDENTITY,
-                            color: [0.56, 0.62, 0.70, 1.0],
-                            selected: false,
-                            overhang: false,
-                            ghost: false,
-                        });
+                        let color = [0.56, 0.62, 0.70, 1.0];
+                        objects.push(DrawObject { mesh_id: s.mesh_id, model: Mat4::IDENTITY, color, selected: false, overhang: false, ghost: false });
+                        if s.raft_start < s.mesh.t.len() {
+                            // Seen from below the plate the raft would hide the
+                            // model's underside, which is where supports go.
+                            let below = self.camera.eye().z < 0.0;
+                            objects.push(DrawObject {
+                                mesh_id: s.raft_id,
+                                model: Mat4::IDENTITY,
+                                color: if below { [color[0], color[1], color[2], 0.22] } else { color },
+                                selected: false,
+                                overhang: false,
+                                ghost: below,
+                            });
+                        }
                     }
                 }
                 if selected && !preview {
@@ -1259,6 +1287,10 @@ impl App {
                 vp.upload_mesh(HOLE_MESH, &crate::mesh::make_frustum(Vec3::ZERO, Vec3::Z, 1.0, 1.0, 24));
                 continue;
             }
+            if d.mesh_id == ISLAND_MESH {
+                vp.upload_mesh(ISLAND_MESH, &crate::mesh::make_sphere(Vec3::ZERO, 1.0, 16, 8));
+                continue;
+            }
             if d.mesh_id & PAINT_TAG != 0 {
                 // A painted piece: cut the model by paint and upload every piece.
                 let pid = (d.mesh_id >> 8) & ((1u64 << 54) - 1);
@@ -1282,10 +1314,14 @@ impl App {
                     } else {
                         None
                     }
-                })
-                .or_else(|| self.supports.values().find(|c| c.mesh_id == d.mesh_id).map(|c| c.mesh.clone()));
+                });
             if let Some(m) = mesh {
                 vp.upload_mesh(d.mesh_id, &m);
+            } else if let Some(c) = self.supports.values().find(|c| c.mesh_id == d.mesh_id || c.raft_id == d.mesh_id) {
+                // Supports and their raft are drawn as two pieces of one mesh.
+                let (body, raft) = crate::resin::supports::split_raft(&c.mesh, c.raft_start);
+                vp.upload_mesh(c.mesh_id, &body);
+                vp.upload_mesh(c.raft_id, &raft);
             }
         }
     }
@@ -1298,6 +1334,9 @@ const PAINT_TAG: u64 = 1 << 62;
 /// The one cylinder every drain hole is drawn with. Its id has a tag bit of its own,
 /// so it can't be mistaken for a model or a painted piece.
 const HOLE_MESH: u64 = 1 << 61;
+
+/// The one ball every island mark is drawn with, tagged like `HOLE_MESH`.
+const ISLAND_MESH: u64 = 1 << 60;
 
 fn paint_piece_id(paint_id: u64, value: u8) -> u64 {
     PAINT_TAG | (paint_id << 8) | value as u64
