@@ -46,6 +46,6 @@ modules:
     sources:
       - type: git
         url: https://github.com/Jorgen-VikingGod/HybridSliceCraft.git
-        tag: v0.24.0
-        commit: fc0c9a74a67e19b0b489c194472dd875eff5e944
+        tag: v0.25.0
+        commit: 1fb95a9d728762d259ecc7a4930a66dc63e18016
       - cargo-sources.json
