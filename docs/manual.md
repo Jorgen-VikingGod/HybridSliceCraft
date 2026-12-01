@@ -442,11 +442,15 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
 - **Strength**: *Light* (fewer, thinner supports, small marks, for sturdy models), *Medium* (a balance for most models) or *Heavy* (many thick supports for big, heavy or delicate overhangs).
 - **Add automatically** lifts the model and places supports wherever it needs holding: thin, shallow tips that snap off cleanly, kept clear of the model along their whole length, with branches, cross-bracing and an optional raft. **Remove all** clears them.
   - Every part that would start in mid-air is held at its lowest point first.
-  - The sharp outer rims of down-facing areas, where a layer starts to peel, get supports all along, a little closer together than the rest.
-  - The rest of each down-facing surface is filled in evenly. Flat undersides get the full density; slopes that nearly hold themselves get fewer supports and fewer marks.
+  - The outer rims of down-facing areas, where a layer starts to peel, get supports all along, a little closer together than the rest. On rounded parts that is where the surface turns steep enough to hold itself.
+  - Edges that point down like a knife's edge, such as the lower edge of a wing or blade, are held along their length, even when both faces beside them are steep.
+  - The rest of each down-facing surface is filled in evenly, measured along the surface, so curved undersides get as many supports as flat ones. Flat undersides get the full density; slopes that nearly hold themselves get fewer supports and fewer marks.
+  - Thin parts, less than 3 mm across, such as arms, horns and tails, get supports closer together, because they bend in the peel.
   - Pillars taller than 20 mm get thicker, up to half as thick again at 50 mm, so they don't sway in the peel.
   - The raft keeps clear of any part of the model that stands on the plate.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.
+  - **Highlight overhangs** (in the tool's bar, or *View*) colours the surfaces that need supports: orange just past the *Support needed from* angle, deepening to red where they face straight down. A red dot marks the lowest point of every part that starts in mid-air; it turns dim once a support holds it.
+  - Looking from below the plate, the raft turns see-through, so you can see the underside of the model and place supports there.
   ![Placing supports by hand](manual/images/resin-support-points.png)
 - **Keep these sizes** fixes the thickness of the supports placed so far. A new *Strength* or new sizes then apply only to supports added after that, so you can add light supports automatically, keep them, pick *Heavy* and place a few thick ones by hand where the model needs more. **Follow the settings** lets all of them take the print settings again.
 - *Print settings → Supports*: **Support needed from** (angle), **Spacing**, **Tip diameter**, **Contact depth** (shallower snaps off more cleanly, deeper holds better), **Tip length**, **Pillar diameter**, **Base diameter**, **Join pillars within**, **Cross-bracing**, **Allow on the model**, and the **Raft** (thickness, margin, edge slope, vent holes).

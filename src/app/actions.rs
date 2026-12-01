@@ -622,6 +622,8 @@ impl App {
                     key,
                     mesh: Arc::new(s.mesh),
                     mesh_id: next_id(),
+                    raft_id: next_id(),
+                    raft_start: s.raft_start,
                     pillars: s.pillars,
                     branches: s.branches,
                     landed: s.landed_on_model,
@@ -629,6 +631,28 @@ impl App {
                     skipped: s.skipped,
                 },
             );
+        }
+    }
+
+    /// Find where each object's parts start in mid-air, for "Highlight
+    /// overhangs". The steps are coarser than for automatic supports, which
+    /// keeps this quick enough to run whenever an object stops moving.
+    pub fn refresh_islands(&mut self) {
+        if self.drag.is_some() {
+            return;
+        }
+        let objects: Vec<PlateObject> = self.plate().objects.clone();
+        self.islands.retain(|id, _| objects.iter().any(|o| o.id == *id));
+        for o in objects {
+            let key = format!("{}:{:?}:{:?}:{:?}:{}", o.mesh_id, o.rot, o.scale, o.pivot, o.pos.z);
+            if self.islands.get(&o.id).map(|c| c.key == key).unwrap_or(false) {
+                continue;
+            }
+            let shift = Vec3::new(o.pos.x, o.pos.y, 0.0);
+            let world = o.world_mesh();
+            let cell = supports::island_cell(&world).max(0.25);
+            let starts = supports::island_starts(&world, cell).into_iter().map(|(p, _)| p - shift).collect();
+            self.islands.insert(o.id, IslandCache { key, starts });
         }
     }
 

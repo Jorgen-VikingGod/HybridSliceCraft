@@ -102,9 +102,11 @@ fn fs_mesh(in: MeshOut, @builtin(front_facing) front: bool) -> @location(0) vec4
     }
     var base = to_linear(in.color.rgb);
     if (in.flags.y > 0.5 && n.z < -g.clip.z) {
-        // Surfaces facing down too steeply show a warm warning colour.
-        let strength = clamp((-n.z - g.clip.z) / 0.25 + 0.35, 0.35, 1.0);
-        base = mix(base, vec3<f32>(0.85, 0.16, 0.10), strength);
+        // Surfaces facing down too steeply show a warning colour: orange just
+        // past the support angle, deepening to red for a flat ceiling.
+        let t = clamp((-n.z - g.clip.z) / max(1.0 - g.clip.z, 0.001), 0.0, 1.0);
+        let warn = mix(vec3<f32>(0.95, 0.42, 0.04), vec3<f32>(0.62, 0.03, 0.02), t);
+        base = mix(base, warn, 0.6 + 0.4 * t);
     }
     var lit = shade(base, n, v);
     if (in.flags.x > 0.5) {
