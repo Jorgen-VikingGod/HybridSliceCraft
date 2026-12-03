@@ -512,7 +512,7 @@ The **cut view** slices the model open so you can look at supports, walls and th
 
 ## Saving the print
 
-**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB (unencrypted) or the Anycubic type for your printer (several are supported; some newer ones must be saved as SL1 and converted with UVtools). A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
+**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB (unencrypted) or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
 
 ---
 

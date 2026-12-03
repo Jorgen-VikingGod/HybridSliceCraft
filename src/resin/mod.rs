@@ -3,6 +3,7 @@
 
 pub mod export;
 pub mod anycubic;
+pub mod azf;
 pub mod goo;
 pub mod gpu;
 pub mod hollow;

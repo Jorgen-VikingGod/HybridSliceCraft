@@ -1010,7 +1010,7 @@ impl App {
             return;
         }
         let format = self.resin_format;
-        let ext = format.extension_for(&self.resin_printer.format);
+        let ext = format.extension_for(&self.resin_printer);
         let dialog = FileDialog::save()
             .filter(format.label(), &[ext])
             .file_name(format!("{}.{ext}", super::dialogs::file_stem(&self.default_name())))

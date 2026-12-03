@@ -18,7 +18,8 @@ pub enum ResinFormat {
     Ctb,
     /// Elegoo `.goo` (version 3.0).
     Goo,
-    /// Anycubic Photon Workshop files (`.pwmx`, `.pwmb`, `.pm5s`, ...).
+    /// Anycubic Photon Workshop files (`.pwmx`, `.pwmb`, `.pm5s`, ...), and the
+    /// newer zip-based ones (`.pm7m`, `.pwsz`, `.pp1`, ...).
     Anycubic,
 }
 
@@ -51,9 +52,9 @@ impl ResinFormat {
         }
     }
     /// The extension to save with, which for Anycubic depends on the machine.
-    pub fn extension_for(self, printer_format: &str) -> &'static str {
+    pub fn extension_for(self, printer: &crate::profiles::ResinPrinter) -> &'static str {
         match self {
-            ResinFormat::Anycubic => super::anycubic::extension_for(printer_format),
+            ResinFormat::Anycubic => super::anycubic::extension_for_printer(&printer.format, &printer.name),
             f => f.extension(),
         }
     }

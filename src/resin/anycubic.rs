@@ -5,6 +5,9 @@
 //! finally the run-length packed pictures. Everything is little-endian.
 //! The layout follows the format as documented by UVtools and the Open Resin
 //! Alliance's Anycubic plugin for DragonFruit (both MIT).
+//!
+//! The newer zip-based types (`.pm7m`, `.pwsz`, ...) belong to the same family for
+//! the person, but are written by `azf.rs`; `write` hands them over.
 
 use super::export::Thumbnail;
 use super::raster::LayerImage;
@@ -42,7 +45,7 @@ const TYPES: &[(&str, u16, bool)] = &[
 pub const DEFAULT_EXT: &str = "pwmx";
 
 pub fn is_known(ext: &str) -> bool {
-    TYPES.iter().any(|t| t.0 == ext)
+    TYPES.iter().any(|t| t.0 == ext) || super::azf::is_known(ext)
 }
 
 #[cfg(test)]
@@ -50,8 +53,17 @@ pub fn extensions() -> impl Iterator<Item = &'static str> {
     TYPES.iter().map(|t| t.0)
 }
 
-/// Pick the right extension for a printer, falling back to `.pwmx`.
+/// Pick the right extension for a printer's file type, falling back to `.pwmx`.
 pub fn extension_for(printer_format: &str) -> &'static str {
+    extension_for_printer(printer_format, "")
+}
+
+/// The extension for a printer, also for the newer zip types, which printers
+/// saved by older versions only call `azf`: their name says which one.
+pub fn extension_for_printer(printer_format: &str, printer_name: &str) -> &'static str {
+    if let Some(m) = super::azf::machine_for(printer_format, printer_name) {
+        return m.suffix;
+    }
     let f = printer_format.trim_start_matches('.').to_lowercase();
     TYPES.iter().find(|t| t.0 == f).map(|t| t.0).unwrap_or(DEFAULT_EXT)
 }
@@ -77,7 +89,7 @@ fn push_pw0(out: &mut Vec<u8>, colour: u8, mut reps: u64) {
     }
 }
 
-fn encode_pw0(img: &LayerImage, total: u64) -> Vec<u8> {
+pub(super) fn encode_pw0(img: &LayerImage, total: u64) -> Vec<u8> {
     let mut out = Vec::new();
     let mut last: Option<u8> = None;
     let mut reps = 0u64;
@@ -238,7 +250,10 @@ fn preview(thumb: Option<&Thumbnail>, w: u32, h: u32) -> Vec<u8> {
 
 pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thumbnail>, progress: &Progress) -> Result<(), String> {
     let spec = res.spec.ok_or("Slice the plate first.")?;
-    let ext = extension_for(&job.printer.format);
+    let ext = extension_for_printer(&job.printer.format, &job.printer.name);
+    if super::azf::is_known(ext) {
+        return super::azf::write(path, job, res, thumb, progress);
+    }
     let &(_, version, pws) = TYPES.iter().find(|t| t.0 == ext).unwrap();
     let p = &job.process;
     let m = &job.material;
@@ -538,6 +553,8 @@ mod tests {
         assert_eq!(extensions().count(), 21);
         assert_eq!(extension_for(".PM5S"), "pm5s");
         assert_eq!(extension_for("goo"), DEFAULT_EXT);
-        assert!(!is_known("azf"));
+        assert!(is_known("pm7m") && is_known("azf"));
+        assert_eq!(extension_for("pp1m"), "pp1m");
+        assert_eq!(extension_for_printer("azf", "Anycubic Photon Mono 4 Ultra"), "pm4u");
     }
 }
