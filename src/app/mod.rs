@@ -925,11 +925,7 @@ impl eframe::App for App {
         if frame::rounded() {
             ui.painter().rect_filled(ctx.content_rect(), frame::window_corners(&ctx), theme::ui_bg());
         }
-        let title = match &self.project_path {
-            Some(p) => format!("{} – HybridSliceCraft", p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()),
-            None => "HybridSliceCraft".to_string(),
-        };
-        frame::title_bar(ui, &title);
+        self.window_title(&ctx);
         self.top_bar(ui);
         self.status_bar(ui);
         self.dock_panels(ui);
@@ -938,7 +934,7 @@ impl eframe::App for App {
             .show(ui, |ui| {
                 self.central(ui, frame);
             });
-        self.windows(&ctx);
+        self.windows(ui);
         self.draw_toasts(&ctx);
         frame::window_edges(&ctx);
         if self.screenshot.is_none() {

@@ -418,15 +418,15 @@ impl App {
         }
     }
 
-    pub fn import_report_window(&mut self, ctx: &egui::Context) {
+    pub fn import_report_window(&mut self, ui: &mut egui::Ui) {
         let Some(notes) = self.import_notes.clone() else { return };
         let mut open = true;
-        dialog(ctx, "Import report", &mut open, 500.0, |ui| {
+        dialog(ui, "Import report", &mut open, 500.0, vec![], |ui| {
             for n in &notes {
                 ui.label(crate::i18n::tr(n));
                 ui.add_space(4.0);
             }
-        }, |_| {});
+        });
         if !open {
             self.import_notes = None;
         }
@@ -540,7 +540,9 @@ impl App {
     }
 
     /// Where presets are ticked in or out of the drop-down lists. Nothing is deleted.
-    pub fn lists_window(&mut self, ctx: &egui::Context) {
+    pub fn lists_window(&mut self, ui: &mut egui::Ui) {
+        use craft_ui::sections::DialogRole;
+        let ctx = ui.ctx().clone();
         let mut open = self.show_lists;
         let resin = self.resin();
         // (heading, kind, names, makers or empty for a plain list, the one in use)
@@ -563,10 +565,12 @@ impl App {
             sections.push(("Print quality", "fdm_process", self.cat.fdm_processes.iter().map(|x| x.name.clone()).collect(), vec![], vec![self.fdm_process.name.clone()]));
         }
         let mut changed = false;
-        let mut show_all = false;
-        let mut keep_used = false;
         let cat = &mut self.cat;
-        dialog(ctx, "Presets in the lists", &mut open, 460.0, |ui| {
+        let buttons = vec![
+            button("Show everything", DialogRole::Other, true).stays_open(true),
+            button("Only those in use", DialogRole::Other, true).stays_open(true).tooltip(crate::i18n::tr("Hide everything except what is chosen now").to_string()),
+        ];
+        let answer = dialog(ui, "Presets in the lists", &mut open, 460.0, buttons, |ui| {
             ui.label(RichText::new(crate::i18n::tr("Untick what you never use. It leaves the lists but is not deleted; tick it again here to bring it back.")).small().color(ui_dim()));
             for (title, kind, names, makers, _) in &sections {
                 section(ui, title);
@@ -615,14 +619,8 @@ impl App {
                     }
                 }
             }
-        }, |ui| {
-            if ui.button(crate::i18n::tr("Show everything")).clicked() {
-                show_all = true;
-            }
-            if ui.button(crate::i18n::tr("Only those in use")).on_hover_text(crate::i18n::tr("Hide everything except what is chosen now")).clicked() {
-                keep_used = true;
-            }
         });
+        let (show_all, keep_used) = (answer == Answer::Picked(0), answer == Answer::Picked(1));
         if show_all || keep_used {
             for (_, kind, names, _, used) in &sections {
                 for n in names {
@@ -633,29 +631,27 @@ impl App {
         }
         if changed {
             if let Err(e) = self.cat.save_custom() {
-                self.toast(ctx, ToastKind::Bad, format!("Couldn't save: {e}"));
+                self.toast(&ctx, ToastKind::Bad, format!("Couldn't save: {e}"));
             }
         }
         self.show_lists = open;
     }
 
-    pub fn editor_windows(&mut self, ctx: &egui::Context) {
+    pub fn editor_windows(&mut self, ui: &mut egui::Ui) {
+        use craft_ui::sections::DialogRole;
+        let ctx = &ui.ctx().clone();
         let mut open = self.show_printer;
-        let mut save = false;
         let resin = self.resin();
-        dialog(ctx, if resin { "Resin printer" } else { "Filament printer" }, &mut open, 440.0, |ui| {
+        let buttons = vec![button("Keep this printer in my list", DialogRole::Accept, true).stays_open(true)];
+        let answer = dialog(ui, if resin { "Resin printer" } else { "Filament printer" }, &mut open, 440.0, buttons, |ui| {
             if resin {
                 resin_printer_editor(ui, &mut self.resin_printer);
             } else {
                 fdm_printer_editor(ui, &mut self.fdm_printer);
             }
-        }, |ui| {
-            if ui.button(crate::i18n::tr("Keep this printer in my list")).clicked() {
-                save = true;
-            }
         });
         self.show_printer = open;
-        if save {
+        if answer == Answer::Picked(0) {
             if self.resin() {
                 let p = self.resin_printer.clone();
                 match self.cat.resin_printers.iter_mut().find(|o| o.name == p.name) {
@@ -678,9 +674,9 @@ impl App {
         }
 
         let mut open = self.show_material;
-        let mut save = false;
         let resin = self.resin();
-        dialog(ctx, if resin { "Resin" } else { "Filament" }, &mut open, 420.0, |ui| {
+        let buttons = vec![button("Keep in my list", DialogRole::Accept, true).stays_open(true)];
+        let answer = dialog(ui, if resin { "Resin" } else { "Filament" }, &mut open, 420.0, buttons, |ui| {
             if resin {
                 resin_material_editor(ui, &mut self.resin_mat);
             } else {
@@ -691,13 +687,9 @@ impl App {
                     filament_editor(ui, f, i);
                 }
             }
-        }, |ui| {
-            if ui.button(crate::i18n::tr("Keep in my list")).clicked() {
-                save = true;
-            }
         });
         self.show_material = open;
-        if save {
+        if answer == Answer::Picked(0) {
             if self.resin() {
                 let p = self.resin_mat.clone();
                 match self.cat.resins.iter_mut().find(|o| o.name == p.name) {

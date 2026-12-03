@@ -62,6 +62,14 @@ new dependency or code of our own when one does the job.
   fired command and runs in `App::run_menu` at the start of the next frame. One of a list ends
   its command id in its number (`view.theme.2`); `key.<id>` entries are commands from `keys.rs`.
   Give every label its English name (`.english(...)`), so mnemonics and `ui.menu.invoke` find it.
+- When the app draws the window's title bar, the top row (name, menus, mode switches, Slice) *is*
+  the title bar: `App::top_bar` hands it to `frame::title_bar`, which keeps room for the window
+  buttons or the traffic lights. With the system's frame or in full screen it is a plain bar.
+- Dialogs go through `theme::dialog`, on craft-ui's `Dialog` shell: a title row that moves the
+  dialog and has a small close button, a body that scrolls, and the buttons in the footer (pass
+  them with `theme::button`; Close is added last). The shell may run a body twice in one frame
+  (measuring, then for real); the helper draws the measuring run invisible, so a click in the
+  body still counts once.
 - The runtime only leaves a key in egui's input for the app's own focused widget or for the
   window's document canvas. The plate view registers as that canvas (`view.rs`) and claims every
   bound key (`App::canvas_keys`), which is why `keys.rs` still sees them. A bare Tab with nothing

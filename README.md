@@ -234,7 +234,7 @@ and `%APPDATA%\hybridslicecraft` on Windows. Set `HYBRIDSLICECRAFT_CONFIG` to us
 <summary><b>The title bar</b></summary>
 
 HybridSliceCraft draws its own title bar on most desktops, with the window buttons in the desktop's look and
-order; tiling window managers keep their own frame. *View › Use system title bar* gives the frame to the system
+order, and the menus, the mode switches and Slice in it; tiling window managers keep their own frame. *View › Use system title bar* gives the frame to the system
 after a restart, as do the environment variables `HYBRIDSLICECRAFT_TITLEBAR=system` and the older
 `HYBRIDSLICECRAFT_SYSTEM_FRAME=1`; `HYBRIDSLICECRAFT_TITLEBAR=app` asks for the app's own.
 
