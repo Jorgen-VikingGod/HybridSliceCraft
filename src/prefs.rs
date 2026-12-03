@@ -78,13 +78,25 @@ fn parse_old(bytes: &[u8]) -> Result<Prefs, String> {
     })
 }
 
+/// The settings file of versions up to 0.19, read when there is no `config.toml` yet.
+fn legacy(dir: &std::path::Path) -> Vec<LegacyFile<Prefs>> {
+    vec![LegacyFile {
+        paths: vec![dir.join("preferences.json")],
+        // One slot, for preferences.json. Every value of the old file was read or kept its
+        // default: nothing to report.
+        parse: |slots| match slots {
+            [Ok(Some(bytes))] => parse_old(bytes).map(|p| (p, Vec::new())),
+            [Err(error)] => Err(error.to_string()),
+            _ => Err("no preferences.json".to_owned()),
+        },
+    }]
+}
+
 fn store() -> &'static Mutex<SettingsStore<Prefs>> {
     static STORE: OnceLock<Mutex<SettingsStore<Prefs>>> = OnceLock::new();
     STORE.get_or_init(|| {
         let dir = crate::profiles::config_dir();
-        // Every value of the old file was read or kept its default: nothing to report.
-        let legacy = vec![LegacyFile { path: dir.join("preferences.json"), parse: |bytes| parse_old(bytes).map(|p| (p, Vec::new())) }];
-        let (mut store, report) = SettingsStore::open_with(OpenOptions::new(Location::Dir(dir)).legacy(legacy));
+        let (mut store, report) = SettingsStore::open_with(OpenOptions::new(Location::Dir(dir.clone())).legacy(legacy(&dir)));
         // Settings taken over from preferences.json are written to config.toml straight away.
         if store.is_dirty() {
             if let Err(e) = store.flush() {
@@ -141,6 +153,24 @@ mod tests {
         assert_eq!(p.general.language, "auto");
         assert!(p.updates.check_at_start);
         assert!(parse_old(b"not json").is_err());
+    }
+
+    #[test]
+    fn an_old_preferences_file_is_taken_over_and_kept() {
+        let dir = std::env::temp_dir().join(format!("hsc-legacy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let open = || SettingsStore::<Prefs>::open_with(OpenOptions::new(Location::Dir(dir.clone())).legacy(legacy(&dir))).0;
+        // Without either file, the defaults.
+        assert_eq!(open().get(), &Prefs::default());
+        let old = dir.join("preferences.json");
+        std::fs::write(&old, br#"{"theme":"Light","language":"French","skip_version":"0.18.0"}"#).unwrap();
+        let store = open();
+        assert_eq!(store.get().appearance.theme, Theme::Light);
+        assert_eq!(store.get().general.language, "fr");
+        assert_eq!(store.get().updates.skip_version, "0.18.0");
+        assert!(old.exists(), "the old file stays for an older version");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
