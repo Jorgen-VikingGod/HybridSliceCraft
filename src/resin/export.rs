@@ -128,6 +128,7 @@ fn sl1_config(job: &ResinJob, res: &ResinResult) -> String {
 }
 
 fn manifest(job: &ResinJob, res: &ResinResult) -> String {
+    let mv = job.process.layer_move(false);
     let p = &job.process;
     let m = &job.material;
     let layers: Vec<serde_json::Value> = res
@@ -135,7 +136,7 @@ fn manifest(job: &ResinJob, res: &ResinResult) -> String {
         .iter()
         .map(|s| serde_json::json!({ "z": s.z, "exposure_s": s.exposure, "area_mm2": s.area_mm2 }))
         .collect();
-    serde_json::json!({
+    let mut doc = serde_json::json!({
         "generator": format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION")),
         "printer": job.printer.name,
         "resolution": [job.printer.res_x, job.printer.res_y],
@@ -152,8 +153,22 @@ fn manifest(job: &ResinJob, res: &ResinResult) -> String {
         "volume_ml": res.volume_ml,
         "print_time_s": res.total_time,
         "layers": layers,
-    })
-    .to_string()
+    });
+    // Only written when used, so manifests of one-part moves stay as they were.
+    let extra = [
+        ("lift2_mm", mv.lift2),
+        ("lift2_speed_mm_min", if mv.lift2 > 0.0 { mv.lift_speed2 } else { 0.0 }),
+        ("retract2_mm", mv.retract2),
+        ("retract2_speed_mm_min", if mv.retract2 > 0.0 { mv.retract_speed2 } else { 0.0 }),
+        ("wait_after_cure_s", mv.rest_after_cure),
+        ("wait_after_lift_s", mv.rest_after_lift),
+    ];
+    for (key, v) in extra {
+        if v > 0.0 {
+            doc[key] = v.into();
+        }
+    }
+    doc.to_string()
 }
 
 fn safe_name(s: &str) -> String {
@@ -336,6 +351,7 @@ fn write_ctb(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
     let m = &job.material;
     let n = res.layers.len() as u32;
     let machine = job.printer.name.as_bytes();
+    let (bm, nm) = (p.layer_move(true), p.layer_move(false));
 
     let (big_w, big_h) = (400u32, 300u32);
     let (small_w, small_h) = (200u32, 125u32);
@@ -404,26 +420,32 @@ fn write_ctb(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
         f.0.extend_from_slice(data);
     }
 
-    // Print parameters.
-    f.f32(p.bottom_lift_height);
-    f.f32(p.bottom_lift_speed);
-    f.f32(p.lift_height);
-    f.f32(p.lift_speed);
+    // Print parameters. Lift heights are the whole way up, both parts together.
+    f.f32(bm.lift_total());
+    f.f32(bm.lift_speed);
+    f.f32(nm.lift_total());
+    f.f32(nm.lift_speed);
     f.f32(p.retract_speed);
     f.f32(res.volume_ml);
     f.f32(res.weight_g);
     f.f32(res.cost);
-    f.f32(p.light_off);
-    f.f32(p.light_off);
+    f.f32(bm.rest_before_cure);
+    f.f32(nm.rest_before_cure);
     f.u32(p.bottom_layers);
     for _ in 0..4 {
         f.u32(0);
     }
 
-    // Slicer details.
-    for _ in 0..7 {
-        f.u32(0);
-    }
+    // Slicer details: the second part of the lift and of the way down, and the
+    // rest at the top. A speed only counts when its part has a height.
+    let second = |h: f32, v: f32| if h > 0.0 { v } else { 0.0 };
+    f.f32(bm.lift2);
+    f.f32(second(bm.lift2, bm.lift_speed2));
+    f.f32(nm.lift2);
+    f.f32(second(nm.lift2, nm.lift_speed2));
+    f.f32(nm.retract2);
+    f.f32(second(nm.retract2, nm.retract_speed2));
+    f.f32(nm.rest_after_lift);
     f.u32(machine_off);
     f.u32(machine.len() as u32);
     f.u32(0x0f);
@@ -443,7 +465,7 @@ fn write_ctb(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
         let s = &res.stats[i];
         f.f32(s.z);
         f.f32(s.exposure);
-        f.f32(p.light_off);
+        f.f32(p.layer_move((i as u32) < p.bottom_layers).rest_before_cure);
         f.u32(at);
         f.u32(data.len() as u32);
         for _ in 0..4 {
@@ -603,6 +625,135 @@ mod tests {
         // Footer: three zero bytes and the magic again, then nothing.
         assert_eq!(b.len(), at + 11);
         assert_eq!(&b[at + 3..], &[7, 0, 0, 0, 0x44, 0x4C, 0x50, 0]);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    /// A process with every rest and both parts of every move set to values that stand out.
+    fn two_stage_job() -> (ResinJob, ResinResult) {
+        let (mut job, _) = result();
+        let p = &mut job.process;
+        p.bottom_layers = 2;
+        p.light_off = 1.5;
+        p.bottom_light_off = Some(2.5);
+        p.wait_after_cure = 0.75;
+        p.bottom_wait_after_cure = 1.25;
+        p.wait_after_lift = 0.5;
+        p.bottom_wait_after_lift = 3.0;
+        p.bottom_lift_height = 2.0;
+        p.bottom_lift_speed = 30.0;
+        p.bottom_lift_height2 = 5.0;
+        p.bottom_lift_speed2 = 150.0;
+        p.lift_height = 1.5;
+        p.lift_speed = 45.0;
+        p.lift_height2 = 4.0;
+        p.lift_speed2 = 210.0;
+        p.retract_speed = 240.0;
+        p.retract_height2 = 1.0;
+        p.retract_speed2 = 36.0;
+        let res = slice(&job, None, &Progress::default()).unwrap();
+        (job, res)
+    }
+
+    fn le_f32s(v: &[f32]) -> Vec<u8> {
+        v.iter().flat_map(|x| x.to_le_bytes()).collect()
+    }
+
+    fn written(path: &Path, format: ResinFormat, job: &ResinJob, res: &ResinResult) -> Vec<u8> {
+        export(path, format, job, res, None, &Progress::default()).unwrap();
+        std::fs::read(path).unwrap()
+    }
+
+    #[test]
+    fn ctb_carries_rests_and_both_parts_of_the_move() {
+        let (job, res) = two_stage_job();
+        let dir = std::env::temp_dir().join(format!("hsc_ctb2_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let b = written(&dir.join("t.ctb"), ResinFormat::Ctb, &job, &res);
+        let f = |o: usize| f32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+        assert_eq!(f(44), 1.5);
+        let params = u32_at(&b, 84) as usize;
+        // Whole lift heights, then the light-off of bottom and normal layers.
+        assert_eq!(&b[params..params + 16], &le_f32s(&[7.0, 30.0, 5.5, 45.0])[..]);
+        assert_eq!(&b[params + 32..params + 40], &le_f32s(&[2.5, 1.5])[..]);
+        let slicer = u32_at(&b, 104) as usize;
+        assert_eq!(&b[slicer..slicer + 28], &le_f32s(&[5.0, 150.0, 4.0, 210.0, 1.0, 36.0, 0.5])[..]);
+        let table = u32_at(&b, 64) as usize;
+        assert_eq!(f(table + 8), 2.5, "bottom layer light-off");
+        assert_eq!(f(table + 5 * LAYER_HEADER as usize + 8), 1.5, "normal layer light-off");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn goo_carries_rests_and_both_parts_of_the_move() {
+        let (job, res) = two_stage_job();
+        let dir = std::env::temp_dir().join(format!("hsc_goo2_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let b = written(&dir.join("t.goo"), ResinFormat::Goo, &job, &res);
+        let be = |v: &[f32]| v.iter().flat_map(|x| x.to_be_bytes()).collect::<Vec<u8>>();
+        let find = |pat: &[u8], from: usize, to: usize| b[from..to].windows(pat.len()).position(|w| w == pat).map(|i| i + from);
+        // Wait-time mode, the light-off delay, then the six rests.
+        let mut rests = vec![1u8];
+        rests.extend(be(&[1.5, 1.25, 3.0, 2.5, 0.75, 0.5, 1.5]));
+        assert!(find(&rests, 0, 195_477).is_some(), "header rests");
+        // First parts of lift and way down (bottom, normal), then the second parts.
+        let moves = be(&[2.0, 30.0, 1.5, 45.0, 6.0, 240.0, 4.5, 240.0, 5.0, 150.0, 4.0, 210.0, 1.0, 36.0, 1.0, 36.0]);
+        assert!(find(&moves, 0, 195_477).is_some(), "header moves");
+        // Each layer record: light-off, after cure, after lift, before cure, then the moves.
+        let mut at = 195_477usize;
+        for i in 0..res.layers.len() {
+            let (rest, mv) = if i < 2 { ([2.5, 1.25, 3.0, 2.5], [2.0, 30.0, 5.0, 150.0, 6.0, 240.0, 1.0, 36.0]) } else { ([1.5, 0.75, 0.5, 1.5], [1.5, 45.0, 4.0, 210.0, 4.5, 240.0, 1.0, 36.0]) };
+            assert_eq!(&b[at + 14..at + 30], &be(&rest)[..], "layer {i} rests");
+            assert_eq!(&b[at + 30..at + 62], &be(&mv)[..], "layer {i} moves");
+            let len = u32::from_be_bytes(b[at + 66..at + 70].try_into().unwrap()) as usize;
+            at += 72 + len;
+        }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn anycubic_carries_the_rest_and_both_parts_of_the_lift() {
+        let (mut job, res) = two_stage_job();
+        job.printer.format = "pm5s".into();
+        let dir = std::env::temp_dir().join(format!("hsc_aff2_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let b = written(&dir.join("t.pm5s"), ResinFormat::Anycubic, &job, &res);
+        let at = |o: usize| u32_at(&b, o) as usize;
+        let f = |o: usize| f32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+        let header = at(20) + 16;
+        assert_eq!(f(header + 12), 1.5, "wait before cure");
+        assert_eq!(f(header + 24), 5.5, "whole lift height");
+        assert_eq!(u32_at(&b, header + 80), 1, "two-part lift flag");
+        let extra = at(40);
+        assert_eq!(&b[extra..extra + 5], b"EXTRA");
+        let s = |v: f32| v / 60.0;
+        let mut want = 2u32.to_le_bytes().to_vec();
+        want.extend(le_f32s(&[2.0, s(30.0), s(36.0), 5.0, s(150.0), s(240.0)]));
+        want.extend(2u32.to_le_bytes());
+        want.extend(le_f32s(&[1.5, s(45.0), s(36.0), 4.0, s(210.0), s(240.0)]));
+        assert_eq!(&b[extra + 16..extra + 72], &want[..]);
+        let layers = at(36) + 20;
+        assert_eq!(f(layers + 8), 7.0, "bottom layer lift");
+        assert_eq!(f(layers + 5 * 32 + 8), 5.5, "normal layer lift");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn one_part_moves_leave_the_second_part_empty() {
+        let (mut job, res) = result();
+        job.printer.format = "pm5s".into();
+        let dir = std::env::temp_dir().join(format!("hsc_one_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let b = written(&dir.join("t.pm5s"), ResinFormat::Anycubic, &job, &res);
+        let header = u32_at(&b, 20) as usize + 16;
+        assert_eq!(u32_at(&b, header + 80), 0);
+        let extra = u32_at(&b, 40) as usize + 16;
+        assert_eq!(&b[extra + 12..extra + 24], &[0u8; 12]);
+        let g = written(&dir.join("t.goo"), ResinFormat::Goo, &job, &res);
+        // First layer record: no rests besides the light-off, and no second parts.
+        let rec = 195_477 + 14;
+        assert_eq!(&g[rec + 4..rec + 16], &[0u8; 12]);
+        assert_eq!(&g[rec + 24..rec + 32], &[0u8; 8]);
+        assert_eq!(&g[rec + 40..rec + 48], &[0u8; 8]);
         std::fs::remove_dir_all(dir).ok();
     }
 

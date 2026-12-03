@@ -196,24 +196,25 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
     f.f32(job.printer.height);
     f.f32(p.layer_height);
     f.f32(m.exposure);
-    f.u8(0); // wait mode: light-off delay
+    // Rests: with only a rest before each exposure the light-off mode does it;
+    // rests after curing or lifting need the wait-time mode and its six values.
+    let (bm, nm) = (p.layer_move(true), p.layer_move(false));
+    let waits = [bm, nm].iter().any(|m| m.rest_after_cure > 0.0 || m.rest_after_lift > 0.0);
+    f.u8(waits as u8);
     f.f32(p.light_off);
-    for _ in 0..6 {
-        f.f32(0.0); // wait times before/after cure and lift
+    for v in [bm.rest_after_cure, bm.rest_after_lift, bm.rest_before_cure, nm.rest_after_cure, nm.rest_after_lift, nm.rest_before_cure] {
+        f.f32(if waits { v } else { 0.0 });
     }
     f.f32(m.bottom_exposure);
     f.u32(p.bottom_layers);
-    // Lift and retract: one stage each, the second stage stays empty.
-    f.f32(p.bottom_lift_height);
-    f.f32(p.bottom_lift_speed);
-    f.f32(p.lift_height);
-    f.f32(p.lift_speed);
-    f.f32(p.bottom_lift_height); // bottom retract height
-    f.f32(p.retract_speed);
-    f.f32(p.lift_height); // retract height
-    f.f32(p.retract_speed);
-    for _ in 0..8 {
-        f.f32(0.0); // second stage
+    // Lift and way down: the first parts, then the second parts. A second
+    // part without a height keeps its speed at 0, as one-part moves always did.
+    let second = |h: f32, v: f32| if h > 0.0 { v } else { 0.0 };
+    for v in [bm.lift, bm.lift_speed, nm.lift, nm.lift_speed, bm.retract, bm.retract_speed, nm.retract, nm.retract_speed] {
+        f.f32(v);
+    }
+    for v in [bm.lift2, second(bm.lift2, bm.lift_speed2), nm.lift2, second(nm.lift2, nm.lift_speed2), bm.retract2, second(bm.retract2, bm.retract_speed2), nm.retract2, second(nm.retract2, nm.retract_speed2)] {
+        f.f32(v);
     }
     f.u16(255);
     f.u16(255);
@@ -233,24 +234,18 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
     // ---- layers
     for (i, data) in encoded.iter().enumerate() {
         let s = &res.stats[i];
-        let bottom = (i as u32) < p.bottom_layers;
-        let (lift, lift_speed) = if bottom { (p.bottom_lift_height, p.bottom_lift_speed) } else { (p.lift_height, p.lift_speed) };
+        let mv = if (i as u32) < p.bottom_layers { bm } else { nm };
         f.u16(0); // no pause
         f.f32(job.printer.height);
         f.f32(s.z);
         f.f32(s.exposure);
-        f.f32(p.light_off);
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(lift);
-        f.f32(lift_speed);
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(lift);
-        f.f32(p.retract_speed);
-        f.f32(0.0);
-        f.f32(0.0);
+        f.f32(mv.rest_before_cure);
+        for v in [mv.rest_after_cure, mv.rest_after_lift, mv.rest_before_cure] {
+            f.f32(if waits { v } else { 0.0 });
+        }
+        for v in [mv.lift, mv.lift_speed, mv.lift2, second(mv.lift2, mv.lift_speed2), mv.retract, mv.retract_speed, mv.retract2, second(mv.retract2, mv.retract_speed2)] {
+            f.f32(v);
+        }
         f.u16(255);
         f.0.extend_from_slice(&CRLF);
         f.u32(data.len() as u32);

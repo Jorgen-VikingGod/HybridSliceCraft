@@ -613,3 +613,19 @@ Not assigned	Nicht belegt	Non attribué	Sin asignar
 Move to the right panel	In die rechte Leiste	Déplacer dans le panneau de droite	Mover al panel derecho
 Move to the left panel	In die linke Leiste	Déplacer dans le panneau de gauche	Mover al panel izquierdo
 A brim width for this model only. 0 mm prints no brim round it, whatever the print settings say.	Eine Randbreite nur für dieses Modell. Mit 0 mm bekommt es keinen Rand, egal was die Druckeinstellungen sagen.	Une largeur de bordure pour ce modèle seulement. Avec 0 mm, il n'a pas de bordure, quels que soient les réglages d'impression.	Un ancho de borde solo para este modelo. Con 0 mm no lleva borde, digan lo que digan los ajustes de impresión.
+Fast lift height	Schneller Hubweg	Levage rapide	Elevación rápida
+Fast lift speed	Schnelle Hubgeschwindigkeit	Vitesse de levage rapide	Velocidad de elevación rápida
+Bottom fast lift height	Schneller Hubweg unten	Levage rapide du bas	Elevación rápida inferior
+Bottom fast lift speed	Schnelle Hubgeschwindigkeit unten	Vitesse de levage rapide du bas	Velocidad de elevación rápida inferior
+A second, faster part of the lift on top of the lift height: the plate peels off the film slowly, then moves on quickly. 0 lifts in one go.	Ein zweiter, schnellerer Teil des Hubs über der Hubhöhe: Die Platte löst sich langsam von der Folie und fährt dann schnell weiter. 0 hebt in einem Zug.	Une deuxième partie du levage, plus rapide, au-dessus de la hauteur de levage : le plateau se décolle lentement du film, puis continue vite. 0 lève d'un seul mouvement.	Una segunda parte de la elevación, más rápida, por encima de la altura de elevación: la placa se despega despacio de la película y luego sigue deprisa. 0 eleva de una vez.
+Slow return height	Langsamer Rückweg	Retour lent	Retorno lento
+Slow return speed	Langsame Rückfahrgeschwindigkeit	Vitesse de retour lente	Velocidad de retorno lenta
+The last stretch of the way down, close to the film, at the slow return speed, so the plate settles gently. 0 is off.	Das letzte Stück nach unten, nah an der Folie, mit der langsamen Rückfahrgeschwindigkeit, damit die Platte sanft aufsetzt. 0 ist aus.	Le dernier bout de la descente, près du film, à la vitesse de retour lente, pour que le plateau se pose en douceur. 0 désactive.	El último tramo de bajada, cerca de la película, a la velocidad de retorno lenta, para que la placa se asiente con suavidad. 0 lo desactiva.
+Bottom light-off delay	Pause nach Belichtung unten	Délai après extinction du bas	Retardo tras apagar la luz inferior
+Rest before each bottom layer's exposure.	Pause vor der Belichtung jeder unteren Schicht.	Pause avant l'exposition de chaque couche du bas.	Pausa antes de la exposición de cada capa inferior.
+Wait after exposure	Pause nach dem Belichten	Attente après l'exposition	Espera tras la exposición
+Bottom wait after exposure	Pause nach dem Belichten unten	Attente après l'exposition du bas	Espera tras la exposición inferior
+Rest after each exposure, before the lift, so the layer firms up.	Pause nach jeder Belichtung, vor dem Hub, damit die Schicht fest wird.	Pause après chaque exposition, avant le levage, pour que la couche se raffermisse.	Pausa tras cada exposición, antes de la elevación, para que la capa se afirme.
+Wait after lift	Pause nach dem Hub	Attente après le levage	Espera tras la elevación
+Bottom wait after lift	Pause nach dem Hub unten	Attente après le levage du bas	Espera tras la elevación inferior
+Rest at the top of the lift, so resin flows back under the plate.	Pause oben am Ende des Hubs, damit Harz unter die Platte zurückfließt.	Pause en haut du levage, pour que la résine revienne sous le plateau.	Pausa al final de la elevación, para que la resina vuelva a fluir bajo la placa.

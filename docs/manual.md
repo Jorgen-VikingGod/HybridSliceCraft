@@ -424,6 +424,7 @@ Everything in [Preparing the plate](#preparing-the-plate) (move, turn, resize, l
 - **Material**: a resin with its **Exposure**, **Bottom exposure**, **Density**, **Cost per litre** and display colour, for example *Standard grey* or *ABS-like black*. Edit it to match your bottle.
 - **Print quality** presets: *0.025 mm Ultra detail*, *0.035 mm Miniature*, *0.05 mm Standard*, *0.10 mm Fast draft*. Save your own.
 - **Print settings** tabs: **Layers**, **Light**, **Supports**, **Hollow**. Layer height, exposure, lift height and speed, *Light-off delay*, and *Lift off the plate* (room under the model for supports).
+- **Rests and two-part moves** (advanced rows under *Movement between layers*): the plate can rest before each exposure (*Light-off delay*, with its own value for bottom layers), after each exposure (*Wait after exposure*) and at the top of the lift (*Wait after lift*). Newer printers peel in two parts: set *Fast lift height* and *Fast lift speed* to lift slowly off the film by the lift height, then quickly the rest of the way. *Slow return height* and *Slow return speed* make the last stretch down, close to the film, gentle. At 0, the plate lifts and returns in one go, as before. The time estimate counts every rest and move. CTB, GOO and the Anycubic files carry these values where the format has a place for them; SL1 leaves the moves to the printer.
 
 **Examples:** 0.05 mm for most prints; 0.025 mm for tiny faces; 0.10 mm for quick test fits.
 

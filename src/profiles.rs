@@ -1005,12 +1005,31 @@ pub struct ResinProcess {
     pub layer_height: f32,
     pub bottom_layers: u32,
     pub transition_layers: u32,
+    /// Rest before each exposure so the resin settles (also called wait before cure).
     pub light_off: f32,
+    /// The same rest for bottom layers. None follows `light_off`, as older versions did.
+    pub bottom_light_off: Option<f32>,
+    /// Rest after each exposure, before the lift.
+    pub wait_after_cure: f32,
+    pub bottom_wait_after_cure: f32,
+    /// Rest at the top of the lift, before the plate goes back down.
+    pub wait_after_lift: f32,
+    pub bottom_wait_after_lift: f32,
+    /// The first, slow part of the lift (all of it when there's no fast part).
     pub bottom_lift_height: f32,
     pub bottom_lift_speed: f32,
+    /// A fast second part of the lift, on top of `bottom_lift_height`. 0 lifts in one go.
+    pub bottom_lift_height2: f32,
+    pub bottom_lift_speed2: f32,
     pub lift_height: f32,
     pub lift_speed: f32,
+    pub lift_height2: f32,
+    pub lift_speed2: f32,
+    /// Speed of the way back down (the whole way, or the part above the slow stretch).
     pub retract_speed: f32,
+    /// The last stretch of the way down, close to the film, at `retract_speed2`. 0 is off.
+    pub retract_height2: f32,
+    pub retract_speed2: f32,
     pub anti_alias: u32,
     /// Heights sampled inside each layer. 1 is off; more softens the steps on
     /// sloped surfaces by blending partly filled layers into grey.
@@ -1120,11 +1139,22 @@ impl Default for ResinProcess {
             bottom_layers: 5,
             transition_layers: 4,
             light_off: 1.0,
+            bottom_light_off: None,
+            wait_after_cure: 0.0,
+            bottom_wait_after_cure: 0.0,
+            wait_after_lift: 0.0,
+            bottom_wait_after_lift: 0.0,
             bottom_lift_height: 8.0,
             bottom_lift_speed: 60.0,
+            bottom_lift_height2: 0.0,
+            bottom_lift_speed2: 180.0,
             lift_height: 6.0,
             lift_speed: 80.0,
+            lift_height2: 0.0,
+            lift_speed2: 240.0,
             retract_speed: 180.0,
+            retract_height2: 0.0,
+            retract_speed2: 60.0,
             anti_alias: 4,
             z_samples: 1,
             z_gamma: 1.0,
@@ -1153,6 +1183,65 @@ impl Default for ResinProcess {
             hollow_infill: false,
             hollow_infill_spacing: 8.0,
             drain_diameter: 3.0,
+        }
+    }
+}
+
+/// How the plate moves after one layer: up in one or two parts, then back down
+/// in one or two parts. Heights in mm, speeds in mm/min, rests in seconds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LayerMove {
+    pub rest_before_cure: f32,
+    pub rest_after_cure: f32,
+    pub lift: f32,
+    pub lift_speed: f32,
+    pub lift2: f32,
+    pub lift_speed2: f32,
+    pub rest_after_lift: f32,
+    /// The first part of the way down, from the top.
+    pub retract: f32,
+    pub retract_speed: f32,
+    /// The last part, close to the film.
+    pub retract2: f32,
+    pub retract_speed2: f32,
+}
+
+impl LayerMove {
+    pub fn lift_total(&self) -> f32 {
+        self.lift + self.lift2
+    }
+    pub fn two_stage(&self) -> bool {
+        self.lift2 > 0.0 || self.retract2 > 0.0
+    }
+    /// Seconds spent resting and moving, without the exposure.
+    pub fn seconds(&self) -> f32 {
+        let go = |h: f32, v: f32| if h > 0.0 { h / v.max(1.0) * 60.0 } else { 0.0 };
+        self.rest_before_cure + self.rest_after_cure + self.rest_after_lift + go(self.lift, self.lift_speed) + go(self.lift2, self.lift_speed2) + go(self.retract, self.retract_speed) + go(self.retract2, self.retract_speed2)
+    }
+}
+
+impl ResinProcess {
+    /// The rests and moves around a bottom layer or a normal one.
+    pub fn layer_move(&self, bottom: bool) -> LayerMove {
+        let (lift, lift_speed, lift2, lift_speed2) = if bottom {
+            (self.bottom_lift_height, self.bottom_lift_speed, self.bottom_lift_height2.max(0.0), self.bottom_lift_speed2)
+        } else {
+            (self.lift_height, self.lift_speed, self.lift_height2.max(0.0), self.lift_speed2)
+        };
+        let total = lift + lift2;
+        let retract2 = self.retract_height2.clamp(0.0, total);
+        LayerMove {
+            rest_before_cure: if bottom { self.bottom_light_off.unwrap_or(self.light_off) } else { self.light_off },
+            rest_after_cure: if bottom { self.bottom_wait_after_cure } else { self.wait_after_cure },
+            lift,
+            lift_speed,
+            lift2,
+            lift_speed2,
+            rest_after_lift: if bottom { self.bottom_wait_after_lift } else { self.wait_after_lift },
+            retract: total - retract2,
+            retract_speed: self.retract_speed,
+            retract2,
+            retract_speed2: self.retract_speed2,
         }
     }
 }
