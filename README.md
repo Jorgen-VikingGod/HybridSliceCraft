@@ -11,7 +11,7 @@ One native program written in Rust that draws on the graphics card.
 <img src="https://img.shields.io/badge/printers-filament%20%7C%20resin-2a9d8f" alt="Filament and resin printers">
 <img src="https://img.shields.io/badge/languages-en%20%7C%20de%20%7C%20fr%20%7C%20es-3d7a3d" alt="English, German, French, Spanish">
 <img src="https://img.shields.io/badge/MCP-for%20AI%20agents-555" alt="MCP server for AI agents">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b5592f" alt="MIT license"></a>
+<a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-b5592f" alt="MIT or Apache-2.0 license"></a>
 </p>
 
 <p align="center">
@@ -355,4 +355,8 @@ Bug reports, ideas and pull requests are welcome in the
 
 ## License
 
-[MIT](LICENSE) © 2026 Jürgen Könnemann
+HybridSliceCraft is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright (c) 2026 Jürgen Könnemann. Required notices are in [NOTICE](NOTICE).
+
+Unless you explicitly state otherwise, any contribution you submit for inclusion in HybridSliceCraft, as
+defined in the Apache-2.0 license, is dual-licensed as above, without any additional terms or conditions.
