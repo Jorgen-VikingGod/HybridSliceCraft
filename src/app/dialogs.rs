@@ -77,7 +77,7 @@ impl App {
                 match one {
                     Pick::SaveGcode => self.export_gcode_to(ctx, with_extension(path, "gcode")),
                     Pick::SaveResin(format) => {
-                        let ext = format.extension_for(&self.resin_printer.format);
+                        let ext = format.extension_for(&self.resin_printer);
                         self.export_resin_to(ctx, format, with_extension(path, ext))
                     }
                     Pick::SaveStl { only_selection } => self.export_stl_to(ctx, only_selection, with_extension(path, "stl")),

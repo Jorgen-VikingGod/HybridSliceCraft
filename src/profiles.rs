@@ -1469,21 +1469,20 @@ pub fn config_dir() -> PathBuf {
 /// Elegoo and Anycubic machines: screen, build volume, the file each one reads and
 /// which way the screen is mirrored. Numbers come from the Open Resin Alliance's
 /// printer profiles for DragonFruit (MIT). `format` is a file extension: `goo`, `ctb`,
-/// an Anycubic extension such as `pwmx`, or `azf` for Anycubic's newer zip-based type
-/// that we can't write yet.
+/// or an Anycubic extension such as `pwmx` or, for the newer zip-based type, `pm7m`.
 fn brand_resin_printers() -> Vec<ResinPrinter> {
     // (maker, name, res_x, res_y, size_x, size_y, height, format, mirror_x, mirror_y)
     const TABLE: &[(&str, &str, u32, u32, f32, f32, f32, &str, bool, bool)] = &[
         ("Anycubic", "Anycubic Photon M3 Max", 6480, 3600, 298.08, 165.60, 300.0, "pm3m", false, true),
         ("Anycubic", "Anycubic Photon M3 Premium", 5760, 3240, 218.88, 123.12, 250.0, "pm3r", false, true),
         ("Anycubic", "Anycubic Photon M3", 4096, 2560, 163.84, 102.40, 180.0, "pm3", false, true),
-        ("Anycubic", "Anycubic Photon Mono M7 Max", 6480, 3600, 297.50, 164.00, 300.0, "azf", true, false),
-        ("Anycubic", "Anycubic Photon Mono M7 Pro", 13312, 5120, 223.64, 126.48, 230.0, "azf", true, false),
-        ("Anycubic", "Anycubic Photon Mono M7", 13312, 5120, 223.64, 126.48, 230.0, "azf", false, false),
+        ("Anycubic", "Anycubic Photon Mono M7 Max", 6480, 3600, 297.50, 164.00, 300.0, "pm7m", true, false),
+        ("Anycubic", "Anycubic Photon Mono M7 Pro", 13312, 5120, 223.64, 126.48, 230.0, "pwsz", true, false),
+        ("Anycubic", "Anycubic Photon Mono M7", 13312, 5120, 223.64, 126.48, 230.0, "pm7", false, false),
         ("Anycubic", "Anycubic Photon Mono M5s Pro", 13312, 5120, 223.64, 126.98, 200.0, "m5sp", false, true),
         ("Anycubic", "Anycubic Photon Mono M5s", 11520, 5120, 218.88, 122.88, 200.0, "pm5s", false, true),
         ("Anycubic", "Anycubic Photon Mono M5", 11520, 5120, 218.88, 122.88, 200.0, "pm5", false, true),
-        ("Anycubic", "Anycubic Photon Mono 4 Ultra", 9024, 5120, 153.41, 87.04, 165.0, "azf", true, false),
+        ("Anycubic", "Anycubic Photon Mono 4 Ultra", 9024, 5120, 153.41, 87.04, 165.0, "pm4u", true, false),
         ("Anycubic", "Anycubic Photon Mono 4", 9024, 5120, 153.41, 87.04, 165.0, "pm4n", true, false),
         ("Anycubic", "Anycubic Photon Mono 2", 4096, 2560, 143.36, 89.60, 165.0, "pm3n", true, false),
         ("Anycubic", "Anycubic Photon Mono 4K", 3840, 2400, 134.40, 84.00, 165.0, "pwma", true, false),
@@ -1494,8 +1493,8 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
         ("Anycubic", "Anycubic Photon Mono X 6K / M3 Plus", 5760, 3600, 198.15, 123.84, 245.0, "pwmb", false, false),
         ("Anycubic", "Anycubic Photon Mono X2", 4096, 2560, 196.61, 122.88, 200.0, "pmx2", false, true),
         ("Anycubic", "Anycubic Photon Mono X", 3840, 2400, 192.00, 120.00, 245.0, "pwmx", true, false),
-        ("Anycubic", "Anycubic Photon P1 Max", 11520, 8640, 285.70, 214.27, 300.0, "azf", true, false),
-        ("Anycubic", "Anycubic Photon P1", 13312, 5120, 223.64, 126.98, 230.0, "azf", true, false),
+        ("Anycubic", "Anycubic Photon P1 Max", 11520, 8640, 285.70, 214.27, 300.0, "pp1m", true, false),
+        ("Anycubic", "Anycubic Photon P1", 13312, 5120, 223.64, 126.98, 230.0, "pp1", true, false),
         ("Anycubic", "Anycubic Photon D2", 2560, 1440, 130.56, 73.44, 165.0, "dl2p", true, false),
         ("Anycubic", "Anycubic Photon Ultra", 1280, 720, 102.40, 57.60, 165.0, "dlp", false, false),
         ("Anycubic", "Anycubic Photon X", 2560, 1600, 192.00, 120.00, 245.0, "pwx", false, false),
@@ -1553,7 +1552,7 @@ mod brand_tests {
         names.dedup();
         assert_eq!(names.len(), list.len(), "duplicate printer names");
         for p in &list {
-            assert!(p.format == "azf" || crate::resin::export::ResinFormat::from_extension(&p.format).is_some(), "{}", p.name);
+            assert!(crate::resin::export::ResinFormat::from_extension(&p.format).is_some(), "{}", p.name);
             let (px, py) = (p.size_x / p.res_x as f32, p.size_y / p.res_y as f32);
             assert!((0.005..0.15).contains(&px) && (0.005..0.15).contains(&py), "{} pixel {px}x{py}", p.name);
         }
