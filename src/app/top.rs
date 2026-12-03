@@ -206,31 +206,46 @@ impl App {
         }
     }
 
+    /// The row's content. When the window is narrow, it gives way in this order: the open
+    /// project's name and the note about changed settings take only the room that is left, and
+    /// then the app's name goes, leaving its icon. The menus, the switches and Slice always stay.
     fn top_row(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-            let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
-            draw_icon(ui.painter(), rect, Icon::Layers, self.accent());
-            ui.label(RichText::new(crate::i18n::tr("HybridSliceCraft")).size(15.0).strong());
-            if let Some(name) = self.project_name() {
-                ui.label(RichText::new(format!("· {name}")).size(13.0).color(ui_dim()));
-            }
-            ui.add_space(8.0);
-            self.menu_bar_ui(ui);
-            ui.add_space(14.0);
+        let start = ui.cursor().min.x;
+        let room = ui.available_width();
+        // The width the row needed last frame without the app's name.
+        let needed_id = egui::Id::NULL.with("top_row_needed");
+        let needed = ctx.data(|d| d.get_temp::<f32>(needed_id)).unwrap_or(0.0);
+        let spacing = ui.spacing().item_spacing.x;
+        let brand = crate::i18n::tr("HybridSliceCraft");
+        let brand_width = ui.painter().layout_no_wrap(brand.to_string(), egui::FontId::proportional(15.0), ui_text()).size().x + spacing;
 
-            let accent = self.accent();
-            let before = self.mode;
-            let mut mode = self.mode;
-            segmented(ui, &mut mode, &[(Mode::Filament, "Filament"), (Mode::Resin, "Resin")], accent);
-            if mode != before {
-                self.set_mode(mode);
-            }
-            ui.add_space(10.0);
-            let mut stage = self.stage;
-            let accent = self.accent();
-            segmented(ui, &mut stage, &[(Stage::Prepare, "Prepare"), (Stage::Preview, "Preview")], accent);
-            self.stage = stage;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
+        draw_icon(ui.painter(), rect, Icon::Layers, self.accent());
+        let show_brand = needed + brand_width <= room;
+        if show_brand {
+            ui.label(RichText::new(brand).size(15.0).strong());
+        }
+        ui.add_space(8.0);
+        self.menu_bar_ui(ui);
+        ui.add_space(14.0);
 
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        let accent = self.accent();
+        let before = self.mode;
+        let mut mode = self.mode;
+        segmented(ui, &mut mode, &[(Mode::Filament, "Filament"), (Mode::Resin, "Resin")], accent);
+        if mode != before {
+            self.set_mode(mode);
+        }
+        ui.add_space(10.0);
+        let mut stage = self.stage;
+        let accent = self.accent();
+        segmented(ui, &mut stage, &[(Stage::Prepare, "Prepare"), (Stage::Preview, "Preview")], accent);
+        self.stage = stage;
+        let left = ui.cursor().min.x - start - if show_brand { brand_width } else { 0.0 };
+
+        let right = ui
+            .with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let end = ui.cursor().max.x;
                 let current = self.result_is_current();
                 let has_result = if self.resin() { self.resin_result.is_some() } else { self.fdm_result.is_some() };
                 let label = if self.resin() { "Save print" } else { "Save G-code" };
@@ -239,7 +254,7 @@ impl App {
                     egui::Button::new(RichText::new(crate::i18n::tr(label)).strong()).min_size(Vec2::new(0.0, 28.0)),
                 );
                 if export.clicked() {
-                    self.export_print(&ctx);
+                    self.export_print(ctx);
                 }
                 let slice_text = if self.job.is_some() {
                     "Working…"
@@ -255,10 +270,31 @@ impl App {
                 if slice.clicked() {
                     self.start_slice();
                 }
+                let used = end - ui.cursor().max.x;
+                // What follows takes only the room that is left.
                 if has_result && !current && self.job.is_none() {
-                    ui.label(RichText::new(crate::i18n::tr("Settings changed since the last slice")).small().color(ui_yellow()));
+                    let note = RichText::new(crate::i18n::tr("Settings changed since the last slice")).small().color(ui_yellow());
+                    let width = ui.painter().layout_no_wrap(note.text().to_string(), egui::FontId::proportional(ui.style().text_styles[&egui::TextStyle::Small].size), ui_yellow()).size().x;
+                    if width + 2.0 * spacing <= ui.available_width() {
+                        ui.label(note);
+                    }
                 }
-            });
+                if let Some(name) = self.project_name() {
+                    let room = (ui.available_width() - 2.0 * spacing).min(240.0);
+                    if room >= 60.0 {
+                        ui.allocate_ui_with_layout(Vec2::new(room, ui.available_height()), Layout::right_to_left(Align::Center), |ui| {
+                            ui.add(egui::Label::new(RichText::new(&name).size(13.0).color(ui_dim())).truncate()).on_hover_text(&name);
+                        });
+                    }
+                }
+                used
+            })
+            .inner;
+        let now = left + right + 2.0 * spacing;
+        if (now - needed).abs() > 0.5 {
+            ctx.data_mut(|d| d.insert_temp(needed_id, now));
+            ctx.request_repaint();
+        }
     }
 
     pub fn set_mode(&mut self, mode: Mode) {

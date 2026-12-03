@@ -592,8 +592,8 @@ pub fn button(label: &str, role: craft_ui::sections::DialogRole, enabled: bool) 
 /// closes the dialog unless it was made with `stays_open(true)`.
 ///
 /// The shell may run the body twice in one frame: once to measure it, then for real. The
-/// measuring run is drawn invisible, so it takes no clicks and no typing and nothing in the body
-/// happens twice.
+/// measuring run is drawn invisible and sees none of the frame's events, so it takes no clicks
+/// and no typing, and nothing in the body happens twice.
 pub fn dialog(
     ui: &mut egui::Ui,
     title: &str,
@@ -624,11 +624,17 @@ pub fn dialog(
         // name. Tab still moves into the dialog.
         .initial_focus(craft_ui::runtime::focus::Initial::Key("hybridslicecraft.no_initial_focus"))
         .show(ui, |ui, _| {
-            if craft_ui::runtime::measure::active(ui.ctx()) {
-                ui.set_invisible();
-            }
             ui.set_width(width);
-            body(ui);
+            if craft_ui::runtime::measure::active(ui.ctx()) {
+                // Invisible, it takes no clicks; without the frame's events, a focused text field
+                // takes no typing either. They are back for the real run.
+                ui.set_invisible();
+                let events = ui.ctx().input_mut(|i| std::mem::take(&mut i.events));
+                body(ui);
+                ui.ctx().input_mut(|i| i.events = events);
+            } else {
+                body(ui);
+            }
         });
     let output = shown.output;
     match (output.picked, output.closed) {
