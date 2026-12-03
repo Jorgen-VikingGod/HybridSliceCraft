@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.26.0" date="2026-12-03">
+      <description>
+        <p>The menus, the Filament and Resin switch and Slice sit in the window's title bar, so the plate gets a row more room. Every dialog moves when its title is dragged, closes with a small button or Escape, and keeps its buttons at the bottom while only the middle scrolls. In a narrow window the top row makes room instead of covering the switches. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.26.0</url>
+    </release>
     <release version="0.25.1" date="2026-12-01">
       <description>
         <p>Brings back the Linux packages, the AppImage and the Apple silicon download that 0.25.0 was missing. The program is the same as 0.25.0: automatic resin supports hold thin, sharp and rounded parts, the raft turns see-through from below, and overhangs are shaded from orange to red. Printer instructions are unchanged.</p>
