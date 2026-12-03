@@ -113,7 +113,7 @@ jobs:
 
       - name: Set up Windows signing
         if: runner.os == 'Windows'
-        uses: storytold/craft-common-actions/actions/setup-windows-signing@3dee18226ed28134896f69fb8b280fff9247ec7f # main, 2026-11-19
+        uses: storytold/craft-common-actions/actions/setup-windows-signing@94c8262155ee5424556db4e4983fe80ef9e779ba # main, 2026-11-19
         with:
           product-name: HybridSliceCraft
 
@@ -133,7 +133,7 @@ jobs:
 
       - name: Import the macOS signing certificate
         if: runner.os == 'macOS'
-        uses: storytold/craft-common-actions/actions/import-macos-certificate@3dee18226ed28134896f69fb8b280fff9247ec7f # main, 2026-11-19
+        uses: storytold/craft-common-actions/actions/import-macos-certificate@94c8262155ee5424556db4e4983fe80ef9e779ba # main, 2026-11-19
         with:
           certificate: ${{ secrets.APPLE_CERTIFICATE }}
           certificate-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -300,7 +300,7 @@ jobs:
 
       - name: Import the Linux signing key
         id: key
-        uses: storytold/craft-common-actions/actions/import-signing-key@3dee18226ed28134896f69fb8b280fff9247ec7f # main, 2026-11-19
+        uses: storytold/craft-common-actions/actions/import-signing-key@94c8262155ee5424556db4e4983fe80ef9e779ba # main, 2026-11-19
         with:
           key: ${{ secrets.LINUX_SIGNING_KEY }}
 
