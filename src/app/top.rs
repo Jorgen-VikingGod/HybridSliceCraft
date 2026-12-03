@@ -4,6 +4,9 @@ use super::theme::*;
 use super::*;
 use egui::{Align, Color32, Layout, RichText, Sense, Stroke, StrokeKind, Vec2};
 
+/// The height of the top row, which is the title bar when the app draws it.
+const HEIGHT: f32 = 46.0;
+
 /// A pair of joined buttons where exactly one is on.
 fn segmented<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)], accent: Color32) -> bool {
     let mut changed = false;
@@ -160,64 +163,138 @@ impl App {
         }
     }
 
+    /// The app's top row: its name, the menus, the mode switches and Slice. When the app draws the
+    /// window's title bar, this row is the title bar, between the window buttons (`frame.rs`).
     pub fn top_bar(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        let in_title_bar = super::frame::draws_title_bar(&ctx);
         egui::Panel::top("top_bar")
-            .exact_size(46.0)
-            .frame(egui::Frame::new().fill(ui_bar()).inner_margin(egui::Margin::symmetric(10, 0)))
+            .exact_size(HEIGHT)
+            // The title bar paints itself, with the window's round corners.
+            .frame(if in_title_bar { egui::Frame::new() } else { egui::Frame::new().fill(ui_bar()) })
+            .show_separator_line(false)
             .show(ui, |ui| {
-                ui.horizontal_centered(|ui| {
-                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
-                    draw_icon(ui.painter(), rect, Icon::Layers, self.accent());
-                    ui.label(RichText::new(crate::i18n::tr("HybridSliceCraft")).size(15.0).strong());
-                    ui.add_space(8.0);
-                    self.menu_bar_ui(ui);
-                    ui.add_space(14.0);
-
-                    let accent = self.accent();
-                    let before = self.mode;
-                    let mut mode = self.mode;
-                    segmented(ui, &mut mode, &[(Mode::Filament, "Filament"), (Mode::Resin, "Resin")], accent);
-                    if mode != before {
-                        self.set_mode(mode);
-                    }
-                    ui.add_space(10.0);
-                    let mut stage = self.stage;
-                    let accent = self.accent();
-                    segmented(ui, &mut stage, &[(Stage::Prepare, "Prepare"), (Stage::Preview, "Preview")], accent);
-                    self.stage = stage;
-
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let current = self.result_is_current();
-                        let has_result = if self.resin() { self.resin_result.is_some() } else { self.fdm_result.is_some() };
-                        let label = if self.resin() { "Save print" } else { "Save G-code" };
-                        let export = ui.add_enabled(
-                            has_result && self.job.is_none(),
-                            egui::Button::new(RichText::new(crate::i18n::tr(label)).strong()).min_size(Vec2::new(0.0, 28.0)),
-                        );
-                        if export.clicked() {
-                            self.export_print(&ctx);
-                        }
-                        let slice_text = if self.job.is_some() {
-                            "Working…"
-                        } else if current {
-                            "Slice again"
-                        } else {
-                            "Slice plate"
-                        };
-                        let button = egui::Button::new(RichText::new(crate::i18n::tr(slice_text)).strong().color(if current { ui_text() } else { Color32::WHITE }))
-                            .fill(if current { ui_panel_2() } else { accent })
-                            .min_size(Vec2::new(104.0, 28.0));
-                        let slice = ui.add_enabled(self.job.is_none(), button).on_hover_text(self.keys.hint(Command::Slice));
-                        if slice.clicked() {
-                            self.start_slice();
-                        }
-                        if has_result && !current && self.job.is_none() {
-                            ui.label(RichText::new(crate::i18n::tr("Settings changed since the last slice")).small().color(ui_yellow()));
-                        }
-                    });
-                });
+                let mut row = |ui: &mut egui::Ui| {
+                    let rect = ui.max_rect().shrink2(Vec2::new(10.0, 0.0));
+                    let mut row = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(Layout::left_to_right(Align::Center)));
+                    self.top_row(&mut row, &ctx);
+                };
+                if in_title_bar {
+                    super::frame::title_bar(ui, HEIGHT, row);
+                } else {
+                    row(ui);
+                }
             });
+    }
+
+    /// The open project's name, as the title bar shows it.
+    fn project_name(&self) -> Option<String> {
+        self.project_path.as_ref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned())
+    }
+
+    /// Keeps the system's window title (the taskbar, and the system's title bar) on the open
+    /// project's name.
+    pub fn window_title(&self, ctx: &egui::Context) {
+        let title = match self.project_name() {
+            Some(name) => format!("{name} – HybridSliceCraft"),
+            None => "HybridSliceCraft".to_string(),
+        };
+        let id = egui::Id::NULL.with("window_title");
+        if ctx.data(|d| d.get_temp::<String>(id)).as_deref() != Some(title.as_str()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            ctx.data_mut(|d| d.insert_temp(id, title));
+        }
+    }
+
+    /// The row's content. When the window is narrow, it gives way in this order: the open
+    /// project's name and the note about changed settings take only the room that is left, and
+    /// then the app's name goes, leaving its icon. The menus, the switches and Slice always stay.
+    fn top_row(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let start = ui.cursor().min.x;
+        let room = ui.available_width();
+        // The width the row needed last frame without the app's name.
+        let needed_id = egui::Id::NULL.with("top_row_needed");
+        let needed = ctx.data(|d| d.get_temp::<f32>(needed_id)).unwrap_or(0.0);
+        let spacing = ui.spacing().item_spacing.x;
+        let brand = crate::i18n::tr("HybridSliceCraft");
+        let brand_width = ui.painter().layout_no_wrap(brand.to_string(), egui::FontId::proportional(15.0), ui_text()).size().x + spacing;
+
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
+        draw_icon(ui.painter(), rect, Icon::Layers, self.accent());
+        let show_brand = needed + brand_width <= room;
+        if show_brand {
+            ui.label(RichText::new(brand).size(15.0).strong());
+        }
+        ui.add_space(8.0);
+        self.menu_bar_ui(ui);
+        ui.add_space(14.0);
+
+        let accent = self.accent();
+        let before = self.mode;
+        let mut mode = self.mode;
+        segmented(ui, &mut mode, &[(Mode::Filament, "Filament"), (Mode::Resin, "Resin")], accent);
+        if mode != before {
+            self.set_mode(mode);
+        }
+        ui.add_space(10.0);
+        let mut stage = self.stage;
+        let accent = self.accent();
+        segmented(ui, &mut stage, &[(Stage::Prepare, "Prepare"), (Stage::Preview, "Preview")], accent);
+        self.stage = stage;
+        let left = ui.cursor().min.x - start - if show_brand { brand_width } else { 0.0 };
+
+        let right = ui
+            .with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let end = ui.cursor().max.x;
+                let current = self.result_is_current();
+                let has_result = if self.resin() { self.resin_result.is_some() } else { self.fdm_result.is_some() };
+                let label = if self.resin() { "Save print" } else { "Save G-code" };
+                let export = ui.add_enabled(
+                    has_result && self.job.is_none(),
+                    egui::Button::new(RichText::new(crate::i18n::tr(label)).strong()).min_size(Vec2::new(0.0, 28.0)),
+                );
+                if export.clicked() {
+                    self.export_print(ctx);
+                }
+                let slice_text = if self.job.is_some() {
+                    "Working…"
+                } else if current {
+                    "Slice again"
+                } else {
+                    "Slice plate"
+                };
+                let button = egui::Button::new(RichText::new(crate::i18n::tr(slice_text)).strong().color(if current { ui_text() } else { Color32::WHITE }))
+                    .fill(if current { ui_panel_2() } else { accent })
+                    .min_size(Vec2::new(104.0, 28.0));
+                let slice = ui.add_enabled(self.job.is_none(), button).on_hover_text(self.keys.hint(Command::Slice));
+                if slice.clicked() {
+                    self.start_slice();
+                }
+                let used = end - ui.cursor().max.x;
+                // What follows takes only the room that is left.
+                if has_result && !current && self.job.is_none() {
+                    let note = RichText::new(crate::i18n::tr("Settings changed since the last slice")).small().color(ui_yellow());
+                    let width = ui.painter().layout_no_wrap(note.text().to_string(), egui::FontId::proportional(ui.style().text_styles[&egui::TextStyle::Small].size), ui_yellow()).size().x;
+                    if width + 2.0 * spacing <= ui.available_width() {
+                        ui.label(note);
+                    }
+                }
+                if let Some(name) = self.project_name() {
+                    let room = (ui.available_width() - 2.0 * spacing).min(240.0);
+                    if room >= 60.0 {
+                        ui.allocate_ui_with_layout(Vec2::new(room, ui.available_height()), Layout::right_to_left(Align::Center), |ui| {
+                            ui.add(egui::Label::new(RichText::new(&name).size(13.0).color(ui_dim())).truncate()).on_hover_text(&name);
+                        });
+                    }
+                }
+                used
+            })
+            .inner;
+        let now = left + right + 2.0 * spacing;
+        if (now - needed).abs() > 0.5 {
+            ctx.data_mut(|d| d.insert_temp(needed_id, now));
+            ctx.request_repaint();
+        }
     }
 
     pub fn set_mode(&mut self, mode: Mode) {
@@ -334,24 +411,31 @@ impl App {
         ctx.request_repaint_after(std::time::Duration::from_millis(500));
     }
 
-    pub fn windows(&mut self, ctx: &egui::Context) {
-        self.update_window(ctx);
+    pub fn windows(&mut self, ui: &mut egui::Ui) {
+        use craft_ui::sections::DialogRole;
+        let ctx = ui.ctx().clone();
+        self.update_window(ui);
         let mut open = self.show_about;
-        dialog(ctx, "About HybridSliceCraft", &mut open, 380.0, |ui| {
-                ui.label(RichText::new(format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION"))).strong());
-                ui.label(crate::i18n::tr("A hybrid slicer for filament (FDM) and resin printers."));
-                ui.label(RichText::new(crate::i18n::tr("Author: Jürgen Könnemann")).strong());
-                ui.add_space(6.0);
-                ui.label(RichText::new(format!("Graphics: {}", self.gpu_label)).color(ui_dim()));
-                ui.label(RichText::new(format!("Processor threads: {}", rayon::current_num_threads())).color(ui_dim()));
-                ui.label(RichText::new(format!("Settings folder: {}", config_dir().display())).color(ui_dim()));
-            }, |_| {});
+        dialog(ui, "About HybridSliceCraft", &mut open, 380.0, vec![], |ui| {
+            ui.label(RichText::new(format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION"))).strong());
+            ui.label(crate::i18n::tr("A hybrid slicer for filament (FDM) and resin printers."));
+            ui.label(RichText::new(crate::i18n::tr("Author: Jürgen Könnemann")).strong());
+            ui.add_space(6.0);
+            ui.label(RichText::new(format!("Graphics: {}", self.gpu_label)).color(ui_dim()));
+            ui.label(RichText::new(format!("Processor threads: {}", rayon::current_num_threads())).color(ui_dim()));
+            ui.label(RichText::new(format!("Settings folder: {}", config_dir().display())).color(ui_dim()));
+        });
         self.show_about = open;
 
         let mut open = self.show_shortcuts;
-        dialog(ctx, "Keyboard shortcuts", &mut open, 640.0, |ui| {
-            self.shortcut_editor(ui, ctx);
-        }, |_| {});
+        // Escape while a key is awaited only stops waiting (`shortcut_editor`); the list stays.
+        let waiting = self.capturing.is_some();
+        let answer = dialog(ui, "Keyboard shortcuts", &mut open, 640.0, vec![], |ui| {
+            self.shortcut_editor(ui, &ctx);
+        });
+        if answer == Answer::Escape && waiting {
+            open = true;
+        }
         if !open {
             self.capturing = None;
         }
@@ -359,45 +443,41 @@ impl App {
 
         let mut open = self.show_note;
         let note = self.plate().note.clone();
-        dialog(ctx, "How to read this test", &mut open, 420.0, |ui| {
+        dialog(ui, "How to read this test", &mut open, 420.0, vec![], |ui| {
             ui.label(if note.is_empty() { "No calibration test is on this plate." } else { note.as_str() });
-        }, |_| {});
+        });
         self.show_note = open;
 
         let mut open = self.show_send;
-        let mut do_send = false;
         let ready = self.fdm_result.is_some() && self.job.is_none();
         let sliced = self.fdm_result.is_some();
-        dialog(ctx, "Send to network printer", &mut open, 420.0, |ui| {
-                ui.label(crate::i18n::tr("Works with OctoPrint, Klipper with Moonraker, PrusaLink and Duet, over a plain http address."));
-                ui.add_space(4.0);
-                egui::Grid::new("send").num_columns(2).show(ui, |ui| {
-                    ui.label(crate::i18n::tr("Printer type"));
-                    egui::ComboBox::from_id_salt("host_kind").selected_text(self.fdm_printer.host_kind.label()).show_ui(ui, |ui| {
-                        for k in crate::profiles::HostKind::ALL {
-                            ui.selectable_value(&mut self.fdm_printer.host_kind, k, k.label());
-                        }
-                    });
-                    ui.end_row();
-                    ui.label(crate::i18n::tr("Address"));
-                    ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host).hint_text("http://192.168.1.50").desired_width(240.0));
-                    ui.end_row();
-                    ui.label(crate::i18n::tr("API key"));
-                    ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host_key).password(true).hint_text("if your printer needs one").desired_width(240.0));
-                    ui.end_row();
+        let buttons = vec![button("Send the sliced print", DialogRole::Accept, ready)];
+        let answer = dialog(ui, "Send to network printer", &mut open, 420.0, buttons, |ui| {
+            ui.label(crate::i18n::tr("Works with OctoPrint, Klipper with Moonraker, PrusaLink and Duet, over a plain http address."));
+            ui.add_space(4.0);
+            egui::Grid::new("send").num_columns(2).show(ui, |ui| {
+                ui.label(crate::i18n::tr("Printer type"));
+                egui::ComboBox::from_id_salt("host_kind").selected_text(self.fdm_printer.host_kind.label()).show_ui(ui, |ui| {
+                    for k in crate::profiles::HostKind::ALL {
+                        ui.selectable_value(&mut self.fdm_printer.host_kind, k, k.label());
+                    }
                 });
-                if !sliced {
-                    ui.add_space(4.0);
-                    ui.label(RichText::new(crate::i18n::tr("Slice the plate first.")).small().color(ui_dim()));
-                }
-            }, |ui| {
-                if ui.add_enabled(ready, egui::Button::new(crate::i18n::tr("Send the sliced print"))).clicked() {
-                    do_send = true;
-                }
+                ui.end_row();
+                ui.label(crate::i18n::tr("Address"));
+                ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host).hint_text("http://192.168.1.50").desired_width(240.0));
+                ui.end_row();
+                ui.label(crate::i18n::tr("API key"));
+                ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host_key).password(true).hint_text("if your printer needs one").desired_width(240.0));
+                ui.end_row();
             });
+            if !sliced {
+                ui.add_space(4.0);
+                ui.label(RichText::new(crate::i18n::tr("Slice the plate first.")).small().color(ui_dim()));
+            }
+        });
         self.show_send = open;
-        if do_send {
-            self.send_to_printer(ctx);
+        if answer == Answer::Picked(0) {
+            self.send_to_printer(&ctx);
             self.show_send = false;
         }
     }

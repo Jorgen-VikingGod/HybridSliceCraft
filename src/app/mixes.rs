@@ -157,7 +157,7 @@ impl App {
         self.mix_edit = e;
     }
 
-    pub fn mix_window(&mut self, ctx: &egui::Context) {
+    pub fn mix_window(&mut self, ui: &mut egui::Ui) {
         if !self.mix_edit.open {
             return;
         }
@@ -166,10 +166,10 @@ impl App {
         let names: Vec<String> = self.filaments.iter().map(|f| f.name.clone()).collect();
         let mut e = std::mem::take(&mut self.mix_edit);
         let mut open = true;
-        let mut save = false;
         let can_save = !e.cycle.is_empty();
         let mut e_body = std::mem::take(&mut e);
-        dialog(ctx, "Mixed filament", &mut open, 420.0, |ui| {
+        let buttons = vec![button("Save", craft_ui::sections::DialogRole::Accept, can_save)];
+        let answer = dialog(ui, "Mixed filament", &mut open, 420.0, buttons, |ui| {
             let e = &mut e_body;
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Name"));
@@ -294,13 +294,9 @@ impl App {
                     }
                 });
             });
-        }, |ui| {
-            if ui.add_enabled(can_save, egui::Button::new(crate::i18n::tr("Save"))).clicked() {
-                save = true;
-            }
         });
         let mut e = e_body;
-        if save {
+        if answer == Answer::Picked(0) {
             let target = (e.tab == MixTab::Match).then_some(e.target);
             let name = if e.name.trim().is_empty() { MixedFilament { cycle: e.cycle.clone(), ..Default::default() }.text() } else { e.name.trim().to_string() };
             let mix = MixedFilament { name, cycle: e.cycle.clone(), target };

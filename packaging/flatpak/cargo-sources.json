@@ -2,14 +2,14 @@
     {
         "type": "git",
         "url": "https://github.com/storytold/craft-libs",
-        "commit": "e9da0dfb37ab5e35c4c6f35949b36f09b8dcfcf9",
-        "dest": "flatpak-cargo/git/craft-libs-e9da0df"
+        "commit": "dd63284c27a3d4592c2f6f7ad2c5c841a018004f",
+        "dest": "flatpak-cargo/git/craft-libs-dd63284"
     },
     {
         "type": "git",
         "url": "https://github.com/storytold/egui",
-        "commit": "b9770908e0f304896f9658d239a7b29cf8af1564",
-        "dest": "flatpak-cargo/git/egui-b977090"
+        "commit": "861d60a65c50850e995bbb3dcee7c1f3b06815f6",
+        "dest": "flatpak-cargo/git/egui-861d60a"
     },
     {
         "type": "git",
@@ -20,8 +20,8 @@
     {
         "type": "git",
         "url": "https://github.com/storytold/winit",
-        "commit": "a517b3846ee8457d84ee4975110bfda6797c44dc",
-        "dest": "flatpak-cargo/git/winit-a517b38"
+        "commit": "0dfcec0eb62fda5904137a63a6dd0c3d83295f45",
+        "dest": "flatpak-cargo/git/winit-0dfcec0"
     },
     {
         "type": "archive",
@@ -177,6 +177,32 @@
         "type": "inline",
         "contents": "{\"package\": \"c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba\", \"files\": {}}",
         "dest": "cargo/vendor/aho-corasick-1.1.5",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/alloc-no-stdlib/alloc-no-stdlib-3.0.0.crate",
+        "sha256": "c2fb6cfd47bf496ff64095c20eaba0c201404ee38714d4142fcfa1dc334fcc7a",
+        "dest": "cargo/vendor/alloc-no-stdlib-3.0.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"c2fb6cfd47bf496ff64095c20eaba0c201404ee38714d4142fcfa1dc334fcc7a\", \"files\": {}}",
+        "dest": "cargo/vendor/alloc-no-stdlib-3.0.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/alloc-stdlib/alloc-stdlib-0.3.0.crate",
+        "sha256": "0b5c1865780388bfa186411ab5f247819487fc4864c6e9c3106611fa347586e1",
+        "dest": "cargo/vendor/alloc-stdlib-0.3.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"0b5c1865780388bfa186411ab5f247819487fc4864c6e9c3106611fa347586e1\", \"files\": {}}",
+        "dest": "cargo/vendor/alloc-stdlib-0.3.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -624,19 +650,6 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/block/block-0.1.6.crate",
-        "sha256": "0d8c1fef690941d3e7788d328517591fecc684c084084702d6ff1641e993699a",
-        "dest": "cargo/vendor/block-0.1.6"
-    },
-    {
-        "type": "inline",
-        "contents": "{\"package\": \"0d8c1fef690941d3e7788d328517591fecc684c084084702d6ff1641e993699a\", \"files\": {}}",
-        "dest": "cargo/vendor/block-0.1.6",
-        "dest-filename": ".cargo-checksum.json"
-    },
-    {
-        "type": "archive",
-        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/block-buffer/block-buffer-0.10.4.crate",
         "sha256": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
         "dest": "cargo/vendor/block-buffer-0.10.4"
@@ -697,6 +710,32 @@
         "type": "inline",
         "contents": "{\"package\": \"f11502672c5570f77f6bdf573332483f8475bab6a7fda00f1fae8ddb5a6245c0\", \"files\": {}}",
         "dest": "cargo/vendor/branches-0.3.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/brotli/brotli-9.1.3.crate",
+        "sha256": "9071f285ed78f04f37d675abaaef5de7689e2f30a216c8dc6795465d81910a13",
+        "dest": "cargo/vendor/brotli-9.1.3"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"9071f285ed78f04f37d675abaaef5de7689e2f30a216c8dc6795465d81910a13\", \"files\": {}}",
+        "dest": "cargo/vendor/brotli-9.1.3",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/brotli-decompressor/brotli-decompressor-6.4.1.crate",
+        "sha256": "50986a054f56ca3e15382f3c09abee2bf494c00311b238daae118a06bc1c15f1",
+        "dest": "cargo/vendor/brotli-decompressor-6.4.1"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"50986a054f56ca3e15382f3c09abee2bf494c00311b238daae118a06bc1c15f1\", \"files\": {}}",
+        "dest": "cargo/vendor/brotli-decompressor-6.4.1",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -1092,19 +1131,6 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/core-foundation/core-foundation-0.10.1.crate",
-        "sha256": "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6",
-        "dest": "cargo/vendor/core-foundation-0.10.1"
-    },
-    {
-        "type": "inline",
-        "contents": "{\"package\": \"b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6\", \"files\": {}}",
-        "dest": "cargo/vendor/core-foundation-0.10.1",
-        "dest-filename": ".cargo-checksum.json"
-    },
-    {
-        "type": "archive",
-        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/core-foundation-sys/core-foundation-sys-0.8.7.crate",
         "sha256": "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b",
         "dest": "cargo/vendor/core-foundation-sys-0.8.7"
@@ -1139,19 +1165,6 @@
         "type": "inline",
         "contents": "{\"package\": \"45390e6114f68f718cc7a830514a96f903cccd70d02a8f6d9f643ac4ba45afaf\", \"files\": {}}",
         "dest": "cargo/vendor/core-graphics-types-0.1.3",
-        "dest-filename": ".cargo-checksum.json"
-    },
-    {
-        "type": "archive",
-        "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/core-graphics2/core-graphics2-0.6.1.crate",
-        "sha256": "5b65858d95344d2711161cd92196732f67d6c5fea238cf12f994584828731a5c",
-        "dest": "cargo/vendor/core-graphics2-0.6.1"
-    },
-    {
-        "type": "inline",
-        "contents": "{\"package\": \"5b65858d95344d2711161cd92196732f67d6c5fea238cf12f994584828731a5c\", \"files\": {}}",
-        "dest": "cargo/vendor/core-graphics2-0.6.1",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -1196,12 +1209,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/appkit\" \"cargo/vendor/craft-appkit\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/appkit\" \"cargo/vendor/craft-appkit\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-appkit\"\ndescription = \"The macOS menu-tracking observers and Save panel calls that need `unsafe`, behind a safe API, so no other crate allows `unsafe`.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies]\nblock2 = \"0.6.2\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2]\nversion = \"0.6.4\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSButton\", \"NSControl\", \"NSMenu\", \"NSPanel\", \"NSPopUpButton\", \"NSResponder\", \"NSSavePanel\", \"NSView\", \"NSWindow\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"block2\", \"NSNotification\", \"NSObject\", \"NSOperation\", \"NSString\"]\n\n[lints.rust]\nunsafe_code = \"deny\"\nmissing_docs = \"warn\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
+        "contents": "[package]\nname = \"craft-appkit\"\ndescription = \"The macOS menu-tracking observers, Save panel calls and Core Graphics display calls that need `unsafe`, behind a safe API, so no other crate allows `unsafe`.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies]\nblock2 = \"0.6.2\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2]\nversion = \"0.6.4\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSButton\", \"NSControl\", \"NSMenu\", \"NSPanel\", \"NSPopUpButton\", \"NSResponder\", \"NSSavePanel\", \"NSView\", \"NSWindow\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-core-graphics]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"CGDataProvider\", \"CGDirectDisplay\", \"CGError\", \"CGImage\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"block2\", \"NSNotification\", \"NSObject\", \"NSOperation\", \"NSString\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dev-dependencies.objc2-core-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"CFData\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dev-dependencies.objc2-core-graphics]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"CGColorSpace\", \"CGDataProvider\", \"CGImage\"]\n\n[lints.rust]\nunsafe_code = \"deny\"\nmissing_docs = \"warn\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
         "dest": "cargo/vendor/craft-appkit",
         "dest-filename": "Cargo.toml"
     },
@@ -1214,7 +1227,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/atomic\" \"cargo/vendor/craft-atomic\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/atomic\" \"cargo/vendor/craft-atomic\""
         ]
     },
     {
@@ -1232,7 +1245,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/automation\" \"cargo/vendor/craft-automation\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/automation\" \"cargo/vendor/craft-automation\""
         ]
     },
     {
@@ -1250,7 +1263,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/behavior\" \"cargo/vendor/craft-behavior\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/behavior\" \"cargo/vendor/craft-behavior\""
         ]
     },
     {
@@ -1268,7 +1281,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/cloud-ui\" \"cargo/vendor/craft-cloud-ui\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/cloud-ui\" \"cargo/vendor/craft-cloud-ui\""
         ]
     },
     {
@@ -1286,7 +1299,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/codepage\" \"cargo/vendor/craft-codepage\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/codepage\" \"cargo/vendor/craft-codepage\""
         ]
     },
     {
@@ -1304,12 +1317,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/control\" \"cargo/vendor/craft-control\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/control\" \"cargo/vendor/craft-control\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-control\"\ndescription = \"The control channel any app may share: token files, the loopback server, and its requests; no UI toolkit\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nagents = [\"dep:craft-ai-agents\", \"dep:craft-atomic\", \"dep:craft-flags\", \"dep:dirs\", \"dep:log\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies]\ngetrandom = \"0.3\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-control-protocol]\npath = \"crates/control-protocol\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-ai-agents]\noptional = true\ngit = \"https://github.com/storytold/craft-ai-integrations\"\nrev = \"d94a3593adcff504eaaad9e5aee4c84fd2f07a72\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-atomic]\noptional = true\npath = \"crates/atomic\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-flags]\noptional = true\npath = \"crates/flags\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.dirs]\nversion = \"7\"\noptional = true\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.log]\noptional = true\nversion = \"0.4\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies]\nsocket2 = \"0.6.5\"\n\n[target.\"cfg(windows)\".dependencies.craft-platform]\npath = \"crates/platform\"\n\n[dev-dependencies]\nproptest = \"1\"\ntempfile = \"3\"\n\n[[test]]\nname = \"agents\"\nrequired-features = [\"agents\"]\n",
+        "contents": "[package]\nname = \"craft-control\"\ndescription = \"The control channel any app may share: token files, the loopback server, and its requests; no UI toolkit\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nagents = [\"dep:craft-ai-agents\", \"dep:craft-atomic\", \"dep:craft-flags\", \"dep:dirs\", \"dep:log\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-control-protocol]\npath = \"crates/control-protocol\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-ai-agents]\noptional = true\ngit = \"https://github.com/storytold/craft-ai-integrations\"\nrev = \"d94a3593adcff504eaaad9e5aee4c84fd2f07a72\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-atomic]\noptional = true\npath = \"crates/atomic\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.craft-flags]\noptional = true\npath = \"crates/flags\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.dirs]\nversion = \"7\"\noptional = true\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.log]\noptional = true\nversion = \"0.4\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies]\nsocket2 = \"0.6.5\"\n\n[target.\"cfg(windows)\".dependencies.craft-platform]\npath = \"crates/platform\"\n\n[dev-dependencies]\nproptest = \"1.7\"\ntempfile = \"3\"\n\n[[test]]\nname = \"agents\"\nrequired-features = [\"agents\"]\n",
         "dest": "cargo/vendor/craft-control",
         "dest-filename": "Cargo.toml"
     },
@@ -1322,12 +1335,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/control-protocol\" \"cargo/vendor/craft-control-protocol\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/control-protocol\" \"cargo/vendor/craft-control-protocol\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-control-protocol\"\ndescription = \"Authenticated bounded JSON-lines control protocol\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\nsubtle = \"2\"\n",
+        "contents": "[package]\nname = \"craft-control-protocol\"\ndescription = \"Authenticated bounded JSON-lines control protocol\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\nsubtle = \"2\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies]\ngetrandom = \"0.3\"\n",
         "dest": "cargo/vendor/craft-control-protocol",
         "dest-filename": "Cargo.toml"
     },
@@ -1340,7 +1353,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/dialogs\" \"cargo/vendor/craft-dialogs\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/dialogs\" \"cargo/vendor/craft-dialogs\""
         ]
     },
     {
@@ -1358,7 +1371,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/docpath\" \"cargo/vendor/craft-docpath\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/docpath\" \"cargo/vendor/craft-docpath\""
         ]
     },
     {
@@ -1376,7 +1389,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/font-catalog\" \"cargo/vendor/craft-font-catalog\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/font-catalog\" \"cargo/vendor/craft-font-catalog\""
         ]
     },
     {
@@ -1394,7 +1407,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/fonts-build\" \"cargo/vendor/craft-fonts-build\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/fonts-build\" \"cargo/vendor/craft-fonts-build\""
         ]
     },
     {
@@ -1412,7 +1425,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/host\" \"cargo/vendor/craft-host\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/host\" \"cargo/vendor/craft-host\""
         ]
     },
     {
@@ -1430,12 +1443,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/i18n\" \"cargo/vendor/craft-i18n\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/i18n\" \"cargo/vendor/craft-i18n\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-i18n\"\ndescription = \"Translations for the Craft apps: the embedded craft-i18n catalogs, lookup with fallback, plurals, numbers for a region, language names, the system locale, search folding and locale sorting.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[dependencies]\nwriteable = \"0.6\"\nlog = \"0.4\"\nsys-locale = \"0.3\"\nicu_normalizer = \"~2.3\"\nicu_properties = \"~2.3\"\nunicode-bidi = \"0.3\"\n\n[dependencies.fixed_decimal]\nversion = \"0.7.2\"\ndefault-features = false\n\n[dependencies.icu_decimal]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_locale_core]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_locale_fallback]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"compiled_data\"]\n\n[dependencies.icu_plurals]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_calendar]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_datetime]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_time]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_provider]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"sync\"]\n\n[dependencies.icu_provider_adapters]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_provider_blob]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.chrono]\nfeatures = [\"clock\", \"std\"]\nversion = \"0.4.45\"\ndefault-features = false\n\n[dependencies.icu_collator]\nversion = \"~2.3.1\"\ndefault-features = false\nfeatures = [\"serde\"]\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.sys-locale]\nversion = \"0.3\"\nfeatures = [\"js\"]\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.chrono]\nfeatures = [\"clock\", \"wasmbind\", \"std\"]\nversion = \"0.4.45\"\ndefault-features = false\n\n[target.\"cfg(windows)\".dependencies]\nwindows-registry = \"0.6\"\n\n[target.\"cfg(target_vendor = \\\"apple\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSDateFormatter\", \"NSFormatter\", \"NSLocale\", \"NSString\"]\n\n[features]\ncollate = [\"dep:icu_collator\", \"icu_provider/serde\", \"icu_provider_blob/alloc\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
+        "contents": "[package]\nname = \"craft-i18n\"\ndescription = \"Translations for the Craft apps: the embedded craft-i18n catalogs, lookup with fallback, plurals, numbers for a region, language names, the system locale, search folding and locale sorting.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[dependencies]\nwriteable = \"0.6\"\nlog = \"0.4\"\nsys-locale = \"0.3\"\nicu_normalizer = \"~2.3\"\nicu_properties = \"~2.3\"\nunicode-bidi = \"0.3\"\n\n[dependencies.fixed_decimal]\nversion = \"0.7.2\"\ndefault-features = false\n\n[dependencies.icu_decimal]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_locale_core]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_locale_fallback]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"compiled_data\"]\n\n[dependencies.icu_plurals]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_calendar]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_datetime]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"serde\"]\n\n[dependencies.icu_time]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_provider]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"sync\"]\n\n[dependencies.icu_provider_adapters]\nversion = \"~2.3\"\ndefault-features = false\n\n[dependencies.icu_provider_blob]\nversion = \"~2.3\"\ndefault-features = false\nfeatures = [\"alloc\"]\n\n[dependencies.chrono]\nfeatures = [\"clock\", \"std\"]\nversion = \"0.4.45\"\ndefault-features = false\n\n[dependencies.icu_collator]\nversion = \"~2.3.1\"\ndefault-features = false\nfeatures = [\"serde\"]\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.brotli-decompressor]\nversion = \"6\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.sys-locale]\nversion = \"0.3\"\nfeatures = [\"js\"]\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.chrono]\nfeatures = [\"clock\", \"wasmbind\", \"std\"]\nversion = \"0.4.45\"\ndefault-features = false\n\n[target.\"cfg(windows)\".dependencies]\nwindows-registry = \"0.6\"\n\n[target.\"cfg(target_vendor = \\\"apple\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSDateFormatter\", \"NSFormatter\", \"NSLocale\", \"NSString\"]\n\n[build-dependencies.brotli]\nversion = \"9\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dev-dependencies.brotli-decompressor]\nversion = \"6\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[features]\ncollate = [\"dep:icu_collator\", \"icu_provider/serde\", \"icu_provider_blob/alloc\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
         "dest": "cargo/vendor/craft-i18n",
         "dest-filename": "Cargo.toml"
     },
@@ -1448,12 +1461,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/keymap\" \"cargo/vendor/craft-keymap\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/keymap\" \"cargo/vendor/craft-keymap\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nautotests = false\nname = \"craft-keymap\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\ndescription = \"Keyboard bindings for the Craft suite: chords, keymaps, conflicts, overrides and shortcut-set import\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dependencies.craft-xml]\npath = \"crates/xml\"\n\n[dependencies.egui]\noptional = true\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-i18n]\npath = \"crates/i18n\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-tracked]\npath = \"crates/tracked\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[dev-dependencies]\ntempfile = \"3\"\n\n[dev-dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[dev-dependencies.craft-settings]\npath = \"crates/settings\"\n\n[features]\negui = [\"dep:egui\", \"craft-host/ui\"]\n",
+        "contents": "[package]\nautotests = false\nname = \"craft-keymap\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\ndescription = \"Keyboard bindings for the Craft suite: chords, keymaps, conflicts, overrides and shortcut-set import\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dependencies.craft-xml]\npath = \"crates/xml\"\n\n[dependencies.egui]\noptional = true\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-i18n]\npath = \"crates/i18n\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-tracked]\npath = \"crates/tracked\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.global-hotkey]\nversion = \"0.9\"\noptional = true\n\n[target.\"cfg(any(target_os = \\\"linux\\\", target_os = \\\"dragonfly\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\"))\".dependencies.x11rb]\nversion = \"0.13.1\"\noptional = true\n\n[dev-dependencies]\ntempfile = \"3\"\n\n[dev-dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[dev-dependencies.craft-settings]\npath = \"crates/settings\"\n\n[features]\negui = [\"dep:egui\", \"craft-host/ui\"]\nglobal = [\"dep:global-hotkey\", \"dep:x11rb\"]\n",
         "dest": "cargo/vendor/craft-keymap",
         "dest-filename": "Cargo.toml"
     },
@@ -1466,12 +1479,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/mcp-server\" \"cargo/vendor/craft-mcp-server\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/mcp-server\" \"cargo/vendor/craft-mcp-server\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-mcp-server\"\ndescription = \"MCP server machinery any app may share: JSON-RPC 2.0 over stdio, the MCP lifecycle, tool and resource methods, tool schemas and argument checks, image results\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\n\n[dev-dependencies]\nproptest = \"1\"\n",
+        "contents": "[package]\nname = \"craft-mcp-server\"\ndescription = \"MCP server machinery any app may share: JSON-RPC 2.0 over stdio, the MCP lifecycle, tool and resource methods, tool schemas and argument checks, image results\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nserde_json = \"1\"\n\n[dev-dependencies]\nproptest = \"1.7\"\n",
         "dest": "cargo/vendor/craft-mcp-server",
         "dest-filename": "Cargo.toml"
     },
@@ -1484,7 +1497,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/menu\" \"cargo/vendor/craft-menu\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/menu\" \"cargo/vendor/craft-menu\""
         ]
     },
     {
@@ -1502,7 +1515,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/mesh\" \"cargo/vendor/craft-mesh\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/mesh\" \"cargo/vendor/craft-mesh\""
         ]
     },
     {
@@ -1520,12 +1533,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/pdf\" \"cargo/vendor/craft-pdf\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/pdf\" \"cargo/vendor/craft-pdf\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nautotests = false\nname = \"craft-pdf\"\ndescription = \"Shared PDF reading, rendering and optional writing for Craft apps\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\n\n[package.metadata.craft]\nreads = [\"crates/cms/profiles/craft-coated-fogra39.icc\", \"crates/cms/profiles/photocraft-coated-cmyk.icc\", \"crates/fonts-build/tests/fixture/subset/Tiny-glyf.ttf\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nread = [\"dep:hayro-syntax\", \"dep:thiserror\"]\ninterpret = [\"read\", \"dep:hayro-interpret\"]\npaths = [\"interpret\", \"dep:kurbo\"]\nraster = [\"interpret\", \"dep:hayro\", \"dep:bytemuck\"]\nwrite = [\"dep:krilla\", \"dep:thiserror\"]\nwrite-svg = [\"write\", \"dep:craft-svg\", \"dep:krilla-svg\", \"dep:usvg\", \"craft-svg/tree-text\"]\nwrite-pdf = [\"write\", \"krilla/pdf\"]\nwrite-raster = [\"dep:flate2\", \"dep:roxmltree\"]\nwrite-simple-text = [\"write\", \"krilla/simple-text\"]\nfilters = [\"dep:craft-stream-codecs\", \"dep:flate2\", \"dep:thiserror\"]\ncos = [\"crypt\", \"filters\", \"dep:chrono\", \"dep:js-sys\", \"dep:wasm-bindgen\"]\ncontent = [\"cos\", \"dep:hayro-syntax\"]\ncrypt = [\"dep:aes\", \"dep:md-5\", \"dep:sha2\", \"dep:stringprep\", \"dep:zeroize\", \"dep:thiserror\"]\ntest-support = [\"cos\"]\nfonts = []\n\n[dependencies.hayro-syntax]\noptional = true\nversion = \"=0.7.2\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dependencies.hayro-interpret]\noptional = true\nversion = \"=0.7.0\"\ndefault-features = false\nfeatures = [\"embed-fonts\", \"embed-cmaps\"]\n\n[dependencies.hayro]\noptional = true\nversion = \"=0.7.1\"\ndefault-features = false\n\n[dependencies.bytemuck]\noptional = true\nversion = \"1\"\n\n[dependencies.krilla]\noptional = true\nversion = \"=0.8.2\"\ndefault-features = false\nfeatures = [\"raster-images\"]\n\n[dependencies.craft-svg]\noptional = true\npath = \"crates/svg\"\n\n[dependencies.krilla-svg]\nversion = \"=0.8.1\"\noptional = true\n\n[dependencies.usvg]\nversion = \"=0.47.0\"\nfeatures = [\"text\"]\noptional = true\n\n[dependencies.thiserror]\noptional = true\nversion = \"2\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dependencies.flate2]\nversion = \"1.1\"\ndefault-features = false\nfeatures = [\"zlib-rs\"]\noptional = true\n\n[dependencies.roxmltree]\nversion = \"0.21\"\noptional = true\n\n[dependencies.craft-stream-codecs]\noptional = true\npath = \"crates/stream-codecs\"\n\n[dependencies.aes]\nversion = \"0.9\"\noptional = true\n\n[dependencies.md-5]\nversion = \"0.11\"\noptional = true\n\n[dependencies.sha2]\nversion = \"0.11\"\noptional = true\n\n[dependencies.stringprep]\nversion = \"0.1\"\noptional = true\n\n[dependencies.zeroize]\nversion = \"1\"\noptional = true\n\n[dependencies.chrono]\noptional = true\nversion = \"0.4.45\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dependencies.kurbo]\noptional = true\nversion = \"0.13\"\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.js-sys]\nversion = \"0.3\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen]\nversion = \"0.2\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dev-dependencies]\nwasm-bindgen-test = \"0.3\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies]\nproptest = \"1\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies.craft-testkit]\npath = \"crates/testkit\"\n\n[dev-dependencies]\nserde_json = \"1\"\nhayro-syntax = \"=0.7.2\"\nhayro-cmap = \"=0.1.0\"\nkurbo = \"0.13\"\nttf-parser = \"=0.25.1\"\n\n[dev-dependencies.hayro-interpret]\nversion = \"=0.7.0\"\ndefault-features = false\n\n[[example]]\nname = \"cos_info\"\nrequired-features = [\"cos\"]\n\n[[example]]\nname = \"cos_protect\"\nrequired-features = [\"cos\"]\n",
+        "contents": "[package]\nautotests = false\nname = \"craft-pdf\"\ndescription = \"Shared PDF reading, rendering and optional writing for Craft apps\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\n\n[package.metadata.craft]\nreads = [\"crates/cms/profiles/craft-coated-fogra39.icc\", \"crates/cms/profiles/photocraft-coated-cmyk.icc\", \"crates/fonts-build/tests/fixture/subset/Tiny-glyf.ttf\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nread = [\"dep:hayro-syntax\", \"dep:thiserror\"]\ninterpret = [\"read\", \"dep:hayro-interpret\"]\npaths = [\"interpret\", \"dep:kurbo\"]\nraster = [\"interpret\", \"dep:hayro\", \"dep:bytemuck\"]\nwrite = [\"dep:krilla\", \"dep:thiserror\"]\nwrite-svg = [\"write\", \"dep:craft-svg\", \"dep:krilla-svg\", \"dep:usvg\", \"craft-svg/tree-text\"]\nwrite-pdf = [\"write\", \"krilla/pdf\"]\nwrite-raster = [\"dep:flate2\", \"dep:roxmltree\"]\nwrite-simple-text = [\"write\", \"krilla/simple-text\"]\nfilters = [\"dep:craft-stream-codecs\", \"dep:flate2\", \"dep:thiserror\"]\ncos = [\"crypt\", \"filters\", \"dep:chrono\", \"dep:js-sys\", \"dep:wasm-bindgen\"]\ncontent = [\"cos\", \"dep:hayro-syntax\"]\ncrypt = [\"dep:aes\", \"dep:md-5\", \"dep:sha2\", \"dep:stringprep\", \"dep:zeroize\", \"dep:thiserror\"]\ntest-support = [\"cos\"]\nfonts = []\n\n[dependencies.hayro-syntax]\noptional = true\nversion = \"=0.7.2\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dependencies.hayro-interpret]\noptional = true\nversion = \"=0.7.0\"\ndefault-features = false\nfeatures = [\"embed-fonts\", \"embed-cmaps\"]\n\n[dependencies.hayro]\noptional = true\nversion = \"=0.7.1\"\ndefault-features = false\n\n[dependencies.bytemuck]\noptional = true\nversion = \"1\"\n\n[dependencies.krilla]\noptional = true\nversion = \"=0.8.2\"\ndefault-features = false\nfeatures = [\"raster-images\"]\n\n[dependencies.craft-svg]\noptional = true\npath = \"crates/svg\"\n\n[dependencies.krilla-svg]\nversion = \"=0.8.1\"\noptional = true\n\n[dependencies.usvg]\nversion = \"=0.47.0\"\nfeatures = [\"text\"]\noptional = true\n\n[dependencies.thiserror]\noptional = true\nversion = \"2\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dependencies.flate2]\nversion = \"1.1\"\ndefault-features = false\nfeatures = [\"zlib-rs\"]\noptional = true\n\n[dependencies.roxmltree]\nversion = \"0.21\"\noptional = true\n\n[dependencies.craft-stream-codecs]\noptional = true\npath = \"crates/stream-codecs\"\n\n[dependencies.aes]\nversion = \"0.9\"\noptional = true\n\n[dependencies.md-5]\nversion = \"0.11\"\noptional = true\n\n[dependencies.sha2]\nversion = \"0.11\"\noptional = true\n\n[dependencies.stringprep]\nversion = \"0.1\"\noptional = true\n\n[dependencies.zeroize]\nversion = \"1\"\noptional = true\n\n[dependencies.chrono]\noptional = true\nversion = \"0.4.45\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dependencies.kurbo]\noptional = true\nversion = \"0.13\"\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.js-sys]\nversion = \"0.3\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen]\nversion = \"0.2\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dev-dependencies]\nwasm-bindgen-test = \"0.3\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies]\nproptest = \"1.7\"\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dev-dependencies.craft-testkit]\npath = \"crates/testkit\"\n\n[dev-dependencies]\nserde_json = \"1\"\nhayro-syntax = \"=0.7.2\"\nhayro-cmap = \"=0.1.0\"\nkurbo = \"0.13\"\nttf-parser = \"=0.25.1\"\n\n[dev-dependencies.hayro-interpret]\nversion = \"=0.7.0\"\ndefault-features = false\n\n[[example]]\nname = \"cos_info\"\nrequired-features = [\"cos\"]\n\n[[example]]\nname = \"cos_protect\"\nrequired-features = [\"cos\"]\n",
         "dest": "cargo/vendor/craft-pdf",
         "dest-filename": "Cargo.toml"
     },
@@ -1538,12 +1551,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/platform\" \"cargo/vendor/craft-platform\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/platform\" \"cargo/vendor/craft-platform\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nautotests = false\nname = \"craft-platform\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\ndescription = \"Small platform lifecycle services for the Craft suite\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nappearance = [\"dep:zbus\", \"dep:futures-lite\", \"dep:async-channel\", \"dep:async-io\", \"dep:async-process\", \"dep:web-sys\", \"dep:windows\", \"dep:objc2-app-kit\"]\nbrowser = [\"dep:wasm-bindgen\", \"dep:js-sys\", \"dep:web-sys\", \"dep:rfd\", \"dep:wasm-bindgen-futures\"]\ntesting = [\"appearance\"]\npointer = [\"dep:core-graphics\"]\nusage = [\"dep:sysinfo\"]\nscreen = [\"dep:zbus\", \"zbus?/blocking-api\", \"dep:futures-lite\", \"dep:async-io\", \"dep:x11rb\", \"dep:core-graphics2\", \"dep:xcap\"]\nclipboard = []\nclipboard-system = [\"clipboard\", \"dep:arboard\", \"dep:clipboard-win\", \"dep:objc2-app-kit\", \"dep:objc2-foundation\", \"dep:wl-clipboard-rs\", \"dep:x11rb\"]\napple-events = [\"dep:fmv-macos-events\"]\n\n[dependencies]\nlog = \"0.4\"\nweb-time = \"1.1\"\nserde_json = \"1\"\n\n[dependencies.craft-theme]\npath = \"crates/theme\"\n\n[dependencies.craft-atomic]\npath = \"crates/atomic\"\n\n[dependencies.craft-docpath]\npath = \"crates/docpath\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-i18n]\npath = \"crates/i18n\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.arboard]\nversion = \"3.7\"\ndefault-features = false\nfeatures = [\"image-data\", \"wayland-data-control\"]\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.zbus]\nversion = \"5\"\ndefault-features = false\nfeatures = [\"async-io\"]\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.futures-lite]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-channel]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-io]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-process]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.x11rb]\nversion = \"0.13\"\ndefault-features = false\nfeatures = [\"image\", \"randr\"]\noptional = true\n\n[target.\"cfg(all(unix, not(any(target_os = \\\"macos\\\", target_os = \\\"android\\\", target_os = \\\"emscripten\\\"))))\".dependencies.wl-clipboard-rs]\nversion = \"0.9\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3\"\ndefault-features = false\nfeatures = [\"std\", \"NSPasteboard\", \"NSWorkspace\", \"NSAccessibility\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3\"\ndefault-features = false\nfeatures = [\"std\", \"NSArray\", \"NSString\", \"NSEnumerator\", \"NSData\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.fmv-macos-events]\nversion = \"=0.1.0\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.core-graphics]\nversion = \"0.23\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.core-graphics2]\nversion = \"=0.6.1\"\ndefault-features = false\nfeatures = [\"display\", \"window\", \"link\"]\noptional = true\n\n[target.\"cfg(any(target_os = \\\"macos\\\", windows))\".dependencies.sysinfo]\nversion = \"=0.39.6\"\ndefault-features = false\nfeatures = [\"system\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.clipboard-win]\nversion = \"5.3.1\"\nfeatures = [\"std\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.windows]\nversion = \"0.62\"\nfeatures = [\"UI_ViewManagement\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.xcap]\nversion = \"=0.9.8\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen]\nversion = \"0.2\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.js-sys]\nversion = \"0.3\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.web-sys]\nversion = \"0.3\"\nfeatures = [\"Window\", \"Document\", \"HtmlElement\", \"HtmlAnchorElement\", \"Blob\", \"BlobPropertyBag\", \"Url\", \"Node\", \"Element\", \"MediaQueryList\"]\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.rfd]\nversion = \"0.17.2\"\ndefault-features = false\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen-futures]\nversion = \"0.4\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dev-dependencies]\nwasm-bindgen-test = \"0.3\"\n",
+        "contents": "[package]\nautotests = false\nname = \"craft-platform\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\ndescription = \"Small platform lifecycle services for the Craft suite\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\ndefault = []\nappearance = [\"dep:craft-theme\", \"dep:zbus\", \"dep:futures-lite\", \"dep:async-channel\", \"dep:async-io\", \"dep:async-process\", \"dep:web-sys\", \"dep:windows\", \"dep:objc2-app-kit\"]\nbrowser = [\"dep:wasm-bindgen\", \"dep:js-sys\", \"dep:web-sys\", \"dep:rfd\", \"dep:wasm-bindgen-futures\"]\ntesting = [\"appearance\"]\npointer = [\"dep:core-graphics\"]\nusage = [\"dep:sysinfo\"]\nscreen = [\"dep:zbus\", \"zbus?/blocking-api\", \"dep:futures-lite\", \"dep:async-io\", \"dep:x11rb\", \"dep:craft-appkit\", \"dep:objc2-core-graphics\", \"dep:objc2-core-foundation\", \"dep:xcap\"]\nclipboard = []\nclipboard-system = [\"clipboard\", \"dep:arboard\", \"dep:clipboard-win\", \"dep:objc2-app-kit\", \"dep:objc2-foundation\", \"dep:wl-clipboard-rs\", \"dep:x11rb\"]\napple-events = [\"dep:fmv-macos-events\"]\n\n[dependencies]\nlog = \"0.4\"\nweb-time = \"1.1\"\nserde_json = \"1\"\n\n[dependencies.craft-theme]\noptional = true\npath = \"crates/theme\"\n\n[dependencies.craft-atomic]\npath = \"crates/atomic\"\n\n[dependencies.craft-docpath]\npath = \"crates/docpath\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-i18n]\npath = \"crates/i18n\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(not(target_arch = \\\"wasm32\\\"))\".dependencies.arboard]\nversion = \"3.7\"\ndefault-features = false\nfeatures = [\"image-data\", \"wayland-data-control\"]\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.zbus]\nversion = \"5\"\ndefault-features = false\nfeatures = [\"async-io\"]\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.futures-lite]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-channel]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-io]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.async-process]\nversion = \"2\"\noptional = true\n\n[target.\"cfg(all(unix, not(target_os = \\\"macos\\\"), not(target_arch = \\\"wasm32\\\")))\".dependencies.x11rb]\nversion = \"0.13\"\ndefault-features = false\nfeatures = [\"image\", \"randr\"]\noptional = true\n\n[target.\"cfg(all(unix, not(any(target_os = \\\"macos\\\", target_os = \\\"android\\\", target_os = \\\"emscripten\\\"))))\".dependencies.wl-clipboard-rs]\nversion = \"0.9\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3\"\ndefault-features = false\nfeatures = [\"std\", \"NSPasteboard\", \"NSWorkspace\", \"NSAccessibility\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3\"\ndefault-features = false\nfeatures = [\"std\", \"NSArray\", \"NSString\", \"NSEnumerator\", \"NSData\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.fmv-macos-events]\nversion = \"=0.1.0\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.core-graphics]\nversion = \"0.23\"\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.craft-appkit]\noptional = true\npath = \"crates/appkit\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-core-graphics]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"libc\", \"CGColorSpace\", \"CGDataProvider\", \"CGDirectDisplay\", \"CGDisplayConfiguration\", \"CGImage\", \"CGWindow\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-core-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"CFData\"]\noptional = true\n\n[target.\"cfg(any(target_os = \\\"macos\\\", windows))\".dependencies.sysinfo]\nversion = \"=0.39.6\"\ndefault-features = false\nfeatures = [\"system\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.clipboard-win]\nversion = \"5.3.1\"\nfeatures = [\"std\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.windows]\nversion = \"0.62\"\nfeatures = [\"UI_ViewManagement\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies.xcap]\nversion = \"=0.9.8\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen]\nversion = \"0.2\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.js-sys]\nversion = \"0.3\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.web-sys]\nversion = \"0.3\"\nfeatures = [\"Window\", \"Document\", \"HtmlElement\", \"HtmlAnchorElement\", \"Blob\", \"BlobPropertyBag\", \"Url\", \"Node\", \"Element\", \"MediaQueryList\"]\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.rfd]\nversion = \"0.17.2\"\ndefault-features = false\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.wasm-bindgen-futures]\nversion = \"0.4\"\noptional = true\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dev-dependencies]\nwasm-bindgen-test = \"0.3\"\n\n[dev-dependencies.craft-testkit]\npath = \"crates/testkit\"\n",
         "dest": "cargo/vendor/craft-platform",
         "dest-filename": "Cargo.toml"
     },
@@ -1556,7 +1569,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/png\" \"cargo/vendor/craft-png\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/png\" \"cargo/vendor/craft-png\""
         ]
     },
     {
@@ -1574,7 +1587,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/quit\" \"cargo/vendor/craft-quit\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/quit\" \"cargo/vendor/craft-quit\""
         ]
     },
     {
@@ -1592,7 +1605,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/settings\" \"cargo/vendor/craft-settings\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/settings\" \"cargo/vendor/craft-settings\""
         ]
     },
     {
@@ -1610,7 +1623,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/sniff\" \"cargo/vendor/craft-sniff\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/sniff\" \"cargo/vendor/craft-sniff\""
         ]
     },
     {
@@ -1628,12 +1641,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/svg\" \"cargo/vendor/craft-svg\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/svg\" \"cargo/vendor/craft-svg\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-svg\"\ndescription = \"SVG: sniffing, SVGZ and text encodings, pre-parse limits, a geometry reader (B\u00e9zier paths in millimetres), CSS colours and a writer\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[package.metadata.craft]\nreads = [\"crates/ui-contract/tests/fonts/NotoSans-test.ttf\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nkurbo = \"0.13\"\nroxmltree = \"0.21.2\"\nthiserror = \"2\"\n\n[dependencies.craft-xml]\npath = \"crates/xml\"\n\n[dependencies.quick-xml]\nversion = \"0.41\"\ndefault-features = false\n\n[dependencies.craft-image-codecs]\noptional = true\npath = \"crates/image-codecs\"\n\n[dependencies.flate2]\nversion = \"1\"\ndefault-features = false\nfeatures = [\"rust_backend\"]\n\n[dependencies.vectorcraft-geom]\noptional = true\ngit = \"https://github.com/storytold/vectorcraft.git\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[dependencies.vectorcraft-pathops]\noptional = true\ngit = \"https://github.com/storytold/vectorcraft.git\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[dependencies.usvg]\nversion = \"=0.48.1\"\ndefault-features = false\noptional = true\n\n[dependencies.resvg]\nversion = \"=0.48.1\"\ndefault-features = false\noptional = true\n\n[dependencies.data-url]\nversion = \"0.3.2\"\noptional = true\n\n[dependencies.gif]\nversion = \"=0.14.2\"\noptional = true\n\n[dependencies.image-webp]\nversion = \"=0.2.4\"\noptional = true\n\n[features]\ndefault = [\"paths\"]\npaths = [\"dep:vectorcraft-geom\", \"dep:vectorcraft-pathops\"]\ntree-core = [\"paths\", \"dep:usvg\"]\ntree = [\"tree-core\", \"dep:data-url\", \"dep:craft-image-codecs\"]\ntree-text = [\"tree\", \"usvg/text\"]\ntree-system-fonts = [\"tree-text\", \"usvg/system-fonts\"]\ndraw = [\"tree-core\", \"dep:resvg\"]\ntree-render = [\"tree\", \"draw\", \"resvg/text\", \"resvg/raster-images\", \"dep:gif\", \"dep:image-webp\"]\ntree-render-system-fonts = [\"tree-render\", \"resvg/system-fonts\"]\n\n[dev-dependencies]\ntoml = \"=1.1.8\"\n",
+        "contents": "[package]\nname = \"craft-svg\"\ndescription = \"SVG: sniffing, SVGZ and text encodings, pre-parse limits, a geometry reader (B\u00e9zier paths in millimetres), CSS colours and a writer\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[package.metadata.craft]\nreads = [\"crates/ui-contract/tests/fonts/NotoSans-test.ttf\"]\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[dependencies]\nkurbo = \"0.13\"\nroxmltree = \"0.21.2\"\nthiserror = \"2\"\n\n[dependencies.craft-xml]\npath = \"crates/xml\"\n\n[dependencies.quick-xml]\nversion = \"0.41\"\ndefault-features = false\n\n[dependencies.craft-image-codecs]\npath = \"../image-codecs\"\ndefault-features = false\nfeatures = [\"webp\"]\noptional = true\n\n[dependencies.flate2]\nversion = \"1\"\ndefault-features = false\nfeatures = [\"rust_backend\"]\n\n[dependencies.vectorcraft-geom]\noptional = true\ngit = \"https://github.com/storytold/vectorcraft.git\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[dependencies.vectorcraft-pathops]\noptional = true\ngit = \"https://github.com/storytold/vectorcraft.git\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[dependencies.usvg]\nversion = \"=0.48.1\"\ndefault-features = false\noptional = true\n\n[dependencies.resvg]\nversion = \"=0.48.1\"\ndefault-features = false\noptional = true\n\n[dependencies.data-url]\nversion = \"0.3.2\"\noptional = true\n\n[dependencies.gif]\nversion = \"=0.14.2\"\noptional = true\n\n[dependencies.image-webp]\nversion = \"=0.2.4\"\noptional = true\n\n[features]\ndefault = [\"paths\"]\npaths = [\"dep:vectorcraft-geom\", \"dep:vectorcraft-pathops\"]\ntree-core = [\"paths\", \"dep:usvg\"]\ntree = [\"tree-core\", \"dep:data-url\", \"dep:craft-image-codecs\"]\ntree-text = [\"tree\", \"usvg/text\"]\ntree-system-fonts = [\"tree-text\", \"usvg/system-fonts\"]\ndraw = [\"tree-core\", \"dep:resvg\"]\ntree-render = [\"tree\", \"draw\", \"resvg/text\", \"resvg/raster-images\", \"dep:gif\", \"dep:image-webp\"]\ntree-render-system-fonts = [\"tree-render\", \"resvg/system-fonts\"]\n\n[dev-dependencies]\ntoml = \"=1.1.8\"\n",
         "dest": "cargo/vendor/craft-svg",
         "dest-filename": "Cargo.toml"
     },
@@ -1646,12 +1659,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/theme\" \"cargo/vendor/craft-theme\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/theme\" \"cargo/vendor/craft-theme\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nautotests = false\nname = \"craft-theme\"\ndescription = \"The Craft design system's theme model: colour, scale and token primitives, semantic and component tokens derived from theme seeds and pins, contrast rules, the `craft-design-theme` file format, built-in themes and the suite selection. No egui (the `ecolor` feature adds conversion from egui's colour type). The library does no file I/O; the `craft-theme` binary reads theme files to check them.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[dependencies]\nbitflags = \"2\"\nsmallvec = \"1\"\nlog = \"0.4\"\nserde_json = \"1\"\n\n[dependencies.craft-tracked]\npath = \"crates/tracked\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[dependencies.ecolor]\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dev-dependencies]\nproptest = \"1\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
+        "contents": "[package]\nautotests = false\nname = \"craft-theme\"\ndescription = \"The Craft design system's theme model: colour, scale and token primitives, semantic and component tokens derived from theme seeds and pins, contrast rules, the `craft-design-theme` file format, built-in themes and the suite selection. No egui (the `ecolor` feature adds conversion from egui's colour type). The library does no file I/O; the `craft-theme` binary reads theme files to check them.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[dependencies]\nbitflags = \"2\"\nsmallvec = \"1\"\nlog = \"0.4\"\nserde_json = \"1\"\n\n[dependencies.craft-tracked]\npath = \"crates/tracked\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[dependencies.ecolor]\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dev-dependencies]\nproptest = \"1.7\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
         "dest": "cargo/vendor/craft-theme",
         "dest-filename": "Cargo.toml"
     },
@@ -1664,7 +1677,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/tracked\" \"cargo/vendor/craft-tracked\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/tracked\" \"cargo/vendor/craft-tracked\""
         ]
     },
     {
@@ -1682,7 +1695,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui\" \"cargo/vendor/craft-ui\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui\" \"cargo/vendor/craft-ui\""
         ]
     },
     {
@@ -1700,12 +1713,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-canvas\" \"cargo/vendor/craft-ui-canvas\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-canvas\" \"cargo/vendor/craft-ui-canvas\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-ui-canvas\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\ndescription = \"The canvas, its tools and controls, and the full-window dialogs of the craft UI library\"\n\n[lib]\ntest = false\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\nsuite = [\"testing\", \"craft-ui-panels/suite\"]\ndefault = []\ntesting = [\"craft-ui-panels/testing\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.craft-ui-panels]\npath = \"crates/ui-panels\"\n\n[dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dependencies.craft-keymap]\nfeatures = [\"egui\"]\npath = \"crates/keymap\"\n\n[dependencies.craft-theme]\npath = \"crates/theme\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-i18n]\nfeatures = [\"collate\"]\npath = \"crates/i18n\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dev-dependencies.craft-ui-canvas]\npath = \".\"\nfeatures = [\"suite\"]\n\n[dev-dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dev-dependencies.craft-host]\npath = \"crates/host\"\n\n[dev-dependencies.craft-keymap]\nfeatures = [\"egui\"]\npath = \"crates/keymap\"\n\n[dev-dependencies.craft-ui-test-kit]\nfeatures = [\"suite\"]\npath = \"crates/ui-test-kit\"\n\n[dev-dependencies.craft-window]\npath = \"crates/window\"\n\n[dev-dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[[test]]\nname = \"it\"\npath = \"tests/it/main.rs\"\nharness = false\n",
+        "contents": "[package]\nname = \"craft-ui-canvas\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrepository = \"https://github.com/storytold/craft-libs\"\nrust-version = \"1.95\"\ndescription = \"The canvas, its tools and controls, and the full-window dialogs of the craft UI library\"\n\n[lib]\ntest = false\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n\n[features]\nsuite = [\"testing\", \"craft-ui-panels/suite\"]\ndefault = []\ntesting = [\"craft-ui-panels/testing\", \"dep:craft-font-catalog\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.craft-font-catalog]\noptional = true\npath = \"crates/font-catalog\"\n\n[dependencies.craft-ui-panels]\npath = \"crates/ui-panels\"\n\n[dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dependencies.craft-keymap]\nfeatures = [\"egui\"]\npath = \"crates/keymap\"\n\n[dependencies.craft-theme]\npath = \"crates/theme\"\n\n[dependencies.craft-ui-macros]\npath = \"crates/ui-macros\"\n\n[dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-i18n]\nfeatures = [\"collate\"]\npath = \"crates/i18n\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[dev-dependencies.craft-ui-canvas]\npath = \".\"\nfeatures = [\"suite\"]\n\n[dev-dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dev-dependencies.craft-host]\npath = \"crates/host\"\n\n[dev-dependencies.craft-keymap]\nfeatures = [\"egui\"]\npath = \"crates/keymap\"\n\n[dev-dependencies.craft-ui-test-kit]\nfeatures = [\"suite\"]\npath = \"crates/ui-test-kit\"\n\n[dev-dependencies.craft-window]\npath = \"crates/window\"\n\n[dev-dependencies.egui]\nversion = \"0.37\"\ndefault-features = false\n\n[[test]]\nname = \"it\"\npath = \"tests/it/main.rs\"\nharness = false\n",
         "dest": "cargo/vendor/craft-ui-canvas",
         "dest-filename": "Cargo.toml"
     },
@@ -1718,7 +1731,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-contract\" \"cargo/vendor/craft-ui-contract\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-contract\" \"cargo/vendor/craft-ui-contract\""
         ]
     },
     {
@@ -1736,7 +1749,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-macros\" \"cargo/vendor/craft-ui-macros\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-macros\" \"cargo/vendor/craft-ui-macros\""
         ]
     },
     {
@@ -1754,7 +1767,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-panels\" \"cargo/vendor/craft-ui-panels\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-panels\" \"cargo/vendor/craft-ui-panels\""
         ]
     },
     {
@@ -1772,7 +1785,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-patterns\" \"cargo/vendor/craft-ui-patterns\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-patterns\" \"cargo/vendor/craft-ui-patterns\""
         ]
     },
     {
@@ -1790,7 +1803,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-shell\" \"cargo/vendor/craft-ui-shell\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-shell\" \"cargo/vendor/craft-ui-shell\""
         ]
     },
     {
@@ -1808,7 +1821,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/ui-widgets\" \"cargo/vendor/craft-ui-widgets\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/ui-widgets\" \"cargo/vendor/craft-ui-widgets\""
         ]
     },
     {
@@ -1826,7 +1839,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/win32\" \"cargo/vendor/craft-win32\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/win32\" \"cargo/vendor/craft-win32\""
         ]
     },
     {
@@ -1844,12 +1857,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/window\" \"cargo/vendor/craft-window\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/window\" \"cargo/vendor/craft-window\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"craft-window\"\ndescription = \"Decide who draws the window frame (the desktop or the app) so every Craft app gets the same titlebar and borders per desktop, make an app-drawn strip act as the title bar, and keep the window list, cascade placement and Window menu for apps with one window per document.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[features]\nui = [\"dep:egui\"]\nappkit = [\"dep:objc2\", \"dep:objc2-app-kit\", \"dep:objc2-foundation\", \"dep:muda\", \"dep:craft-appkit\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.egui]\noptional = true\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-atomic]\npath = \"crates/atomic\"\n\n[dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-settings]\npath = \"crates/settings\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(any(target_os = \\\"linux\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\"))\".dependencies]\nwayland-client = \"0.31\"\n\n[target.\"cfg(any(target_os = \\\"linux\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\"))\".dependencies.x11rb]\nversion = \"0.13\"\ndefault-features = false\nfeatures = [\"xkb\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.craft-appkit]\noptional = true\npath = \"crates/appkit\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.muda]\nversion = \"0.21.2\"\ndefault-features = false\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2]\nversion = \"0.6.4\"\ndefault-features = false\nfeatures = [\"std\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSApplication\", \"NSButton\", \"NSControl\", \"NSEvent\", \"NSMenu\", \"NSMenuItem\", \"NSResponder\", \"NSScreen\", \"NSTextInputContext\", \"NSUserInterfaceLayout\", \"NSView\", \"NSWindow\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSArray\", \"NSBundle\", \"NSEnumerator\", \"NSGeometry\", \"NSLocale\", \"NSProcessInfo\", \"NSString\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies]\nraw-window-handle = \"0.6\"\n\n[target.\"cfg(windows)\".dependencies.winsafe]\nversion = \"0.0.29\"\ndefault-features = false\nfeatures = [\"user\"]\n\n[target.\"cfg(windows)\".dependencies.craft-win32]\npath = \"crates/win32\"\n\n[dev-dependencies]\ntempfile = \"3\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
+        "contents": "[package]\nname = \"craft-window\"\ndescription = \"Decide who draws the window frame (the desktop or the app) so every Craft app gets the same titlebar and borders per desktop, make an app-drawn strip act as the title bar, and keep the window list, cascade placement and Window menu for apps with one window per document.\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT OR Apache-2.0\"\nrust-version = \"1.95\"\nrepository = \"https://github.com/storytold/craft-libs\"\n\n[features]\nui = [\"dep:egui\"]\nappkit = [\"dep:objc2\", \"dep:objc2-app-kit\", \"dep:objc2-foundation\", \"dep:muda\", \"dep:craft-appkit\"]\n\n[dependencies]\nserde_json = \"1\"\n\n[dependencies.egui]\noptional = true\nversion = \"0.37\"\ndefault-features = false\n\n[dependencies.craft-atomic]\npath = \"crates/atomic\"\n\n[dependencies.craft-behavior]\npath = \"crates/behavior\"\n\n[dependencies.craft-host]\npath = \"crates/host\"\n\n[dependencies.craft-settings]\npath = \"crates/settings\"\n\n[dependencies.serde]\nversion = \"1\"\nfeatures = [\"derive\"]\n\n[target.\"cfg(any(target_os = \\\"linux\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\"))\".dependencies]\nwayland-client = \"0.31\"\n\n[target.\"cfg(any(target_os = \\\"linux\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\"))\".dependencies.x11rb]\nversion = \"0.13\"\ndefault-features = false\nfeatures = [\"xkb\"]\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.craft-appkit]\noptional = true\npath = \"crates/appkit\"\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.muda]\nversion = \"0.21.2\"\ndefault-features = false\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2]\nversion = \"0.6.4\"\ndefault-features = false\nfeatures = [\"std\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-app-kit]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSApplication\", \"NSButton\", \"NSControl\", \"NSEvent\", \"NSMenu\", \"NSMenuItem\", \"NSResponder\", \"NSScreen\", \"NSTextInputContext\", \"NSUserInterfaceLayout\", \"NSView\", \"NSWindow\"]\noptional = true\n\n[target.\"cfg(target_os = \\\"macos\\\")\".dependencies.objc2-foundation]\nversion = \"0.3.2\"\ndefault-features = false\nfeatures = [\"std\", \"NSArray\", \"NSBundle\", \"NSEnumerator\", \"NSGeometry\", \"NSLocale\", \"NSProcessInfo\", \"NSString\"]\noptional = true\n\n[target.\"cfg(windows)\".dependencies]\nraw-window-handle = \"0.6\"\n\n[target.\"cfg(windows)\".dependencies.winsafe]\nversion = \"0.0.29\"\ndefault-features = false\nfeatures = [\"user\", \"gdi\"]\n\n[target.\"cfg(windows)\".dependencies.craft-win32]\npath = \"crates/win32\"\n\n[dev-dependencies]\ntempfile = \"3\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(craft_pdf_unicode_fixtures)\"]\n\n[lints.cargo]\nunused_workspace_dependencies = \"allow\"\n\n[lints.clippy]\ncognitive_complexity = \"deny\"\ntoo_many_arguments = \"deny\"\nwildcard_imports = \"deny\"\ndbg_macro = \"warn\"\ntodo = \"warn\"\n",
         "dest": "cargo/vendor/craft-window",
         "dest-filename": "Cargo.toml"
     },
@@ -1862,7 +1875,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/xml\" \"cargo/vendor/craft-xml\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/xml\" \"cargo/vendor/craft-xml\""
         ]
     },
     {
@@ -1880,7 +1893,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-e9da0df/crates/zip\" \"cargo/vendor/craft-zip\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/craft-libs-dd63284/crates/zip\" \"cargo/vendor/craft-zip\""
         ]
     },
     {
@@ -2236,7 +2249,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/ecolor\" \"cargo/vendor/ecolor\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/ecolor\" \"cargo/vendor/ecolor\""
         ]
     },
     {
@@ -2254,7 +2267,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/eframe\" \"cargo/vendor/eframe\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/eframe\" \"cargo/vendor/eframe\""
         ]
     },
     {
@@ -2272,7 +2285,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/egui\" \"cargo/vendor/egui\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/egui\" \"cargo/vendor/egui\""
         ]
     },
     {
@@ -2290,7 +2303,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/egui-wgpu\" \"cargo/vendor/egui-wgpu\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/egui-wgpu\" \"cargo/vendor/egui-wgpu\""
         ]
     },
     {
@@ -2308,7 +2321,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/egui-winit\" \"cargo/vendor/egui-winit\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/egui-winit\" \"cargo/vendor/egui-winit\""
         ]
     },
     {
@@ -2326,7 +2339,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/egui_glow\" \"cargo/vendor/egui_glow\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/egui_glow\" \"cargo/vendor/egui_glow\""
         ]
     },
     {
@@ -2357,7 +2370,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/emath\" \"cargo/vendor/emath\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/emath\" \"cargo/vendor/emath\""
         ]
     },
     {
@@ -2440,7 +2453,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/epaint\" \"cargo/vendor/epaint\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/epaint\" \"cargo/vendor/epaint\""
         ]
     },
     {
@@ -2458,12 +2471,12 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/egui-b977090/crates/epaint_default_fonts\" \"cargo/vendor/epaint_default_fonts\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/egui-861d60a/crates/epaint_default_fonts\" \"cargo/vendor/epaint_default_fonts\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"epaint_default_fonts\"\nversion = \"0.37.0\"\nauthors = [\"Emil Ernerfeldt <emil.ernerfeldt@gmail.com>\"]\ndescription = \"Default fonts for use in epaint / egui\"\nedition = \"2024\"\nrust-version = \"1.95\"\nhomepage = \"https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts\"\nlicense = \"(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0\"\nreadme = \"README.md\"\nrepository = \"https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts\"\ncategories = [\"graphics\", \"gui\"]\nkeywords = [\"graphics\", \"gui\", \"egui\"]\ninclude = [\"../../LICENSE-APACHE\", \"../../LICENSE-MIT\", \"**/*.rs\", \"Cargo.toml\", \"fonts/*.ttf\", \"fonts/*.txt\", \"fonts/OFL.txt\", \"fonts/UFL.txt\"]\n\n[package.metadata.docs.rs]\nall-features = true\nrustdoc-args = [\"--generate-link-to-definition\"]\n\n[lints.rust]\nunsafe_code = \"deny\"\ntrivial_numeric_casts = \"warn\"\nunused_import_braces = \"warn\"\nunused_lifetimes = \"warn\"\ntrivial_casts = \"allow\"\nunused_qualifications = \"allow\"\n\n[lints.rust.future_incompatible]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.nonstandard_style]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.rust_2018_idioms]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(web_sys_unstable_apis)\"]\n\n[lints.rustdoc]\nall = \"warn\"\n\n[lints.clippy]\nallow_attributes = \"warn\"\nas_ptr_cast_mut = \"warn\"\nbranches_sharing_code = \"warn\"\nclear_with_drain = \"warn\"\nclone_on_ref_ptr = \"warn\"\ncoerce_container_to_any = \"warn\"\ndbg_macro = \"warn\"\ndebug_assert_with_mut_call = \"warn\"\ndefault_union_representation = \"warn\"\nderive_partial_eq_without_eq = \"warn\"\ndisallowed_script_idents = \"warn\"\ndoc_include_without_cfg = \"warn\"\nempty_enum_variants_with_brackets = \"warn\"\nequatable_if_let = \"warn\"\nexit = \"warn\"\nfallible_impl_from = \"warn\"\nfloat_cmp_const = \"warn\"\nfn_to_numeric_cast_any = \"warn\"\nget_unwrap = \"warn\"\nimprecise_flops = \"warn\"\ninfinite_loop = \"warn\"\niter_on_empty_collections = \"warn\"\niter_on_single_items = \"warn\"\niter_over_hash_type = \"warn\"\nlarge_include_file = \"warn\"\nlarge_stack_frames = \"warn\"\nliteral_string_with_formatting_args = \"warn\"\nlossy_float_literal = \"warn\"\nmap_err_ignore = \"warn\"\nmem_forget = \"warn\"\nmissing_assert_message = \"warn\"\nmutex_integer = \"warn\"\nneedless_pass_by_ref_mut = \"warn\"\nneedless_type_cast = \"warn\"\nnon_zero_suggestions = \"warn\"\nnonstandard_macro_braces = \"warn\"\nor_fun_call = \"warn\"\npath_buf_push_overwrite = \"warn\"\npathbuf_init_then_push = \"warn\"\nprecedence_bits = \"warn\"\nprint_stderr = \"warn\"\nprint_stdout = \"warn\"\npub_without_shorthand = \"warn\"\nrc_mutex = \"warn\"\nredundant_type_annotations = \"warn\"\nref_patterns = \"warn\"\nrest_pat_in_fully_bound_structs = \"warn\"\nreturn_and_then = \"warn\"\nset_contains_or_insert = \"warn\"\nsingle_option_map = \"warn\"\nstd_instead_of_core = \"warn\"\nstr_to_string = \"warn\"\nstring_add = \"warn\"\nstring_lit_as_bytes = \"warn\"\nstring_lit_chars_any = \"warn\"\nsuspicious_xor_used_as_pow = \"warn\"\ntodo = \"warn\"\ntoo_long_first_doc_paragraph = \"warn\"\ntrailing_empty_array = \"warn\"\ntrait_duplication_in_bounds = \"warn\"\ntuple_array_conversions = \"warn\"\nundocumented_unsafe_blocks = \"warn\"\nunimplemented = \"warn\"\nuninhabited_references = \"warn\"\nunnecessary_safety_comment = \"warn\"\nunnecessary_safety_doc = \"warn\"\nunnecessary_self_imports = \"warn\"\nunnecessary_struct_initialization = \"warn\"\nunused_peekable = \"warn\"\nunused_rounding = \"warn\"\nunused_trait_names = \"warn\"\nunwrap_used = \"warn\"\nuse_self = \"warn\"\nuseless_let_if_seq = \"warn\"\nverbose_file_reads = \"warn\"\ncast_lossless = \"allow\"\ncast_possible_truncation = \"allow\"\ncast_possible_wrap = \"allow\"\ncast_precision_loss = \"allow\"\ncast_sign_loss = \"allow\"\ncomparison_chain = \"allow\"\ndefault_trait_access = \"allow\"\nfloat_cmp = \"allow\"\ninline_always = \"allow\"\nitems_after_statements = \"allow\"\nmany_single_char_names = \"allow\"\nmissing_panics_doc = \"allow\"\nmust_use_candidate = \"allow\"\nredundant_closure_for_method_calls = \"allow\"\nreturn_self_not_must_use = \"allow\"\nshould_panic_without_expect = \"allow\"\nsimilar_names = \"allow\"\nstruct_excessive_bools = \"allow\"\nstruct_field_names = \"allow\"\ntoo_many_lines = \"allow\"\ntrivially_copy_pass_by_ref = \"allow\"\nunreadable_literal = \"allow\"\nused_underscore_binding = \"allow\"\nassigning_clones = \"allow\"\nmanual_range_contains = \"allow\"\nmap_unwrap_or = \"allow\"\nmultiple_crate_versions = \"allow\"\nwildcard_imports = \"allow\"\nlet_underscore_must_use = \"allow\"\nlet_underscore_untyped = \"allow\"\nself_named_module_files = \"allow\"\nsignificant_drop_tightening = \"allow\"\n\n[lints.clippy.all]\nlevel = \"warn\"\npriority = -1\n\n[lints.clippy.cargo]\nlevel = \"warn\"\npriority = -1\n\n[lints.clippy.pedantic]\nlevel = \"warn\"\npriority = -1\n\n[features]\ndefault = []\nmonochrome_emoji_fonts = []\n",
+        "contents": "[package]\nname = \"epaint_default_fonts\"\nversion = \"0.37.0\"\nauthors = [\"Emil Ernerfeldt <emil.ernerfeldt@gmail.com>\"]\ndescription = \"Default fonts for use in epaint / egui\"\nedition = \"2024\"\nrust-version = \"1.95\"\nhomepage = \"https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts\"\nlicense = \"(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0\"\nreadme = \"README.md\"\nrepository = \"https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts\"\ncategories = [\"graphics\", \"gui\"]\nkeywords = [\"graphics\", \"gui\", \"egui\"]\ninclude = [\"../../LICENSE-APACHE\", \"../../LICENSE-MIT\", \"**/*.rs\", \"Cargo.toml\", \"fonts/*.ttf\", \"fonts/*.txt\", \"fonts/OFL.txt\", \"fonts/UFL.txt\"]\n\n[package.metadata.docs.rs]\nall-features = true\nrustdoc-args = [\"--generate-link-to-definition\"]\n\n[lints.rust]\nunsafe_code = \"deny\"\ntrivial_numeric_casts = \"warn\"\nunused_import_braces = \"warn\"\nunused_lifetimes = \"warn\"\ntrivial_casts = \"allow\"\nunused_qualifications = \"allow\"\n\n[lints.rust.future_incompatible]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.nonstandard_style]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.rust_2018_idioms]\nlevel = \"warn\"\npriority = -1\n\n[lints.rust.unexpected_cfgs]\nlevel = \"warn\"\ncheck-cfg = [\"cfg(web_sys_unstable_apis)\"]\n\n[lints.rustdoc]\nall = \"warn\"\n\n[lints.clippy]\nallow_attributes = \"warn\"\nas_ptr_cast_mut = \"warn\"\nbranches_sharing_code = \"warn\"\nclear_with_drain = \"warn\"\nclone_on_ref_ptr = \"warn\"\ncoerce_container_to_any = \"warn\"\ndbg_macro = \"warn\"\ndebug_assert_with_mut_call = \"warn\"\ndefault_union_representation = \"warn\"\nderive_partial_eq_without_eq = \"warn\"\ndisallowed_script_idents = \"warn\"\ndoc_include_without_cfg = \"warn\"\nempty_enum_variants_with_brackets = \"warn\"\nequatable_if_let = \"warn\"\nexit = \"warn\"\nfallible_impl_from = \"warn\"\nfloat_cmp_const = \"warn\"\nfn_to_numeric_cast_any = \"warn\"\nget_unwrap = \"warn\"\nimprecise_flops = \"warn\"\ninfinite_loop = \"warn\"\niter_on_empty_collections = \"warn\"\niter_on_single_items = \"warn\"\niter_over_hash_type = \"warn\"\nlarge_include_file = \"warn\"\nlarge_stack_frames = \"warn\"\nliteral_string_with_formatting_args = \"warn\"\nlossy_float_literal = \"warn\"\nmap_err_ignore = \"warn\"\nmem_forget = \"warn\"\nmissing_assert_message = \"warn\"\nmutex_integer = \"warn\"\nneedless_pass_by_ref_mut = \"warn\"\nneedless_type_cast = \"warn\"\nnon_zero_suggestions = \"warn\"\nnonstandard_macro_braces = \"warn\"\nor_fun_call = \"warn\"\npath_buf_push_overwrite = \"warn\"\npathbuf_init_then_push = \"warn\"\nprecedence_bits = \"warn\"\nprint_stderr = \"warn\"\nprint_stdout = \"warn\"\npub_without_shorthand = \"warn\"\nrc_mutex = \"warn\"\nredundant_type_annotations = \"warn\"\nref_patterns = \"warn\"\nrest_pat_in_fully_bound_structs = \"warn\"\nreturn_and_then = \"warn\"\nset_contains_or_insert = \"warn\"\nsingle_option_map = \"warn\"\nstd_instead_of_core = \"warn\"\nstr_to_string = \"warn\"\nstring_add = \"warn\"\nstring_lit_as_bytes = \"warn\"\nstring_lit_chars_any = \"warn\"\nsuspicious_xor_used_as_pow = \"warn\"\ntodo = \"warn\"\ntoo_long_first_doc_paragraph = \"warn\"\ntrailing_empty_array = \"warn\"\ntrait_duplication_in_bounds = \"warn\"\ntuple_array_conversions = \"warn\"\nundocumented_unsafe_blocks = \"warn\"\nunimplemented = \"warn\"\nuninhabited_references = \"warn\"\nunnecessary_safety_comment = \"warn\"\nunnecessary_safety_doc = \"warn\"\nunnecessary_self_imports = \"warn\"\nunnecessary_struct_initialization = \"warn\"\nunused_peekable = \"warn\"\nunused_rounding = \"warn\"\nunused_trait_names = \"warn\"\nunwrap_used = \"warn\"\nuse_self = \"warn\"\nuseless_let_if_seq = \"warn\"\nverbose_file_reads = \"warn\"\ncast_lossless = \"allow\"\ncast_possible_truncation = \"allow\"\ncast_possible_wrap = \"allow\"\ncast_precision_loss = \"allow\"\ncast_sign_loss = \"allow\"\ncomparison_chain = \"allow\"\ndefault_trait_access = \"allow\"\nfloat_cmp = \"allow\"\ninline_always = \"allow\"\nitems_after_statements = \"allow\"\nmany_single_char_names = \"allow\"\nmissing_panics_doc = \"allow\"\nmust_use_candidate = \"allow\"\nredundant_closure_for_method_calls = \"allow\"\nreturn_self_not_must_use = \"allow\"\nshould_panic_without_expect = \"allow\"\nsimilar_names = \"allow\"\nstruct_excessive_bools = \"allow\"\nstruct_field_names = \"allow\"\ntoo_many_lines = \"allow\"\ntrivially_copy_pass_by_ref = \"allow\"\nunreadable_literal = \"allow\"\nused_underscore_binding = \"allow\"\nassigning_clones = \"allow\"\nmanual_range_contains = \"allow\"\nmap_unwrap_or = \"allow\"\nmultiple_crate_versions = \"allow\"\nwildcard_imports = \"allow\"\nlet_underscore_must_use = \"allow\"\nlet_underscore_untyped = \"allow\"\nself_named_module_files = \"allow\"\nsignificant_drop_tightening = \"allow\"\n\n[lints.clippy.all]\nlevel = \"warn\"\npriority = -1\n\n[lints.clippy.cargo]\nlevel = \"warn\"\npriority = -1\n\n[lints.clippy.pedantic]\nlevel = \"warn\"\npriority = -1\n\n[features]\ndefault = []\nmonochrome_emoji_fonts = []\n\n[target.\"cfg(target_arch = \\\"wasm32\\\")\".dependencies.brotli-decompressor]\nversion = \"6\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[build-dependencies.brotli]\nversion = \"9\"\ndefault-features = false\nfeatures = [\"std\"]\n\n[dev-dependencies.brotli-decompressor]\nversion = \"6\"\ndefault-features = false\nfeatures = [\"std\"]\n",
         "dest": "cargo/vendor/epaint_default_fonts",
         "dest-filename": "Cargo.toml"
     },
@@ -8037,7 +8050,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/winit-a517b38/.\" \"cargo/vendor/winit\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/winit-0dfcec0/.\" \"cargo/vendor/winit\""
         ]
     },
     {
@@ -8587,7 +8600,7 @@
     },
     {
         "type": "inline",
-        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n\n[source.\"https://github.com/storytold/craft-libs\"]\ngit = \"https://github.com/storytold/craft-libs\"\nreplace-with = \"vendored-sources\"\nrev = \"e9da0dfb37ab5e35c4c6f35949b36f09b8dcfcf9\"\n\n[source.\"https://github.com/storytold/egui\"]\ngit = \"https://github.com/storytold/egui\"\nreplace-with = \"vendored-sources\"\nrev = \"b9770908e0f304896f9658d239a7b29cf8af1564\"\n\n[source.\"https://github.com/storytold/vectorcraft\"]\ngit = \"https://github.com/storytold/vectorcraft\"\nreplace-with = \"vendored-sources\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[source.\"https://github.com/storytold/winit\"]\ngit = \"https://github.com/storytold/winit\"\nreplace-with = \"vendored-sources\"\nrev = \"a517b3846ee8457d84ee4975110bfda6797c44dc\"\n",
+        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n\n[source.\"https://github.com/storytold/craft-libs\"]\ngit = \"https://github.com/storytold/craft-libs\"\nreplace-with = \"vendored-sources\"\nrev = \"dd63284c27a3d4592c2f6f7ad2c5c841a018004f\"\n\n[source.\"https://github.com/storytold/egui\"]\ngit = \"https://github.com/storytold/egui\"\nreplace-with = \"vendored-sources\"\nrev = \"861d60a65c50850e995bbb3dcee7c1f3b06815f6\"\n\n[source.\"https://github.com/storytold/vectorcraft\"]\ngit = \"https://github.com/storytold/vectorcraft\"\nreplace-with = \"vendored-sources\"\nrev = \"6b3a6b8788ebcb420d69449199cbdf323888d27e\"\n\n[source.\"https://github.com/storytold/winit\"]\ngit = \"https://github.com/storytold/winit\"\nreplace-with = \"vendored-sources\"\nrev = \"0dfcec0eb62fda5904137a63a6dd0c3d83295f45\"\n",
         "dest": "cargo",
         "dest-filename": "config"
     }

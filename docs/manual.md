@@ -68,7 +68,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
 
 ![The same workspace in the light theme](manual/images/fdm-prepare-light.png)
 
-**The title bar.** On most desktops the program draws its own title bar, with the window buttons in your desktop's style and order (GNOME, KDE, Windows) and the traffic lights on macOS; on tiling desktops such as Sway or Hyprland the system's frame stays. **View → Use system title bar** gives it to the system everywhere, from the next start.
+**The title bar.** On most desktops the program draws its own title bar, with the window buttons in your desktop's style and order (GNOME, KDE, Windows) and the traffic lights on macOS. The top row is the title bar: the menus, the Filament and Resin switch and Slice sit in it, and dragging an empty part of it moves the window. On tiling desktops such as Sway or Hyprland the system's frame stays, and the row sits under it. **View → Use system title bar** gives it to the system everywhere, from the next start.
 
 **Hint:** the search box above the print settings (*Find a setting…*) finds a setting in every tab. Turn on **Advanced** to see the settings that are hidden by default.
 

@@ -115,14 +115,40 @@ impl App {
         }
     }
 
-    pub fn update_window(&mut self, ctx: &egui::Context) {
+    pub fn update_window(&mut self, ui: &mut egui::Ui) {
+        use craft_ui::sections::DialogRole;
+        /// What a footer button of the dialog does.
+        enum Act {
+            Install(Release),
+            Open(String),
+            Skip(String),
+            Restart,
+        }
+        let ctx = ui.ctx().clone();
         let mut open = self.updater.open;
         let current = env!("CARGO_PKG_VERSION");
         let mut start_install = None;
         let mut skip = None;
         let mut restart = false;
         let install = self.updater.install.clone();
-        dialog(ctx, "Updates", &mut open, 460.0, |ui| {
+        // The footer's buttons, each with what it does.
+        let mut acts: Vec<(craft_ui::sections::FooterButton, Act)> = Vec::new();
+        match &self.updater.state {
+            State::Available(r) => {
+                if install.installs_itself() && install.asset(r).is_some() {
+                    acts.push((button("Install", DialogRole::Accept, true).stays_open(true), Act::Install(r.clone())));
+                } else if let Some((_, url)) = install.asset(r).filter(|_| !matches!(install, Install::Deb { apt: true })) {
+                    acts.push((button("Download", DialogRole::Accept, true).stays_open(true), Act::Open(url.clone())));
+                }
+                acts.push((button("Release page", DialogRole::Other, true).stays_open(true), Act::Open(r.page.clone())));
+                acts.push((button("Skip this version", DialogRole::Other, true), Act::Skip(r.version.clone())));
+            }
+            State::Done(_, Installed::Restart) => acts.push((button("Restart now", DialogRole::Accept, true), Act::Restart)),
+            State::Failed(_) => acts.push((button("Release page", DialogRole::Other, true).stays_open(true), Act::Open(crate::update::RELEASES.to_string()))),
+            _ => {}
+        }
+        let (buttons, acts): (Vec<_>, Vec<_>) = acts.into_iter().unzip();
+        let answer = dialog(ui, "Updates", &mut open, 460.0, buttons, |ui| {
             match &self.updater.state {
                 State::Idle | State::Checking(_) => {
                     ui.horizontal(|ui| {
@@ -190,38 +216,15 @@ impl App {
                 self.prefs.updates.check_at_start = on;
                 self.prefs.save();
             }
-        }, |ui| {
-            match &self.updater.state {
-                State::Available(r) => {
-                    if install.installs_itself() && install.asset(r).is_some() {
-                        if ui.button(RichText::new(tr("Install")).strong()).clicked() {
-                            start_install = Some(r.clone());
-                        }
-                    } else if let Some((_, url)) = install.asset(r).filter(|_| !matches!(install, Install::Deb { apt: true })) {
-                        if ui.button(tr("Download")).clicked() {
-                            open_in_browser(url);
-                        }
-                    }
-                    if ui.button(tr("Release page")).clicked() {
-                        open_in_browser(&r.page);
-                    }
-                    if ui.button(tr("Skip this version")).clicked() {
-                        skip = Some(r.version.clone());
-                    }
-                }
-                State::Done(_, Installed::Restart) => {
-                    if ui.button(RichText::new(tr("Restart now")).strong()).clicked() {
-                        restart = true;
-                    }
-                }
-                State::Failed(_) => {
-                    if ui.button(tr("Release page")).clicked() {
-                        open_in_browser(crate::update::RELEASES);
-                    }
-                }
-                _ => {}
-            }
         });
+        if let Answer::Picked(i) = answer {
+            match &acts[i] {
+                Act::Install(r) => start_install = Some(r.clone()),
+                Act::Open(url) => open_in_browser(url),
+                Act::Skip(v) => skip = Some(v.clone()),
+                Act::Restart => restart = true,
+            }
+        }
         if let Some(r) = start_install {
             let done = Arc::new(AtomicU32::new(0));
             let (tx, rx) = channel();
