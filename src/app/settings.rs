@@ -918,7 +918,27 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Return speed", "", &mut p.retract_speed, b.retract_speed, 5.0..=800.0, "mm/min", 0, false);
             r.num(ui, "Bottom lift height", "", &mut p.bottom_lift_height, b.bottom_lift_height, 0.5..=30.0, "mm", 1, true);
             r.num(ui, "Bottom lift speed", "", &mut p.bottom_lift_speed, b.bottom_lift_speed, 5.0..=600.0, "mm/min", 0, true);
+            let fast = "A second, faster part of the lift on top of the lift height: the plate peels off the film slowly, then moves on quickly. 0 lifts in one go.";
+            r.num(ui, "Fast lift height", fast, &mut p.lift_height2, b.lift_height2, 0.0..=30.0, "mm", 1, true);
+            r.num(ui, "Fast lift speed", "", &mut p.lift_speed2, b.lift_speed2, 5.0..=800.0, "mm/min", 0, true);
+            r.num(ui, "Bottom fast lift height", fast, &mut p.bottom_lift_height2, b.bottom_lift_height2, 0.0..=30.0, "mm", 1, true);
+            r.num(ui, "Bottom fast lift speed", "", &mut p.bottom_lift_speed2, b.bottom_lift_speed2, 5.0..=800.0, "mm/min", 0, true);
+            r.num(ui, "Slow return height", "The last stretch of the way down, close to the film, at the slow return speed, so the plate settles gently. 0 is off.", &mut p.retract_height2, b.retract_height2, 0.0..=30.0, "mm", 1, true);
+            r.num(ui, "Slow return speed", "", &mut p.retract_speed2, b.retract_speed2, 5.0..=800.0, "mm/min", 0, true);
             r.num(ui, "Light-off delay", "Rest before each exposure so resin settles.", &mut p.light_off, b.light_off, 0.0..=30.0, "s", 1, false);
+            // Follows the light-off delay until it is set on its own.
+            let mut bottom_off = p.bottom_light_off.unwrap_or(p.light_off);
+            let was = bottom_off;
+            r.num(ui, "Bottom light-off delay", "Rest before each bottom layer's exposure.", &mut bottom_off, b.bottom_light_off.unwrap_or(b.light_off), 0.0..=60.0, "s", 1, true);
+            if bottom_off != was {
+                p.bottom_light_off = Some(bottom_off);
+            }
+            let cure = "Rest after each exposure, before the lift, so the layer firms up.";
+            r.num(ui, "Wait after exposure", cure, &mut p.wait_after_cure, b.wait_after_cure, 0.0..=60.0, "s", 1, true);
+            r.num(ui, "Bottom wait after exposure", cure, &mut p.bottom_wait_after_cure, b.bottom_wait_after_cure, 0.0..=60.0, "s", 1, true);
+            let lift = "Rest at the top of the lift, so resin flows back under the plate.";
+            r.num(ui, "Wait after lift", lift, &mut p.wait_after_lift, b.wait_after_lift, 0.0..=60.0, "s", 1, true);
+            r.num(ui, "Bottom wait after lift", lift, &mut p.bottom_wait_after_lift, b.bottom_wait_after_lift, 0.0..=60.0, "s", 1, true);
         }
         2 => {
             group(ui, r, "STRENGTH");

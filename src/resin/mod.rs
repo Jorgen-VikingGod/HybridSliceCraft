@@ -150,13 +150,7 @@ fn exposure_for(layer: usize, p: &ResinProcess, m: &ResinMaterial) -> f32 {
 }
 
 fn layer_time(layer: usize, p: &ResinProcess, exposure: f32) -> f32 {
-    let bottom = layer < p.bottom_layers as usize;
-    let (h, up) = if bottom {
-        (p.bottom_lift_height, p.bottom_lift_speed)
-    } else {
-        (p.lift_height, p.lift_speed)
-    };
-    exposure + p.light_off + h / up.max(1.0) * 60.0 + h / p.retract_speed.max(1.0) * 60.0
+    exposure + p.layer_move(layer < p.bottom_layers as usize).seconds()
 }
 
 /// Draw a handful of layers from across the print on each and compare, in
@@ -855,6 +849,22 @@ mod tests {
         assert!(r.total_time > 200.0 * 2.5);
         assert!(r.stats[0].exposure > r.stats[100].exposure);
         assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    }
+
+    #[test]
+    fn rests_and_a_second_lift_part_add_up_in_the_print_time() {
+        let m = make_box(Vec3::new(10.0, 10.0, 2.0)).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, 0.0)));
+        let mut j = job(m, Mesh::default());
+        let before = slice(&j, None, &Progress::default()).unwrap();
+        let n = before.stats.len() as f32;
+        let bottom = j.process.bottom_layers as f32;
+        j.process.wait_after_cure = 1.0;
+        j.process.wait_after_lift = 2.0;
+        j.process.bottom_wait_after_cure = 4.0;
+        j.process.lift_height2 = 3.0; // 3 mm more at 240 mm/min up, back down at 180
+        let after = slice(&j, None, &Progress::default()).unwrap();
+        let more = (n - bottom) * (3.0 + 3.0 / 240.0 * 60.0 + 3.0 / 180.0 * 60.0) + bottom * 4.0;
+        assert!((after.total_time - before.total_time - more).abs() < 0.5, "{} vs {}", after.total_time - before.total_time, more);
     }
 
     #[test]

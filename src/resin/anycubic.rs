@@ -54,6 +54,7 @@ pub fn extensions() -> impl Iterator<Item = &'static str> {
 }
 
 /// Pick the right extension for a printer's file type, falling back to `.pwmx`.
+#[cfg(test)]
 pub fn extension_for(printer_format: &str) -> &'static str {
     extension_for_printer(printer_format, "")
 }
@@ -278,8 +279,14 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
 
     // Speeds are stored in mm per second; ours are mm per minute.
     let per_s = |v: f32| v / 60.0;
-    let lift_h = |bottom: bool| if bottom { p.bottom_lift_height } else { p.lift_height };
-    let lift_s = |bottom: bool| per_s(if bottom { p.bottom_lift_speed } else { p.lift_speed });
+    let (bm, nm) = (p.layer_move(true), p.layer_move(false));
+    let two_stage = version >= 516 && (bm.two_stage() || nm.two_stage());
+    // Files without the second-part table only know one lift height.
+    let lift_h = |bottom: bool| {
+        let mv = if bottom { bm } else { nm };
+        if version >= 516 { mv.lift_total() } else { mv.lift }
+    };
+    let lift_s = |bottom: bool| per_s(if bottom { bm.lift_speed } else { nm.lift_speed });
 
     // ---- where everything goes
     let pre_len = PREVIEW[0] * PREVIEW[1] * 2 + 28;
@@ -341,15 +348,14 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
     debug_assert_eq!(f.0.len() as u32, file_mark_len(version));
 
     // ---- header
-    let two_stage = false;
     f.table("HEADER", header_len(version));
     f.f32((spec.size_x / spec.width as f32) * 1000.0); // pixel size, micrometres
     f.f32(p.layer_height);
     f.f32(m.exposure);
-    f.f32(0.0); // wait before cure
+    f.f32(p.light_off); // wait before cure
     f.f32(m.bottom_exposure);
     f.f32(p.bottom_layers as f32);
-    f.f32(p.lift_height);
+    f.f32(lift_h(false));
     f.f32(per_s(p.lift_speed));
     f.f32(per_s(p.retract_speed));
     f.f32(res.volume_ml);
@@ -409,22 +415,21 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
     }
 
     if version >= 516 {
-        // The second stage of the lift stays empty.
+        // Each group: the first part of the lift, the second speed down, the second
+        // part of the lift, then the first speed down. Without a second part those
+        // stay 0. The table says 24 bytes long but holds 56, as the printers expect.
         f.table("EXTRA", 24);
-        f.u32(2);
-        f.f32(p.bottom_lift_height);
-        f.f32(per_s(p.bottom_lift_speed));
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(per_s(p.retract_speed));
-        f.u32(2);
-        f.f32(p.lift_height);
-        f.f32(per_s(p.lift_speed));
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(0.0);
-        f.f32(per_s(p.retract_speed));
+        for mv in [bm, nm] {
+            let (lift2, speed2) = if mv.lift2 > 0.0 { (mv.lift2, per_s(mv.lift_speed2)) } else { (0.0, 0.0) };
+            let down2 = if mv.retract2 > 0.0 { per_s(mv.retract_speed2) } else if two_stage { per_s(mv.retract_speed) } else { 0.0 };
+            f.u32(2);
+            f.f32(mv.lift);
+            f.f32(per_s(mv.lift_speed));
+            f.f32(down2);
+            f.f32(lift2);
+            f.f32(speed2);
+            f.f32(per_s(mv.retract_speed));
+        }
 
         f.table("MACHINE", machine_len(version));
         f.text(&job.printer.name, 96);

@@ -125,8 +125,17 @@ fn settings(job: &ResinJob, m: &Machine) -> String {
     let pr = &job.printer;
     let p = &job.process;
     let mat = &job.material;
-    let lift = |h: f32, up: f32, down: f32| obj(&[("height", num(h)), ("up_speed", num(per_s(up))), ("down_speed", num(per_s(down)))]);
-    let still = || obj(&[("height", num(0.0)), ("up_speed", num(0.0)), ("down_speed", num(0.0))]);
+    let (bm, nm) = (p.layer_move(true), p.layer_move(false));
+    let two_stage = bm.two_stage() || nm.two_stage();
+    let stage = |h: f32, up: f32, down: f32| obj(&[("height", num(h)), ("up_speed", num(per_s(up))), ("down_speed", num(per_s(down)))]);
+    // The second part: the extra lift and the slow speed for the last stretch down.
+    let second = |mv: crate::profiles::LayerMove| {
+        if two_stage {
+            stage(mv.lift2, if mv.lift2 > 0.0 { mv.lift_speed2 } else { mv.lift_speed }, if mv.retract2 > 0.0 { mv.retract_speed2 } else { mv.retract_speed })
+        } else {
+            stage(0.0, 0.0, 0.0)
+        }
+    };
     let pixel_um = |size: f32, res: u32| (size / res.max(1) as f32 * 1000.0 * 100.0).round() / 100.0;
     let machine_type = obj(&[
         ("version", text("3")),
@@ -193,16 +202,16 @@ fn settings(job: &ResinJob, m: &Machine) -> String {
             "slice_extpara",
             obj(&[
                 ("version", text("3")),
-                ("multi_state_used", "0".into()),
+                ("multi_state_used", (two_stage as u32).to_string()),
                 ("transition_layercount", p.transition_layers.to_string()),
                 ("transition_type", "0".into()),
                 (
                     "multi_state_paras",
                     obj(&[
-                        ("bott_0", lift(p.bottom_lift_height, p.bottom_lift_speed, p.retract_speed)),
-                        ("bott_1", still()),
-                        ("normal_0", lift(p.lift_height, p.lift_speed, p.retract_speed)),
-                        ("normal_1", still()),
+                        ("bott_0", stage(bm.lift, bm.lift_speed, bm.retract_speed)),
+                        ("bott_1", second(bm)),
+                        ("normal_0", stage(nm.lift, nm.lift_speed, nm.retract_speed)),
+                        ("normal_1", second(nm)),
                     ]),
                 ),
                 ("exposure_compensate", num(0.0)),
@@ -224,7 +233,7 @@ fn settings(job: &ResinJob, m: &Machine) -> String {
                 ("use_indivi_layerpara", "0".into()),
                 ("use_random_erode", "0".into()),
                 ("zthick", num(p.layer_height)),
-                ("zup_height", num(p.lift_height)),
+                ("zup_height", num(nm.lift_total())),
                 ("zup_speed", num(per_s(p.lift_speed))),
                 ("zdown_speed", num(per_s(p.retract_speed))),
             ]),
@@ -488,6 +497,31 @@ mod tests {
         assert_eq!(machine_for("azf", "Anycubic Photon P1").unwrap().suffix, "pp1");
         assert_eq!(machine_for(".PM4U", "").unwrap().suffix, "pm4u");
         assert!(machine_for("pwmx", "Anycubic Photon Mono M7").is_none());
+    }
+
+    #[test]
+    fn azf_settings_carry_both_parts_of_the_move() {
+        let (mut job, _) = sliced("Anycubic Photon P1");
+        let p = &mut job.process;
+        p.light_off = 2.0;
+        p.lift_height = 1.5;
+        p.lift_speed = 60.0;
+        p.lift_height2 = 4.5;
+        p.lift_speed2 = 240.0;
+        p.retract_speed = 300.0;
+        p.retract_height2 = 1.0;
+        p.retract_speed2 = 30.0;
+        let s: serde_json::Value = serde_json::from_str(&settings(&job, machine_for("pp1", "").unwrap())).unwrap();
+        let resin = &s["machine_extern"]["user_resins"][0];
+        assert_eq!(resin["slice_extpara"]["multi_state_used"], 1);
+        let normal = &resin["slice_extpara"]["multi_state_paras"];
+        assert_eq!(normal["normal_0"]["height"], 1.5);
+        assert_eq!(normal["normal_0"]["up_speed"], 1.0);
+        assert_eq!(normal["normal_1"]["height"], 4.5);
+        assert_eq!(normal["normal_1"]["up_speed"], 4.0);
+        assert_eq!(normal["normal_1"]["down_speed"], 0.5);
+        assert_eq!(resin["slicepara"]["zup_height"], 6.0);
+        assert_eq!(resin["slicepara"]["off_time"], 2.0);
     }
 
     #[test]
