@@ -4,7 +4,7 @@
   <name>HybridSliceCraft</name>
   <summary>Slicer for filament (FDM) and resin (MSLA) 3D printers</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>MIT OR Apache-2.0</project_license>
   <developer id="io.github.jorgen_vikinggod">
     <name>Jürgen Könnemann</name>
   </developer>

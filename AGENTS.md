@@ -2,7 +2,11 @@
 
 Notes for AI coding agents (and people) working on HybridSliceCraft: a hybrid slicer for
 filament (FDM) and resin (MSLA) 3D printers, written in Rust with egui/wgpu. One binary, no
-workspace.
+workspace. License: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, notices in `NOTICE`).
+
+Other slicers may show how a feature behaves, but code from GPL or AGPL projects is never copied
+or translated line by line: write new Rust in this code base's style, and prefer a craft crate.
+Data or code taken from a project under MIT or Apache-2.0 is credited in `NOTICE`.
 
 ## Build, run, test
 

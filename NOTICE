@@ -1,0 +1,10 @@
+HybridSliceCraft
+Copyright (c) 2026 Jürgen Könnemann.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+Third-party material
+
+HybridSliceCraft is built on libraries that keep their own licenses, among them craft-libs
+(https://github.com/storytold/craft-libs, MIT OR Apache-2.0) and storytold's forks of egui and
+winit. Each dependency's license is named in its own crate; Cargo.lock lists every one used.
