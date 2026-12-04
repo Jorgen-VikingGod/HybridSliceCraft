@@ -2,6 +2,7 @@
 
 use super::plan::Plan;
 use super::writer::{Mv, Writer};
+use super::thumbnails::{self, ThumbFormat};
 use super::{bead_area, bead_spacing, ExPath, Feature, FdmJob, FdmResult, LayerAction, LayerActionKind, ZChange};
 use crate::geom;
 use crate::profiles::{Firmware, Sequence};
@@ -24,7 +25,7 @@ fn substitute(template: &str, job: &FdmJob) -> String {
         .replace("{layer_height}", &format!("{:.3}", job.process.layer_height))
 }
 
-fn base64(bytes: &[u8]) -> String {
+pub(super) fn base64(bytes: &[u8]) -> String {
     const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len() * 4 / 3 + 4);
     for c in bytes.chunks(3) {
@@ -219,15 +220,10 @@ fn file_header(job: &FdmJob, plan: &Plan) -> String {
     let _ = writeln!(header, "; first_layer_height = {:.3}", p.first_layer_height);
     let _ = writeln!(header, "; nozzle_diameter = {:.2}", printer.nozzle);
     let _ = writeln!(header, "; total layers = {}", plan.layers.len() + plan.raft.len());
-    if let Some((tw, th, png)) = &job.thumbnail {
-        let b64 = base64(png);
-        let _ = writeln!(header, ";\n; thumbnail begin {tw}x{th} {}", b64.len());
-        for line in b64.as_bytes().chunks(76) {
-            header.push_str("; ");
-            header.push_str(std::str::from_utf8(line).unwrap_or(""));
-            header.push('\n');
+    for t in job.thumbnails.iter().filter(|t| t.format != ThumbFormat::BttTft) {
+        if let Some(block) = thumbnails::gcode_block(t) {
+            header.push_str(&block);
         }
-        header.push_str("; thumbnail end\n;\n");
     }
     header
 }
@@ -653,6 +649,10 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
     // Stitch the file together, now that the total time is known.
     let total_seconds = result.total_time;
     let mut out = String::with_capacity(header.len() + start.len() + chunks.iter().map(|c| c.0.len() + 40).sum::<usize>() + 2048);
+    // BTT's touch screens read their picture only from the very top of the file.
+    for t in job.thumbnails.iter().filter(|t| t.format == ThumbFormat::BttTft) {
+        out.push_str(&thumbnails::gcode_block(t).unwrap_or_default());
+    }
     let _ = writeln!(out, "; estimated printing time = {}", format_time(total_seconds));
     let mm_total: f32 = result.filament_mm.iter().sum();
     let g_total: f32 = result.filament_g.iter().sum();

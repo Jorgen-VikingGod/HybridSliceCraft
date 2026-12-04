@@ -293,6 +293,7 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 - **Retraction length**, **Retraction speed**, **Return speed** and **Wipe distance**; **Shortest retract distance** (print settings).
 - **Z-hop** (*Lift during travel*): *Lift type* straight, **slope** or **spiral**; *Lift only above* / *below* two heights; *Retract at layer change*.
 - **Pressure advance** (filament window); **Input shaper X / Y** frequencies and **Label objects** so a failed object can be skipped (Klipper, Marlin).
+- **Thumbnails**: pictures of the plate written into the file, so the printer's screen can show what it will print. List each picture as width x height and a format, separated by commas, for example `48x48/PNG, 300x300/PNG`. The formats are **PNG** (read by Klipper screens, Prusa and most others), **JPG**, **QOI** (Prusa's newer firmware) and **BTT_TFT** (BigTreeTech touch screens, written at the very top of the file). Which sizes and formats a screen shows depends on its firmware: look it up for your printer. Leave the field empty to write no pictures.
 - **Machine limits** (*Top speed*, *Top acceleration*, *Cornering speed*, and the Z and extruder limits) are sent at the start of a print when *Send limits to the printer* is on.
 - **Smooth arcs (G2/G3)** make smaller files and smoother motion. **Relative extrusion** and **Firmware** (Marlin, Klipper, RepRapFirmware) match your printer.
 

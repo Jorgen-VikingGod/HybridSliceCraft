@@ -370,6 +370,14 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
             p.tool_nozzles = nozzles.clone();
         }
     }
+    // Pictures for the printer's screen: "96x96/PNG, 300x300/PNG", or sizes alone with the
+    // format in a key of its own.
+    let sizes: Vec<String> = r.list("thumbnails").iter().flat_map(|t| t.split(',')).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
+    if !sizes.is_empty() {
+        let format = r.text("thumbnails_format").unwrap_or_else(|| "PNG".into()).to_ascii_uppercase();
+        let specs: Vec<String> = sizes.iter().map(|t| if t.contains('/') { t.clone() } else { format!("{t}/{format}") }).collect();
+        p.thumbnails = specs.join(", ");
+    }
     if let Some(f) = r.text("gcode_flavor") {
         p.firmware = match f.as_str() {
             "klipper" => Firmware::Klipper,
@@ -943,6 +951,16 @@ mod tests {
         assert_eq!((p.bed_x, p.bed_y, p.height), (300.0, 300.0, 400.0));
         assert!(!p.origin_center);
         assert_eq!(p.exclude_areas.len(), 1);
+    }
+
+    #[test]
+    fn reads_the_thumbnail_sizes() {
+        let one = convert(vec![doc(json!({"type": "machine", "name": "A", "nozzle_diameter": ["0.4"], "thumbnails": "96x96/PNG, 300x300/PNG"}))]);
+        assert_eq!(one.printers[0].thumbnails, "96x96/PNG, 300x300/PNG");
+        let two = convert(vec![doc(json!({"type": "machine", "name": "B", "nozzle_diameter": ["0.4"], "thumbnails": ["32x32", "400x300"], "thumbnails_format": "QOI"}))]);
+        assert_eq!(two.printers[0].thumbnails, "32x32/QOI, 400x300/QOI");
+        let none = convert(vec![doc(json!({"type": "machine", "name": "C", "nozzle_diameter": ["0.4"]}))]);
+        assert_eq!(none.printers[0].thumbnails, FdmPrinter::default().thumbnails);
     }
 
     #[test]

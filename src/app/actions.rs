@@ -821,7 +821,7 @@ impl App {
             process: self.fdm_process.clone(),
             z_changes: self.plate().z_changes.clone(),
             layer_actions: self.plate().layer_actions.clone(),
-            thumbnail: None,
+            thumbnails: Vec::new(),
         };
         let fingerprint = self.current_fingerprint();
         let tint = self.filaments[0].color;
@@ -853,10 +853,13 @@ impl App {
                 })
                 .collect();
             let meshes: Vec<Arc<Mesh>> = job.objects.iter().map(|o| Arc::new(o.mesh.clone())).collect();
-            let (w, h, rgb) = project::render_thumbnail(&meshes, 220, 124, tint);
-            if let Ok(png) = export::encode_png(w, h, &rgb, craft_png::Layout::Rgb) {
-                job.thumbnail = Some((w, h, png));
-            }
+            job.thumbnails = fdm::thumbnails::parse_specs(&job.printer.thumbnails)
+                .into_iter()
+                .map(|s| {
+                    let (width, height, rgb) = project::render_thumbnail(&meshes, s.width, s.height, tint);
+                    fdm::thumbnails::Thumbnail { width, height, format: s.format, rgb }
+                })
+                .collect();
             let res = fdm::slice(&job, progress)?;
             Ok(JobOutcome::Fdm(Arc::new(res), fingerprint))
         });

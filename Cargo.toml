@@ -72,6 +72,7 @@ ruststep = "0.4"
 # [patch.crates-io] revisions at the bottom the same as craft-libs' own at that commit.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 craft-png = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
+craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 craft-mesh = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f", default-features = false, features = ["stl", "obj", "ply", "gltf", "fbx"] }
 craft-mcp-server = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 craft-zip = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }

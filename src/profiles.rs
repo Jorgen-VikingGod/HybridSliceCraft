@@ -149,6 +149,9 @@ pub struct FdmPrinter {
     pub shaper_freq_y: f32,
     /// Mark each object in the G-code so the printer can skip a failed one.
     pub label_objects: bool,
+    /// Pictures of the plate for the printer's screen: sizes and formats, for example
+    /// `48x48/PNG, 300x300/PNG`. Formats PNG, JPG, QOI and BTT_TFT; empty writes none.
+    pub thumbnails: String,
     pub start_gcode: String,
     pub end_gcode: String,
     pub tool_change_gcode: String,
@@ -199,6 +202,7 @@ impl Default for FdmPrinter {
             shaper_freq_x: 0.0,
             shaper_freq_y: 0.0,
             label_objects: false,
+            thumbnails: "220x124/PNG".into(),
             start_gcode: DEFAULT_START.into(),
             end_gcode: DEFAULT_END.into(),
             tool_change_gcode: String::new(),

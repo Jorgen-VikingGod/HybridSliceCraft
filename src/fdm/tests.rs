@@ -25,7 +25,7 @@ fn job(mesh: Mesh, process: FdmProcess) -> FdmJob {
         process,
         z_changes: Vec::new(),
         layer_actions: Vec::new(),
-        thumbnail: None,
+        thumbnails: Vec::new(),
     }
 }
 
@@ -119,6 +119,30 @@ fn solid_cube_uses_the_right_amount_of_plastic() {
     assert!(r.total_time > 0.0);
     let sum: f32 = r.time_by_feature.iter().sum();
     assert!(sum <= r.total_time + 1.0);
+}
+
+#[test]
+fn thumbnails_go_where_the_printer_screens_look_for_them() {
+    let mut j = job(centered(make_box(Vec3::splat(10.0))), FdmProcess::default());
+    let plain = slice(&j, &Progress::default()).unwrap().gcode;
+    let specs = thumbnails::parse_specs("32x24/BTT_TFT, 48x48/PNG, 64x64/QOI");
+    j.thumbnails = specs.iter().map(|s| thumbnails::Thumbnail { width: s.width, height: s.height, format: s.format, rgb: vec![90; (s.width * s.height * 3) as usize] }).collect();
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    // BTT's picture is the first thing in the file, the others sit in the header before any move.
+    assert!(g.starts_with(";00200018\r\n"), "{}", &g[..40]);
+    let first_move = g.find("\nG1 ").unwrap();
+    for tag in ["; thumbnail begin 48x48 ", "; thumbnail_QOI begin 64x64 "] {
+        assert!(g.find(tag).is_some_and(|at| at < first_move), "{tag}");
+    }
+    // Cut the pictures out again and the file is the same as without them.
+    let mut rest = g[g.find("; bigtree thumbnail end\r\n\r\n").unwrap() + 27..].to_string();
+    for tag in ["thumbnail", "thumbnail_QOI"] {
+        let a = rest.find(&format!(";\n; {tag} begin ")).unwrap();
+        let end = format!("; {tag} end\n;\n");
+        let b = rest.find(&end).unwrap() + end.len();
+        rest.replace_range(a..b, "");
+    }
+    assert_eq!(rest, plain);
 }
 
 #[test]
