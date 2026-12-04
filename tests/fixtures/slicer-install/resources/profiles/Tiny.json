@@ -1,0 +1,15 @@
+{
+ "name": "Tiny",
+ "machine_model_list": [
+  {
+   "name": "Tiny One",
+   "sub_path": "machine/Tiny One.json"
+  }
+ ],
+ "machine_list": [
+  {
+   "name": "Tiny One 0.4 nozzle",
+   "sub_path": "machine/Tiny One 0.4 nozzle.json"
+  }
+ ]
+}

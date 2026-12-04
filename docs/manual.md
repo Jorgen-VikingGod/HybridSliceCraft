@@ -117,6 +117,16 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
 
 ## Importing your own presets
 
+### Printers from an installed slicer
+
+If OrcaSlicer or Bambu Studio is installed on the computer, **Add printer from library…** (under the print quality list, filament mode) offers every printer they have profiles for. Choose the **Maker**, type part of the model or nozzle in **Search**, pick a line such as *Ender-3 V3 · 0.4 mm nozzle* and press **Add printer**. The printer comes in with the filaments and print settings its maker made for it, and all three are chosen at once.
+
+- The profiles are read where the other slicer keeps them; nothing is copied into HybridSliceCraft except the presets you add.
+- The usual places are found by themselves: the installed program (also as a Flatpak) and the copies those programs keep among their settings. For an AppImage or an unusual place, press **Choose folder…** and pick the program's folder or its `profiles` folder.
+- What has no counterpart here is listed after adding, as with **Import profiles…** below.
+
+### Presets you exported
+
 **Import profiles…** (under the print quality list) reads printer, filament and print presets you exported from OrcaSlicer or Bambu Studio: plain `.json` files or their export bundles (`.orca_printer`, `.orca_filament`, `.bbscfg`, `.bbsflmt`, `.zip`). The button is also in resin mode, where it reads resin printers, resins and print settings from PrusaSlicer `.ini` files: a config bundle, or a single exported preset.
 
 - Choose several files at once; a preset that inherits from another is completed from the files you picked.

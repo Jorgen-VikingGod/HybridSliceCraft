@@ -335,6 +335,14 @@ impl App {
         {
             self.show_lists = true;
         }
+        if !self.resin()
+            && ui
+                .button(crate::i18n::tr("Add printer from library…"))
+                .on_hover_text(crate::i18n::tr("Pick a printer from an installed OrcaSlicer or Bambu Studio and bring it in with its filaments and print settings"))
+                .clicked()
+        {
+            self.show_library = true;
+        }
         if ui
             .button(crate::i18n::tr("Import profiles…"))
             .on_hover_text(crate::i18n::tr("Read printer, filament and process presets exported from OrcaSlicer or Bambu Studio, and resin presets from PrusaSlicer (.ini)"))
@@ -360,6 +368,11 @@ impl App {
             self.import_notes = Some(notes);
             return;
         }
+        self.take_imported(ctx, imp);
+    }
+
+    /// Adds imported presets to the lists, saves them and chooses the first of each kind.
+    pub(super) fn take_imported(&mut self, ctx: &egui::Context, imp: crate::import::Imported) {
         self.cat.add_imported(&imp);
         if let Some(p) = imp.printers.first() {
             if let Some(p) = self.cat.fdm_printers.iter().rev().find(|e| e.name.starts_with(&p.name)).cloned() {

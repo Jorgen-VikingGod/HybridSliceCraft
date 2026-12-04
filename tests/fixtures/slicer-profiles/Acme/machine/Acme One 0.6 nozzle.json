@@ -1,0 +1,18 @@
+{
+ "type": "machine",
+ "name": "Acme One 0.6 nozzle",
+ "inherits": "fdm_machine_common",
+ "instantiation": "true",
+ "printer_model": "Acme One",
+ "printer_variant": "0.6",
+ "nozzle_diameter": [
+  "0.6"
+ ],
+ "printable_area": [
+  "0x0",
+  "235x0",
+  "235x230",
+  "0x230"
+ ],
+ "printable_height": "260"
+}

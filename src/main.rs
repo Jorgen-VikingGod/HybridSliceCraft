@@ -10,6 +10,7 @@ mod bench;
 mod fdm;
 mod geom;
 mod import;
+mod library;
 mod keys;
 mod i18n;
 mod mcp;

@@ -1,0 +1,9 @@
+{
+ "type": "machine",
+ "name": "Tiny One 0.4 nozzle",
+ "instantiation": "true",
+ "printer_model": "Tiny One",
+ "nozzle_diameter": [
+  "0.4"
+ ]
+}

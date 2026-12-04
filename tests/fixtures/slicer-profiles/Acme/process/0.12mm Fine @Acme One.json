@@ -1,0 +1,7 @@
+{
+ "type": "process",
+ "name": "0.12mm Fine @Acme One",
+ "inherits": "0.20mm Standard @Acme One",
+ "instantiation": "true",
+ "layer_height": "0.12"
+}

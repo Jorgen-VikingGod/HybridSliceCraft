@@ -1,0 +1,5 @@
+{
+ "type": "machine_model",
+ "name": "Acme Two",
+ "nozzle_diameter": "0.4"
+}

@@ -1,0 +1,7 @@
+{
+ "type": "machine",
+ "name": "fdm_machine_common",
+ "instantiation": "false",
+ "gcode_flavor": "klipper",
+ "printable_height": "200"
+}

@@ -1,0 +1,11 @@
+{
+ "type": "machine",
+ "name": "Acme Two 0.4 nozzle",
+ "inherits": "fdm_machine_common",
+ "instantiation": "true",
+ "printer_model": "Acme Two",
+ "printer_variant": "0.4",
+ "nozzle_diameter": [
+  "0.4"
+ ]
+}

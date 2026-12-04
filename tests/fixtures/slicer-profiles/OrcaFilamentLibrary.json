@@ -1,0 +1,9 @@
+{
+ "name": "OrcaFilamentLibrary",
+ "filament_list": [
+  {
+   "name": "Generic PLA @base",
+   "sub_path": "filament/base/Generic PLA @base.json"
+  }
+ ]
+}

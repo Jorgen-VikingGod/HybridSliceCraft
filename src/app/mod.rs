@@ -7,6 +7,7 @@ mod control;
 pub mod craft;
 mod dialogs;
 mod dock;
+mod library;
 mod menu;
 pub mod frame;
 pub mod placement;
@@ -343,6 +344,9 @@ pub struct App {
     pub resins_for_all_printers: bool,
     /// The window where presets are shown or hidden in the lists.
     pub show_lists: bool,
+    /// The window that adds a printer from an installed slicer's profiles.
+    pub show_library: bool,
+    pub library: library::LibraryPicker,
     pub show_about: bool,
     pub updater: updates::Updater,
     pub show_shortcuts: bool,
@@ -531,6 +535,8 @@ impl App {
             show_material: false,
             resins_for_all_printers: false,
             show_lists: false,
+            show_library: false,
+            library: Default::default(),
             show_about: false,
             updater: updates::Updater::default(),
             show_shortcuts: false,
@@ -662,7 +668,7 @@ impl App {
     }
 
     /// Opens a window by name, as `--window` (and the control server's `ui.open`) asks for:
-    /// printer, material, send, note, lists, update, mixes, about or shortcuts. False for an
+    /// printer, material, send, note, lists, library, update, mixes, about or shortcuts. False for an
     /// unknown name.
     pub fn open_window(&mut self, what: &str) -> bool {
         match what {
@@ -671,6 +677,7 @@ impl App {
             "send" => self.show_send = true,
             "note" => self.show_note = true,
             "lists" => self.show_lists = true,
+            "library" => self.show_library = true,
             "about" => self.show_about = true,
             "shortcuts" => self.show_shortcuts = true,
             "update" => {
