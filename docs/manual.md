@@ -474,6 +474,7 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - Large flat undersides stick to the film as it lifts and pull hard on their supports. **Large flat areas** adds that many percent more tips under a flat underside of 1000 mm² or more, less for smaller ones, and none under 100 mm².
   - Thin parts, less than 3 mm across, such as arms, horns and tails, get supports closer together, because they bend in the peel.
   - Under a part thinner than the tip, such as a finger, a sword or an antenna, the tip is made smaller, at most four fifths of the part's width, and sinks in no more than a quarter of it, so the mark it leaves is no bigger than the detail. *Tip diameter* is the most a tip may be.
+  - Each support leaves the model with a short cone, takes at most one 45° step to a clear spot and then goes straight down. Nearby supports share a pillar: higher ones branch into a pillar below them (*Join pillars within*), and two neighbours close to the plate lean in and meet halfway, so fewer feet stand on the plate. A pillar gets a fifth thicker for every support it carries beyond its own, up to 1.6 times, where that still keeps clear of the model.
   - Pillars taller than 20 mm get thicker, up to half as thick again at 50 mm, so they don't sway in the peel.
   - The raft keeps clear of any part of the model that stands on the plate.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.

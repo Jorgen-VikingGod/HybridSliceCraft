@@ -846,6 +846,13 @@ struct Pillar {
     top: f32,
     bottom: f32,
     branches: u32,
+    /// Heads it holds, its own included: a pillar carrying more is thicker.
+    carried: u32,
+    /// The joint of the head it was made for; a branch runs from there to the
+    /// pillar's top when the two differ.
+    head: Vec3,
+    /// Radius of the flared foot on the plate.
+    base: f32,
     /// Radius at the foot.
     radius: f32,
     /// Radius of its shaft and of its neck, from the support it was built for.
@@ -863,7 +870,11 @@ pub fn pillar_radius(shaft_r: f32, height: f32) -> f32 {
 /// it anywhere but at their tips.
 const CLEARANCE: f32 = 0.5;
 /// Most branches one pillar takes.
-const MAX_BRANCHES: u32 = 3;
+const MAX_BRANCHES: u32 = 5;
+/// How much thicker a pillar gets for each head it carries beyond its own,
+/// as a share of its shaft, up to `MOST_THICKER`.
+const THICKER_PER_HEAD: f32 = 0.2;
+const MOST_THICKER: f32 = 1.6;
 /// Steepest a head or branch may lean away from straight down.
 const MAX_LEAN_DEG: f32 = 45.0;
 
@@ -1003,7 +1014,34 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
                 break;
             }
         }
-        // Option 2: straight down, or one leaning step to a clear spot first.
+        // Option 2: meet a neighbour that went straight down halfway, both
+        // leaning in, and share one pillar from there. Close to the plate a
+        // single branch can't reach the other pillar, but two halves can.
+        let mut pair: Option<usize> = None;
+        if plan.is_none() {
+            let mut near_heads: Vec<(usize, f32)> = pillars
+                .iter()
+                .enumerate()
+                .filter(|(_, pil)| pil.carried == 1 && pil.head.z == pil.top && pil.head.truncate() == pil.xy && pil.shaft >= shaft_r * 0.8 && pil.shaft <= shaft_r * 1.25)
+                .map(|(i, pil)| (i, pil.xy.distance(joint.truncate())))
+                .filter(|(_, d)| *d > 1e-3 && *d <= p.branch_merge)
+                .collect();
+            near_heads.sort_by(|a, b| a.1.total_cmp(&b.1));
+            for (i, d) in near_heads {
+                let other = pillars[i].head;
+                let half = d * 0.5;
+                let meet = ((joint.truncate() + other.truncate()) * 0.5).extend(joint.z.min(other.z) - half / max_lean.tan());
+                let wide = shaft_r.max(pillars[i].shaft);
+                // Above the flared foot, or just above the raft.
+                let lowest = base_z + if p.raft { 0.0 } else { 0.8 } + wide * 2.0;
+                if meet.z > lowest && clear(joint, meet, neck_r) && clear(other, meet, pillars[i].neck) && drops_clear(meet, wide) {
+                    plan = Some((meet, Some(i)));
+                    pair = Some(i);
+                    break;
+                }
+            }
+        }
+        // Option 3: straight down, or one leaning step to a clear spot first.
         if plan.is_none() {
             if drops_clear(joint, shaft_r) {
                 plan = Some((joint, None));
@@ -1061,36 +1099,68 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
             continue;
         }
         let Some((top, joined)) = plan else { continue };
+        if let Some(i) = pair {
+            // The neighbour's pillar moves to the meeting point; its own head
+            // reaches it with a branch drawn with the pillar below.
+            out.append(&make_frustum(joint, top, neck_r, neck_r, sides));
+            out.append(&make_sphere(top, neck_r, sides, 5));
+            let pil = &mut pillars[i];
+            pil.xy = top.truncate();
+            pil.top = top.z;
+            pil.shaft = pil.shaft.max(shaft_r);
+            pil.neck = pil.neck.max(neck_r);
+            pil.base = pil.base.max(base_r);
+            pil.branches += 1;
+            pil.carried += 1;
+            s.branches += 1;
+            continue;
+        }
         if let Some(i) = joined {
             out.append(&make_frustum(joint, top, neck_r, neck_r, sides));
             out.append(&make_sphere(top, neck_r, sides, 5));
             pillars[i].branches += 1;
+            pillars[i].carried += 1;
             s.branches += 1;
             continue;
-        }
-        if top != joint {
-            out.append(&make_frustum(joint, top, neck_r, neck_r, sides));
-            out.append(&make_sphere(top, neck_r, sides, 5));
-            s.branches += 1;
-        }
-        let foot = Vec3::new(top.x, top.y, base_z);
-        let foot_r = pillar_radius(shaft_r, top.z - base_z);
-        out.append(&make_frustum(top, foot, neck_r, foot_r, sides));
-        if !p.raft {
-            // Flared foot so it grips the build plate.
-            let flare = Vec3::new(top.x, top.y, (0.8f32).min(top.z));
-            out.append(&make_frustum(foot, flare, base_r.max(foot_r * 1.5), foot_r, 14));
         }
         pillars.push(Pillar {
             xy: top.truncate(),
             top: top.z,
             bottom: base_z,
             branches: 0,
-            radius: foot_r,
+            carried: 1,
+            head: joint,
+            base: base_r,
+            radius: shaft_r,
             shaft: shaft_r,
             neck: neck_r,
         });
         s.pillars += 1;
+    }
+
+    // The pillars, now that each knows what it carries: from the head's joint
+    // to the pillar's top if they differ, then down to the plate, thicker for
+    // every head it holds as long as that stays clear of the model.
+    for pil in pillars.iter_mut() {
+        let top = pil.xy.extend(pil.top);
+        if pil.head.distance(top) > 1e-3 {
+            out.append(&make_frustum(pil.head, top, pil.neck, pil.neck, sides));
+            out.append(&make_sphere(top, pil.neck, sides, 5));
+            s.branches += 1;
+        }
+        let grow = (1.0 + THICKER_PER_HEAD * (pil.carried - 1) as f32).min(MOST_THICKER);
+        let grow = if grow > 1.0 && drops_clear(top, pil.shaft * grow) { grow } else { 1.0 };
+        pil.shaft *= grow;
+        pil.neck *= grow;
+        let foot = Vec3::new(top.x, top.y, base_z);
+        let foot_r = pillar_radius(pil.shaft, top.z - base_z);
+        out.append(&make_frustum(top, foot, pil.neck, foot_r, sides));
+        if !p.raft {
+            // Flared foot so it grips the build plate.
+            let flare = Vec3::new(top.x, top.y, (0.8f32).min(top.z));
+            out.append(&make_frustum(foot, flare, pil.base.max(foot_r * 1.5), foot_r, 14));
+        }
+        pil.radius = foot_r;
     }
 
     // Cross-bracing keeps tall pillars from swaying in the peel.
@@ -1837,6 +1907,51 @@ mod tests {
         assert!((widest - 1.5).abs() < 0.1, "{widest}");
     }
 
+    /// A small figure: a head on a body, with one arm held out.
+    fn figure() -> Mesh {
+        let t = |x: f32, y: f32, z: f32| Mat4::from_translation(Vec3::new(x, y, z));
+        let mut m = make_sphere(Vec3::new(40.0, 40.0, 40.0), 6.0, 48, 24);
+        m.append(&make_frustum(Vec3::new(40.0, 40.0, 12.0), Vec3::new(40.0, 40.0, 35.0), 5.0, 7.0, 32));
+        m.append(&make_box(Vec3::new(30.0, 3.0, 3.0)).transformed(&(t(25.0, 38.5, 28.0) * Mat4::from_rotation_y(-15f32.to_radians()))));
+        m
+    }
+
+    #[test]
+    fn neighbours_close_to_the_plate_share_a_foot() {
+        let p = proc();
+        let low = [
+            make_box(Vec3::splat(20.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0))),
+            make_box(Vec3::new(60.0, 60.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0))),
+        ];
+        for m in low {
+            let points = find_points(&m, &p);
+            let s = build_structure(&points, &m, &p);
+            // Each of these heads stood on a foot of its own before.
+            assert!((s.pillars as f32) < points.len() as f32 * 0.7, "{} feet for {} heads", s.pillars, points.len());
+            assert_eq!((s.skipped, s.unreachable, s.landed_on_model), (0, 0, 0));
+        }
+        // On a figure, every head still reaches the plate or a pillar.
+        let m = figure();
+        let s = build_structure(&find_points(&m, &p), &m, &p);
+        assert_eq!((s.unreachable, s.landed_on_model), (0, 0));
+        assert!(s.pillars <= 5, "{} feet", s.pillars);
+    }
+
+    #[test]
+    fn no_support_runs_through_the_model() {
+        let p = proc();
+        for m in [figure(), make_box(Vec3::new(60.0, 60.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0)))] {
+            let points = find_points(&m, &p);
+            let s = build_structure(&points, &m, &p);
+            let bvh = Bvh::new(&m);
+            let bottom = m.bounds().0.z;
+            // Away from the tips, which sink into the surface on purpose,
+            // no corner of any support lies inside the model.
+            let inside = s.mesh.v[..].iter().filter(|v| points.iter().all(|t| t.pos.distance(**v) > p.tip_length * 0.6) && solid_at(&bvh, **v, bottom)).count();
+            assert_eq!(inside, 0, "{inside} support corners inside the model");
+        }
+    }
+
     #[test]
     fn model_on_the_plate_needs_nothing() {
         let m = make_box(Vec3::splat(10.0));
@@ -1959,4 +2074,5 @@ mod tests {
         assert_eq!(s.landed_on_model, 1);
     }
 }
+
 
