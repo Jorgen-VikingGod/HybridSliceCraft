@@ -30,7 +30,49 @@ fn vs_cover(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
 @fragment fn fs_black() -> @location(0) vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
 "#;
 
+/// Z smoothing: adds a drawn layer picture, at a share of `1/k`, into the blended layer.
+const ACCUM_SHADER: &str = r#"
+@group(0) @binding(0) var layer_tex: texture_2d<f32>;
+@group(0) @binding(1) var<uniform> share: vec4<f32>;
+
+@vertex
+fn vs_cover(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+    let x = f32(i32(i & 1u) * 4 - 1);
+    let y = f32(i32(i & 2u) * 2 - 1);
+    return vec4<f32>(x, y, 0.0, 1.0);
+}
+
+@fragment
+fn fs_accum(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
+    let v = textureLoad(layer_tex, vec2<i32>(p.xy), 0).r;
+    return vec4<f32>(v * share.x, 0.0, 0.0, 1.0);
+}
+"#;
+
+/// Z smoothing, last step: the blended layer through the response table, as 8-bit greys.
+const FINISH_SHADER: &str = r#"
+@group(0) @binding(0) var blended: texture_2d<f32>;
+@group(0) @binding(1) var table: texture_2d<f32>;
+
+@vertex
+fn vs_cover(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+    let x = f32(i32(i & 1u) * 4 - 1);
+    let y = f32(i32(i & 2u) * 2 - 1);
+    return vec4<f32>(x, y, 0.0, 1.0);
+}
+
+@fragment
+fn fs_finish(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
+    let v = textureLoad(blended, vec2<i32>(p.xy), 0).r;
+    let i = i32(clamp(round(v * 255.0), 0.0, 255.0));
+    return vec4<f32>(textureLoad(table, vec2<i32>(i, 0), 0).r, 0.0, 0.0, 1.0);
+}
+"#;
+
 const COLOR: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
+/// The blended layer of Z smoothing: half floats, so adding up to eight shares stays within
+/// a fraction of a grey level.
+const ACCUM: wgpu::TextureFormat = wgpu::TextureFormat::R16Float;
 const STENCIL: wgpu::TextureFormat = wgpu::TextureFormat::Depth24PlusStencil8;
 
 /// Handle to the graphics card for slicing, safe to use from a worker thread.
@@ -64,6 +106,21 @@ pub struct RasterState {
     readback: wgpu::Buffer,
     bytes_per_row: u32,
     scratch: Vec<u8>,
+    /// Made the first time a layer is drawn with Z smoothing.
+    blend: Option<BlendState>,
+}
+
+/// What Z smoothing needs on the card: the blended texture, the response table and the
+/// pipelines that add a picture in and turn the blend into greys.
+struct BlendState {
+    view: wgpu::TextureView,
+    pipeline: wgpu::RenderPipeline,
+    bind: wgpu::BindGroup,
+    share: wgpu::Buffer,
+    table: wgpu::Texture,
+    table_of: Option<[u8; 256]>,
+    finish: wgpu::RenderPipeline,
+    finish_bind: wgpu::BindGroup,
 }
 
 impl GpuRaster {
@@ -125,7 +182,7 @@ impl GpuRaster {
                 view_formats: &[],
             })
         };
-        let resolve_tex = tex("layer", COLOR, 1, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC);
+        let resolve_tex = tex("layer", COLOR, 1, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::TEXTURE_BINDING);
         let resolve_view = resolve_tex.create_view(&Default::default());
         let multi_view = (samples > 1).then(|| {
             tex("layer-msaa", COLOR, samples, wgpu::TextureUsages::RENDER_ATTACHMENT).create_view(&Default::default())
@@ -300,7 +357,421 @@ impl GpuRaster {
             readback,
             bytes_per_row,
             scratch,
+            blend: None,
         })
+    }
+
+    fn blend_state(&self, st: &RasterState) -> BlendState {
+        let dev = &self.device;
+        let tex = dev.create_texture(&wgpu::TextureDescriptor {
+            label: Some("layer-blend"),
+            size: wgpu::Extent3d { width: st.tile_w, height: st.tile_h, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: ACCUM,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let view = tex.create_view(&Default::default());
+        let share = dev.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("blend share"),
+            size: 16,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let layout = dev.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("blend"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None },
+                    count: None,
+                },
+            ],
+        });
+        let bind = dev.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("blend"),
+            layout: &layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&st.resolve_view) },
+                wgpu::BindGroupEntry { binding: 1, resource: share.as_entire_binding() },
+            ],
+        });
+        let shader = dev.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("blend"), source: wgpu::ShaderSource::Wgsl(ACCUM_SHADER.into()) });
+        let pipe_layout = dev.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("blend"), bind_group_layouts: &[Some(&layout)], immediate_size: 0 });
+        let add = wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Add };
+        let pipeline = dev.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("blend"),
+            layout: Some(&pipe_layout),
+            vertex: wgpu::VertexState { module: &shader, entry_point: Some("vs_cover"), buffers: &[], compilation_options: Default::default() },
+            primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None, ..Default::default() },
+            depth_stencil: None,
+            multisample: Default::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_accum"),
+                targets: &[Some(wgpu::ColorTargetState { format: ACCUM, blend: Some(wgpu::BlendState { color: add, alpha: add }), write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default(),
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+        let table = dev.create_texture(&wgpu::TextureDescriptor {
+            label: Some("response table"),
+            size: wgpu::Extent3d { width: 256, height: 1, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: COLOR,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let texture_entry = |binding| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility: wgpu::ShaderStages::FRAGMENT,
+            ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: false }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+            count: None,
+        };
+        let finish_layout = dev.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("blend finish"), entries: &[texture_entry(0), texture_entry(1)] });
+        let finish_bind = dev.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("blend finish"),
+            layout: &finish_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&table.create_view(&Default::default())) },
+            ],
+        });
+        let finish_shader = dev.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("blend finish"), source: wgpu::ShaderSource::Wgsl(FINISH_SHADER.into()) });
+        let finish_pipe_layout = dev.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("blend finish"), bind_group_layouts: &[Some(&finish_layout)], immediate_size: 0 });
+        let finish = dev.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("blend finish"),
+            layout: Some(&finish_pipe_layout),
+            vertex: wgpu::VertexState { module: &finish_shader, entry_point: Some("vs_cover"), buffers: &[], compilation_options: Default::default() },
+            primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None, ..Default::default() },
+            depth_stencil: None,
+            multisample: Default::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &finish_shader,
+                entry_point: Some("fs_finish"),
+                targets: &[Some(wgpu::ColorTargetState { format: COLOR, blend: None, write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default(),
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+        BlendState { view, pipeline, bind, share, table, table_of: None, finish, finish_bind }
+    }
+
+    /// The part of the tile at `(tx, ty)` that the outlines within pixel bounds `lo`..`hi`
+    /// reach, with a pixel to spare, as a scissor rectangle; None when they miss the tile.
+    fn clip_in(st: &RasterState, (tx, ty): (u32, u32), lo: [f32; 2], hi: [f32; 2]) -> Option<[u32; 4]> {
+        let span = |a: f32, b: f32, t: u32, size: u32| -> Option<(u32, u32)> {
+            let from = ((a.floor() - 1.0 - t as f32).max(0.0) as u32).min(size);
+            let to = ((b.ceil() + 1.0 - t as f32).max(0.0) as u32).min(size);
+            (to > from).then_some((from, to - from))
+        };
+        let (x, w) = span(lo[0], hi[0], tx, st.tile_w)?;
+        let (y, h) = span(lo[1], hi[1], ty, st.tile_h)?;
+        Some([x, y, w, h])
+    }
+
+    /// Pixel bounds of the outline points among fan vertices (every first one is the fan's
+    /// corner and is left out).
+    fn bounds_of(verts: &[[f32; 2]]) -> ([f32; 2], [f32; 2]) {
+        let mut lo = [f32::MAX; 2];
+        let mut hi = [f32::MIN; 2];
+        for (i, v) in verts.iter().enumerate() {
+            if i % 3 == 0 {
+                continue;
+            }
+            for k in 0..2 {
+                lo[k] = lo[k].min(v[k]);
+                hi[k] = hi[k].max(v[k]);
+            }
+        }
+        (lo, hi)
+    }
+
+    /// Puts fan vertices for outlines in the vertex buffer, growing it when needed.
+    fn upload(&self, st: &mut RasterState, verts: &[[f32; 2]]) {
+        let bytes: &[u8] = bytemuck::cast_slice(verts);
+        if bytes.len() as u64 > st.vertex_capacity {
+            st.vertex_capacity = (bytes.len() as u64).next_power_of_two();
+            st.vertices = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("fan vertices"),
+                size: st.vertex_capacity,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            });
+        }
+        self.queue.write_buffer(&st.vertices, 0, bytes);
+    }
+
+    /// Records drawing one layer picture (outlines `pos`, holes `neg`, as vertex ranges) into
+    /// the resolved layer texture of the current tile.
+    /// Only the part of the tile inside `clip` (x, y, width, height in tile pixels) is drawn;
+    /// None draws nothing and leaves the layer black.
+    fn draw_layer(&self, st: &RasterState, enc: &mut wgpu::CommandEncoder, pos: std::ops::Range<u32>, neg: std::ops::Range<u32>, clip: Option<[u32; 4]>) {
+        let (color_view, resolve) = match &st.multi_view {
+            Some(m) => (m, Some(&st.resolve_view)),
+            None => (&st.resolve_view, None),
+        };
+        let stencil_attach = wgpu::RenderPassDepthStencilAttachment {
+            view: &st.stencil_view,
+            depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Discard }),
+            stencil_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0), store: wgpu::StoreOp::Discard }),
+        };
+        let has_neg = !neg.is_empty();
+        {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("layer solid"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: color_view,
+                    depth_slice: None,
+                    // With holes the second pass resolves, unless nothing is drawn at all.
+                    resolve_target: if has_neg && clip.is_some() { None } else { resolve },
+                    ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: Some(stencil_attach.clone()),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            let Some([x, y, w, h]) = clip else { return };
+            pass.set_scissor_rect(x, y, w, h);
+            pass.set_bind_group(0, &st.bind, &[]);
+            pass.set_vertex_buffer(0, st.vertices.slice(..));
+            pass.set_pipeline(&st.fan);
+            pass.set_stencil_reference(0);
+            pass.draw(pos, 0..1);
+            pass.set_pipeline(&st.cover_white);
+            pass.draw(0..3, 0..1);
+        }
+        if let (true, Some([x, y, w, h])) = (has_neg, clip) {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("layer holes"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: color_view,
+                    depth_slice: None,
+                    resolve_target: resolve,
+                    ops: wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: Some(stencil_attach),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_scissor_rect(x, y, w, h);
+            pass.set_bind_group(0, &st.bind, &[]);
+            pass.set_vertex_buffer(0, st.vertices.slice(..));
+            pass.set_pipeline(&st.fan);
+            pass.set_stencil_reference(0);
+            pass.draw(neg, 0..1);
+            pass.set_pipeline(&st.cover_black);
+            pass.draw(0..3, 0..1);
+        }
+    }
+
+    /// Z smoothing: draws one layer at each of its heights (`subs`, outlines and holes each),
+    /// averages the pictures on the card and passes the average through `table`, like
+    /// `raster::blend_layers` does on the processor. The layer is read back once.
+    pub fn render_blend(&self, st: &mut RasterState, subs: &[(Vec<[f32; 4]>, Vec<[f32; 4]>)], spec: &RasterSpec, table: &[u8; 256]) -> Result<LayerImage, String> {
+        let mut writer = RleWriter::new(spec.width);
+        if subs.iter().all(|(pos, _)| pos.is_empty()) {
+            writer.push_run(table[0], spec.width as u64 * spec.height as u64);
+            return Ok(writer.finish());
+        }
+        if st.blend.is_none() {
+            st.blend = Some(self.blend_state(st));
+        }
+        if let Some(b) = st.blend.as_mut().filter(|b| b.table_of != Some(*table)) {
+            self.queue.write_texture(
+                wgpu::TexelCopyTextureInfo { texture: &b.table, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+                table,
+                wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(256), rows_per_image: Some(1) },
+                wgpu::Extent3d { width: 256, height: 1, depth_or_array_layers: 1 },
+            );
+            b.table_of = Some(*table);
+        }
+        let origin = [0.0f32, 0.0];
+        let mut verts: Vec<[f32; 2]> = Vec::new();
+        let mut ranges = Vec::with_capacity(subs.len());
+        for (pos, neg) in subs {
+            let start = verts.len() as u32;
+            for s in pos.iter().chain(neg.iter()) {
+                let (ax, ay) = spec.to_px(s[0], s[1]);
+                let (bx, by) = spec.to_px(s[2], s[3]);
+                verts.extend([origin, [ax, ay], [bx, by]]);
+            }
+            let mid = start + pos.len() as u32 * 3;
+            ranges.push((start..mid, mid..verts.len() as u32));
+        }
+        self.upload(st, &verts);
+        let mut lo = [f32::MAX; 2];
+        let mut hi = [f32::MIN; 2];
+        for (pos, _) in &ranges {
+            let (a, b) = Self::bounds_of(&verts[pos.start as usize..pos.end as usize]);
+            for k in 0..2 {
+                lo[k] = lo[k].min(a[k]);
+                hi[k] = hi[k].max(b[k]);
+            }
+        }
+        // Taken out while drawing, so the rest of the state stays free to borrow.
+        let b = st.blend.take().expect("made above");
+        let k = subs.len() as f32;
+        self.queue.write_buffer(&b.share, 0, bytemuck::cast_slice(&[1.0 / k, 0.0, 0.0, 0.0]));
+        for t in 0..st.tiles.len() {
+            let (tx, ty) = st.tiles[t];
+            let scale = [2.0 / st.tile_w as f32, -2.0 / st.tile_h as f32];
+            let offset = [-1.0 - tx as f32 * scale[0], 1.0 - ty as f32 * scale[1]];
+            self.queue.write_buffer(&st.uniform, 0, bytemuck::cast_slice(&[scale[0], scale[1], offset[0], offset[1]]));
+            let mut enc = self.device.create_command_encoder(&Default::default());
+            let clip = Self::clip_in(st, (tx, ty), lo, hi);
+            for (j, (pos, neg)) in ranges.iter().enumerate().filter(|_| clip.is_some()) {
+                if pos.is_empty() {
+                    // Nothing at this height: the black it adds changes nothing, except on
+                    // the first, which clears the blend.
+                    if j > 0 {
+                        continue;
+                    }
+                    let _ = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                        label: Some("blend clear"),
+                        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                            view: &b.view,
+                            depth_slice: None,
+                            resolve_target: None,
+                            ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                        })],
+                        depth_stencil_attachment: None,
+                        timestamp_writes: None,
+                        occlusion_query_set: None,
+                        multiview_mask: None,
+                    });
+                    continue;
+                }
+                self.draw_layer(st, &mut enc, pos.clone(), neg.clone(), clip);
+                let [x, y, w, h] = clip.expect("only drawn with a clip");
+                let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("blend add"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &b.view,
+                        depth_slice: None,
+                        resolve_target: None,
+                        ops: wgpu::Operations { load: if j == 0 { wgpu::LoadOp::Clear(wgpu::Color::BLACK) } else { wgpu::LoadOp::Load }, store: wgpu::StoreOp::Store },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                    multiview_mask: None,
+                });
+                pass.set_scissor_rect(x, y, w, h);
+                pass.set_pipeline(&b.pipeline);
+                pass.set_bind_group(0, &b.bind, &[]);
+                pass.draw(0..3, 0..1);
+            }
+            {
+                let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("blend finish"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &st.resolve_view,
+                        depth_slice: None,
+                        resolve_target: None,
+                        ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                    multiview_mask: None,
+                });
+                if let Some([x, y, w, h]) = clip {
+                    pass.set_scissor_rect(x, y, w, h);
+                    pass.set_pipeline(&b.finish);
+                    pass.set_bind_group(0, &b.finish_bind, &[]);
+                    pass.draw(0..3, 0..1);
+                }
+            }
+            if let Err(e) = self.read_tile(st, enc, (tx, ty), spec, &mut writer) {
+                st.blend = Some(b);
+                return Err(e);
+            }
+        }
+        st.blend = Some(b);
+        if st.tiles.len() > 1 {
+            encode_into(&mut writer, &st.scratch);
+        }
+        Ok(writer.finish())
+    }
+
+    /// Copies the finished layer texture of the tile at `(tx, ty)` back from the card, after
+    /// the drawing recorded in `enc`, into the layer being written (or the whole-screen
+    /// scratch picture when the screen takes several tiles).
+    fn read_tile(&self, st: &mut RasterState, mut enc: wgpu::CommandEncoder, (tx, ty): (u32, u32), spec: &RasterSpec, writer: &mut RleWriter) -> Result<(), String> {
+        enc.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture: &st.resolve_tex,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &st.readback,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(st.bytes_per_row),
+                    rows_per_image: Some(st.tile_h),
+                },
+            },
+            wgpu::Extent3d { width: st.tile_w, height: st.tile_h, depth_or_array_layers: 1 },
+        );
+        self.queue.submit([enc.finish()]);
+        let slice = st.readback.slice(..);
+        let (tx_done, rx_done) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            let _ = tx_done.send(r);
+        });
+        self.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .map_err(|e| format!("the graphics card stopped responding: {e}"))?;
+        match rx_done.recv() {
+            Ok(Ok(())) => {}
+            _ => return Err("couldn't read a layer back from the graphics card".into()),
+        }
+        {
+            let data = slice.get_mapped_range().map_err(|e| format!("couldn't read a layer from the graphics card: {e:?}"))?;
+            let bpr = st.bytes_per_row as usize;
+            let tw = st.tile_w as usize;
+            if st.tiles.len() == 1 {
+                for row in 0..st.tile_h as usize {
+                    let r = &data[row * bpr..row * bpr + tw];
+                    encode_into(writer, &r[..(spec.width as usize).min(tw)]);
+                }
+            } else {
+                let w = spec.width as usize;
+                for row in 0..st.tile_h as usize {
+                    let dy = ty as usize + row;
+                    if dy >= spec.height as usize {
+                        break;
+                    }
+                    let width = tw.min(w - tx as usize);
+                    let at = dy * w + tx as usize;
+                    st.scratch[at..at + width].copy_from_slice(&data[row * bpr..row * bpr + width]);
+                }
+            }
+        }
+        st.readback.unmap();
+        Ok(())
     }
 
     pub fn render(&self, st: &mut RasterState, pos: &[[f32; 4]], neg: &[[f32; 4]], spec: &RasterSpec) -> Result<LayerImage, String> {
@@ -319,19 +790,10 @@ impl GpuRaster {
             verts.push([ax, ay]);
             verts.push([bx, by]);
         }
-        let bytes: &[u8] = bytemuck::cast_slice(&verts);
-        if bytes.len() as u64 > st.vertex_capacity {
-            st.vertex_capacity = (bytes.len() as u64).next_power_of_two();
-            st.vertices = self.device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("fan vertices"),
-                size: st.vertex_capacity,
-                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            });
-        }
-        self.queue.write_buffer(&st.vertices, 0, bytes);
+        self.upload(st, &verts);
         let pos_verts = pos.len() as u32 * 3;
         let total_verts = verts.len() as u32;
+        let (lo, hi) = Self::bounds_of(&verts[..pos_verts as usize]);
 
         for t in 0..st.tiles.len() {
             let (tx, ty) = st.tiles[t];
@@ -339,116 +801,9 @@ impl GpuRaster {
             let offset = [-1.0 - tx as f32 * scale[0], 1.0 - ty as f32 * scale[1]];
             self.queue.write_buffer(&st.uniform, 0, bytemuck::cast_slice(&[scale[0], scale[1], offset[0], offset[1]]));
             let mut enc = self.device.create_command_encoder(&Default::default());
-            let (color_view, resolve) = match &st.multi_view {
-                Some(m) => (m, Some(&st.resolve_view)),
-                None => (&st.resolve_view, None),
-            };
-            let stencil_attach = wgpu::RenderPassDepthStencilAttachment {
-                view: &st.stencil_view,
-                depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Discard }),
-                stencil_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0), store: wgpu::StoreOp::Discard }),
-            };
-            {
-                let has_neg = !neg.is_empty();
-                let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("layer solid"),
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: color_view,
-                        depth_slice: None,
-                        resolve_target: if has_neg { None } else { resolve },
-                        ops: wgpu::Operations {
-                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                            store: wgpu::StoreOp::Store,
-                        },
-                    })],
-                    depth_stencil_attachment: Some(stencil_attach.clone()),
-                    timestamp_writes: None,
-                    occlusion_query_set: None,
-                    multiview_mask: None,
-                });
-                pass.set_bind_group(0, &st.bind, &[]);
-                pass.set_vertex_buffer(0, st.vertices.slice(..));
-                pass.set_pipeline(&st.fan);
-                pass.set_stencil_reference(0);
-                pass.draw(0..pos_verts, 0..1);
-                pass.set_pipeline(&st.cover_white);
-                pass.draw(0..3, 0..1);
-            }
-            if !neg.is_empty() {
-                let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("layer holes"),
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: color_view,
-                        depth_slice: None,
-                        resolve_target: resolve,
-                        ops: wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store },
-                    })],
-                    depth_stencil_attachment: Some(stencil_attach),
-                    timestamp_writes: None,
-                    occlusion_query_set: None,
-                    multiview_mask: None,
-                });
-                pass.set_bind_group(0, &st.bind, &[]);
-                pass.set_vertex_buffer(0, st.vertices.slice(..));
-                pass.set_pipeline(&st.fan);
-                pass.set_stencil_reference(0);
-                pass.draw(pos_verts..total_verts, 0..1);
-                pass.set_pipeline(&st.cover_black);
-                pass.draw(0..3, 0..1);
-            }
-            enc.copy_texture_to_buffer(
-                wgpu::TexelCopyTextureInfo {
-                    texture: &st.resolve_tex,
-                    mip_level: 0,
-                    origin: wgpu::Origin3d::ZERO,
-                    aspect: wgpu::TextureAspect::All,
-                },
-                wgpu::TexelCopyBufferInfo {
-                    buffer: &st.readback,
-                    layout: wgpu::TexelCopyBufferLayout {
-                        offset: 0,
-                        bytes_per_row: Some(st.bytes_per_row),
-                        rows_per_image: Some(st.tile_h),
-                    },
-                },
-                wgpu::Extent3d { width: st.tile_w, height: st.tile_h, depth_or_array_layers: 1 },
-            );
-            self.queue.submit([enc.finish()]);
-            let slice = st.readback.slice(..);
-            let (tx_done, rx_done) = std::sync::mpsc::channel();
-            slice.map_async(wgpu::MapMode::Read, move |r| {
-                let _ = tx_done.send(r);
-            });
-            self.device
-                .poll(wgpu::PollType::wait_indefinitely())
-                .map_err(|e| format!("the graphics card stopped responding: {e}"))?;
-            match rx_done.recv() {
-                Ok(Ok(())) => {}
-                _ => return Err("couldn't read a layer back from the graphics card".into()),
-            }
-            {
-                let data = slice.get_mapped_range().map_err(|e| format!("couldn't read a layer from the graphics card: {e:?}"))?;
-                let bpr = st.bytes_per_row as usize;
-                let tw = st.tile_w as usize;
-                if st.tiles.len() == 1 {
-                    for row in 0..st.tile_h as usize {
-                        let r = &data[row * bpr..row * bpr + tw];
-                        encode_into(&mut writer, &r[..(spec.width as usize).min(tw)]);
-                    }
-                } else {
-                    let w = spec.width as usize;
-                    for row in 0..st.tile_h as usize {
-                        let dy = ty as usize + row;
-                        if dy >= spec.height as usize {
-                            break;
-                        }
-                        let width = tw.min(w - tx as usize);
-                        let at = dy * w + tx as usize;
-                        st.scratch[at..at + width].copy_from_slice(&data[row * bpr..row * bpr + width]);
-                    }
-                }
-            }
-            st.readback.unmap();
+            let clip = Self::clip_in(st, (tx, ty), lo, hi);
+            self.draw_layer(st, &mut enc, 0..pos_verts, pos_verts..total_verts, clip);
+            self.read_tile(st, enc, (tx, ty), spec, &mut writer)?;
         }
         if st.tiles.len() > 1 {
             encode_into(&mut writer, &st.scratch);
@@ -458,28 +813,32 @@ impl GpuRaster {
     }
 }
 
+/// The graphics card without a window, for the benchmark and tests. None without a real card:
+/// a software adapter proves nothing about the card path, and can crash.
+pub fn headless() -> Option<GpuRaster> {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::from_env().unwrap_or(wgpu::Backends::PRIMARY),
+        ..wgpu::InstanceDescriptor::new_without_display_handle()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())).ok()?;
+    if adapter.get_info().device_type == wgpu::DeviceType::Cpu {
+        return None;
+    }
+    let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        required_limits: adapter.limits(),
+        ..Default::default()
+    }))
+    .ok()?;
+    Some(GpuRaster::new(&adapter, &device, &queue))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::resin::raster::raster_cpu;
 
     fn device() -> Option<GpuRaster> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::from_env().unwrap_or(wgpu::Backends::PRIMARY),
-            ..wgpu::InstanceDescriptor::new_without_display_handle()
-        });
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())).ok()?;
-        // A software adapter (build machines without a graphics card) proves nothing
-        // about the card path, and can crash; leave these tests out there.
-        if adapter.get_info().device_type == wgpu::DeviceType::Cpu {
-            return None;
-        }
-        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-            required_limits: adapter.limits(),
-            ..Default::default()
-        }))
-        .ok()?;
-        Some(GpuRaster::new(&adapter, &device, &queue))
+        headless()
     }
 
     fn rect(x0: f32, y0: f32, x1: f32, y1: f32) -> Vec<[f32; 4]> {
@@ -523,6 +882,39 @@ mod tests {
             assert!(differ < 40, "samples {samples}: {differ} pixels disagree");
             let empty = g.render(&mut st, &[], &[], &spec).unwrap();
             assert_eq!(empty.lit, 0.0);
+        }
+    }
+
+    #[test]
+    fn blending_on_the_card_matches_blending_its_pictures_on_the_processor() {
+        let Some(mut g) = device() else { return };
+        let table = crate::resin::z_response(0.8, 10);
+        for (tile, samples) in [(4096, 1u32), (4096, 4), (256, 1)] {
+            g.max_tile = tile;
+            let spec = RasterSpec { width: 640, height: 400, size_x: 64.0, size_y: 40.0, samples, mirror_x: false, mirror_y: false };
+            if !g.suits(&spec) {
+                continue;
+            }
+            let mut st = g.begin(&spec).unwrap();
+            // Five heights of a shrinking block with a hole, one of them empty.
+            let subs: Vec<(Vec<[f32; 4]>, Vec<[f32; 4]>)> = (0..5)
+                .map(|j| {
+                    if j == 4 {
+                        return (Vec::new(), Vec::new());
+                    }
+                    let d = j as f32 * 0.37;
+                    (rect(10.0 + d, 5.0 + d, 50.0 - d, 35.0 - d), rect(28.0, 18.0, 31.0 + d, 22.0))
+                })
+                .collect();
+            let pics: Vec<LayerImage> = subs.iter().map(|(p, n)| g.render(&mut st, p, n, &spec).unwrap()).collect();
+            let want = crate::resin::raster::blend_layers(&pics, spec.width, &table);
+            let got = g.render_blend(&mut st, &subs, &spec, &table).unwrap();
+            let (mut a, mut b) = (vec![0u8; 256000], vec![0u8; 256000]);
+            want.decode(&mut a);
+            got.decode(&mut b);
+            let worst = a.iter().zip(&b).map(|(x, y)| (*x as i32 - *y as i32).abs()).max().unwrap();
+            assert!(worst <= 1, "tile {tile}, samples {samples}: off by {worst} greys");
+            assert!(a.iter().any(|v| *v != 0 && *v != 255));
         }
     }
 

@@ -1013,7 +1013,7 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             }
             r.text(ui, "Grey curve", "How the greys on the edges are changed before they go to the screen, as pairs of percentages: grey drawn, grey sent. For example 0, 0; 30, 50; 100, 100 makes dim edges brighter so they cure. Empty leaves them as drawn.", &mut p.grey_curve, &b.grey_curve, true);
             r.flag(ui, "Dither greys", "For a screen with few shades of grey (see the printer's grey levels): spreads the greys over neighbouring pixels, so an edge keeps its shade on average.", &mut p.dither, b.dither, true);
-            r.int(ui, "Z smoothing", "Draws each layer at several heights and blends them, so sloped surfaces and the top of the model get smooth steps instead of hard ones. 1 is off. Slower, and drawn on the processor.", &mut p.z_samples, b.z_samples, 1..=8, true);
+            r.int(ui, "Z smoothing", "Draws each layer at several heights and blends them, so sloped surfaces and the top of the model get smooth steps instead of hard ones. 1 is off. Each extra height takes about as long as drawing the layer once more.", &mut p.z_samples, b.z_samples, 1..=8, true);
             r.num(ui, "Smoothing curve", "How the resin answers to partly lit pixels. Below 1 makes dim greys brighter, so thin edges still cure.", &mut p.z_gamma, b.z_gamma, 0.3..=3.0, "", 2, true);
             r.int(ui, "Dimmest grey", "A partly lit pixel never goes below this many percent, so it still cures.", &mut p.z_floor, b.z_floor, 0..=60, true);
             r.int(ui, "Bottom layers", "Layers cured longer so the print grips the plate.", &mut p.bottom_layers, b.bottom_layers, 0..=30, false);

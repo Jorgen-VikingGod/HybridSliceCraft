@@ -62,6 +62,7 @@ Options:
   --bench-resin <model>     No window: slice the model for a resin printer and print timings
     --aa <n>                  Anti-aliasing samples, 1 to 8 (default 4)
     --z-samples <n>           Z smoothing samples (default 1)
+    --card                    Draw the layers on the graphics card
     --layer-height <mm>       Layer height (default 0.05)
     --res <W>x<H>             Screen resolution in pixels (default 15120x6230)
     --screen <W>x<H>          Screen size in mm (default 218.88x122.88)
@@ -103,6 +104,7 @@ fn parse_bench() -> Option<Result<bench::BenchOptions, String>> {
                 "--scale" => o.scale = value("--scale")?.parse().map_err(|_| "--scale needs a number")?,
                 "--supports" => o.supports = true,
                 "--tree" => o.tree = true,
+                "--card" => o.card = true,
                 "--export" => o.export = Some(PathBuf::from(value("--export")?)),
                 "--runs" => o.runs = value("--runs")?.parse().map_err(|_| "--runs needs a whole number")?,
                 "--res" => o.res = pair(value("--res")?).ok_or("--res needs WxH, like 15120x6230")?,

@@ -1,5 +1,6 @@
 //! Headless timing run for the resin slicer: `--bench-resin <model>`.
-//! No window, no graphics card; used to measure slicing changes.
+//! No window; the processor draws the layers unless `--card` asks for the graphics card.
+//! Used to measure slicing changes.
 
 use crate::mesh;
 use crate::profiles::{LayerEngine, ResinMaterial, ResinPrinter, ResinProcess};
@@ -30,6 +31,8 @@ pub struct BenchOptions {
     pub supports: bool,
     pub tree: bool,
     pub layer_height_set: bool,
+    /// Draw the resin layers on the graphics card.
+    pub card: bool,
 }
 
 impl BenchOptions {
@@ -50,6 +53,7 @@ impl BenchOptions {
             supports: false,
             tree: false,
             layer_height_set: false,
+            card: false,
         }
     }
 }
@@ -72,8 +76,9 @@ pub fn run(o: &BenchOptions) -> Result<(), String> {
         height: 1000.0,
         ..Default::default()
     };
+    let gpu = if o.card { Some(resin::gpu::headless().ok_or("No graphics card found for --card.")?) } else { None };
     let process = ResinProcess {
-        layer_engine: LayerEngine::Processor,
+        layer_engine: if o.card { LayerEngine::GraphicsCard } else { LayerEngine::Processor },
         layer_height: o.layer_height,
         anti_alias: o.aa,
         z_samples: o.z_samples,
@@ -88,7 +93,7 @@ pub fn run(o: &BenchOptions) -> Result<(), String> {
         name: "bench".into(),
     };
     println!(
-        "{}: {} triangles, loaded in {:.2}s, {}x{} px, {:.3} mm layers, AA {}, Z samples {}, {} threads",
+        "{}: {} triangles, loaded in {:.2}s, {}x{} px, {:.3} mm layers, AA {}, Z samples {}, {} threads{}",
         o.model.display(),
         job.solid.t.len(),
         load.as_secs_f32(),
@@ -97,13 +102,14 @@ pub fn run(o: &BenchOptions) -> Result<(), String> {
         o.layer_height,
         o.aa,
         o.z_samples,
-        rayon::current_num_threads()
+        rayon::current_num_threads(),
+        gpu.as_ref().map(|g| format!(", drawn on {}", g.name)).unwrap_or_default()
     );
     let mut best = f32::MAX;
     let mut best_total = f32::MAX;
     for i in 0..o.runs.max(1) {
         let t = Instant::now();
-        let r = resin::slice(&job, None, &Progress::default())?;
+        let r = resin::slice(&job, gpu.as_ref(), &Progress::default())?;
         let secs = t.elapsed().as_secs_f32();
         best = best.min(secs);
         let bytes: usize = r.layers.iter().map(|l| l.data.len()).sum();
