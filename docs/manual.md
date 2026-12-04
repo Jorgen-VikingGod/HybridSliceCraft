@@ -86,7 +86,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
   ![Cut tool](manual/images/fdm-cut.png)
 - **Measure**: click two points to read the distance.
   ![Measure tool](manual/images/fdm-measure.png)
-- **Arrange the plate** (A) packs the models; **Arrange the selection** (Shift+A) packs only the selected ones around the models already on the plate and leaves the rest where they are; **Auto-orient** (O) turns a model so it needs the fewest supports. **On the plate** lowers it to the bed.
+- **Arrange the plate** (A) packs the models; **Arrange the selection** (Shift+A) packs only the selected ones around the models already on the plate and leaves the rest where they are; **Auto-orient** (O) turns a model so it needs the fewest supports. In resin mode it weighs the largest layer that peels off the film, how much surface needs supports, flat areas that would stick to the film, how tall the print gets and whether it would sway, and picks the best balance: a flat plate ends up standing on an edge, a rod or a cylinder leaning. **On the plate** lowers it to the bed.
 - **Repair** (in the *Model* card) fixes holes and faces pointing the wrong way; **Split into parts** separates pieces that are not joined. **Edit → Merge into one** does the opposite: it joins the selected models into one, as they are placed. **File → Save selection as STL…** saves just the selected models as one STL file. The card tells you if the model is *Solid and watertight*.
 - **Several copies:** *Duplicate* (Ctrl+D) or *Make several copies* with the space between them. **Several plates** (the *Plates* card) hold different arrangements in one project.
 - **Undo / Redo** (Ctrl+Z, Ctrl+Shift+Z).

@@ -590,13 +590,18 @@ pub struct OrientReport {
     pub height: f32,
     /// Height against the width of the footprint. Tall and thin sways in the peel.
     pub slender: f32,
+    /// Area of the largest layer, mm²: the one that pulls hardest on the film.
+    pub peel: f32,
+    /// Surface facing down more steeply than 40° from straight down, off the
+    /// plate: about how many supports it takes, by area.
+    pub supported: f32,
 }
 
 impl OrientReport {
     /// Lower is better.
     fn score(&self, total_area: f32, tallest: f32) -> f32 {
         let a = total_area.max(1e-3);
-        (self.overhang * 2.0 + self.base * 3.0 + self.roof * 4.0) / a
+        (self.overhang * 2.0 + self.base * 3.0 + self.roof * 4.0 + self.peel + self.supported) / a
             + 0.5 * self.height / tallest.max(1e-3)
             + 0.3 * (self.slender - 1.5).max(0.0)
     }
@@ -734,8 +739,21 @@ impl OrientSample {
             } else if w.z < -0.5 {
                 r.overhang += a * (-w.z - 0.5);
             }
+            if w.z < -0.766 && !(w.z < -0.9995 && z < ROOF_SLAB) {
+                r.supported += a;
+            }
         }
         r.roof = roofs.iter().cloned().fold(0.0, f32::max);
+        // The area of the layer at height z is what faces below z show from
+        // underneath, less what they show from above: what goes into a closed
+        // shape below a cut comes out through the cut.
+        let mut by_height: Vec<(f32, f32)> = self.faces.iter().zip(&self.centres).map(|((n, a), c)| ((q * *c).z, -(q * *n).z * a)).collect();
+        by_height.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut layer = 0.0f32;
+        for (_, d) in by_height {
+            layer += d;
+            r.peel = r.peel.max(layer);
+        }
         let foot = ((mx.x - mn.x) * (mx.y - mn.y)).max(1e-3);
         r.slender = height / foot.sqrt();
         r
@@ -809,20 +827,10 @@ pub fn auto_orient(obj: &PlateObject, goal: OrientGoal) -> Quat {
             }
         }
     };
-    if goal == OrientGoal::ResinTilt {
-        for &c in &candidates {
-            for &t in tilts {
-                let q = t * c;
-                let s = score_of(q);
-                if s < best_score {
-                    best_score = s;
-                    best = q;
-                }
-            }
-        }
-        return best;
-    }
     use rayon::prelude::*;
+    if goal == OrientGoal::ResinTilt {
+        candidates = candidates.iter().flat_map(|&c| tilts.iter().map(move |&t| t * c)).collect();
+    }
     let mut scored: Vec<(f32, Quat)> = candidates.par_iter().map(|&c| (score_of(c), c)).collect();
     scored.sort_by(|a, b| a.0.total_cmp(&b.0));
     // The coarse search only gets close, so each of the best few is nudged in
@@ -833,25 +841,8 @@ pub fn auto_orient(obj: &PlateObject, goal: OrientGoal) -> Quat {
         .copied()
         .collect::<Vec<_>>()
         .par_iter()
-        .map(|&(mut sc, mut q)| {
-            for step_deg in [12.0f32, 6.0, 3.0, 1.5, 0.75] {
-                let step = step_deg.to_radians();
-                for _ in 0..8 {
-                    let mut improved = false;
-                    for axis in [Vec3::X, -Vec3::X, Vec3::Y, -Vec3::Y] {
-                        let t = Quat::from_axis_angle(axis, step) * q;
-                        let ts = score_of(t);
-                        if ts < sc - 1e-5 {
-                            sc = ts;
-                            q = t;
-                            improved = true;
-                        }
-                    }
-                    if !improved {
-                        break;
-                    }
-                }
-            }
+        .map(|&(sc, q)| {
+            let (sc, q, _) = refine(&score_of, sc, q);
             (sc, q)
         })
         .collect();
@@ -862,6 +853,46 @@ pub fn auto_orient(obj: &PlateObject, goal: OrientGoal) -> Quat {
         }
     }
     best
+}
+
+/// Nudges a turn in ever smaller steps while that lowers the score. Returns
+/// the score and turn it ends at, and the score after each step size.
+fn refine(score_of: &(impl Fn(Quat) -> f32 + Sync), mut sc: f32, mut q: Quat) -> (f32, Quat, Vec<f32>) {
+    let mut trail = vec![sc];
+    for step_deg in [12.0f32, 6.0, 3.0, 1.5, 0.75] {
+        let step = step_deg.to_radians();
+        for _ in 0..8 {
+            let mut improved = false;
+            for axis in [Vec3::X, -Vec3::X, Vec3::Y, -Vec3::Y] {
+                let t = Quat::from_axis_angle(axis, step) * q;
+                let ts = score_of(t);
+                if ts < sc - 1e-5 {
+                    sc = ts;
+                    q = t;
+                    improved = true;
+                }
+            }
+            if !improved {
+                break;
+            }
+        }
+        trail.push(sc);
+    }
+    (sc, q, trail)
+}
+
+/// The resin score of a model as it is turned now: lower is better.
+#[cfg(test)]
+fn resin_score(obj: &PlateObject) -> f32 {
+    let sample = OrientSample::new(obj);
+    let mut footprint = 0.0f32;
+    for (n, a) in &sample.faces {
+        let w = obj.rot * *n;
+        if w.z > 0.0 {
+            footprint += a * w.z;
+        }
+    }
+    sample.report(obj.rot).score(sample.total_area, sample.tallest) + 1.5 * footprint / sample.total_area
 }
 
 /// Where a ray from the camera first hits the object.
@@ -1026,15 +1057,66 @@ mod tests {
     }
 
     #[test]
-    fn resin_orient_lays_a_tall_rod_down() {
+    fn resin_orient_tilts_a_tall_rod() {
+        // Upright a rod sways in the peel; lying down its long side peels at
+        // once. It ends up leaning between the two.
         let mut rod = PlateObject::new("rod", make_box(Vec3::new(6.0, 6.0, 80.0)));
         rod.rot = Quat::IDENTITY;
         let before = orient_report(&rod);
         assert!(before.slender > 6.0, "{}", before.slender);
         rod.rot = auto_orient(&rod, OrientGoal::ResinTilt);
         let after = orient_report(&rod);
-        assert!(after.height < before.height * 0.8, "{} -> {}", before.height, after.height);
-        assert!(after.slender < before.slender);
+        let a = lean(&rod, Vec3::Z);
+        assert!((20.0..=70.0).contains(&a), "rod leans {a}°");
+        assert!(after.height < before.height * 0.9 && after.slender < before.slender * 0.5, "{after:?}");
+        assert!(after.peel < 80.0 * 6.0 * 0.5, "largest layer {}", after.peel);
+    }
+
+    /// How far a direction fixed in the model leans from straight up, in degrees.
+    fn lean(o: &PlateObject, dir: Vec3) -> f32 {
+        let d = (o.rot * dir).normalize();
+        d.z.abs().clamp(0.0, 1.0).acos().to_degrees()
+    }
+
+    #[test]
+    fn resin_orient_turns_a_flat_plate_and_tilts_a_cylinder() {
+        // Lying flat, a plate peels its whole area at once: it ends up turned
+        // so its largest layer is a small share of that, with no flat face down.
+        let mut plate = PlateObject::new("plate", make_box(Vec3::new(60.0, 40.0, 3.0)));
+        plate.rot = Quat::IDENTITY;
+        plate.rot = auto_orient(&plate, OrientGoal::ResinTilt);
+        let a = lean(&plate, Vec3::Z);
+        assert!(a >= 20.0, "plate's face {a}° from flat");
+        let r = orient_report(&plate);
+        assert!(r.peel < 60.0 * 40.0 * 0.25, "largest layer {}", r.peel);
+        // A cylinder doesn't stand on its flat end, which would stick to the
+        // film, nor lie on its long side.
+        let mut can = PlateObject::new("can", crate::mesh::make_frustum(Vec3::ZERO, Vec3::new(0.0, 0.0, 40.0), 10.0, 10.0, 48));
+        can.rot = Quat::IDENTITY;
+        can.rot = auto_orient(&can, OrientGoal::ResinTilt);
+        let a = lean(&can, Vec3::Z);
+        assert!((10.0..=80.0).contains(&a), "cylinder's axis {a}° from upright");
+        assert!(orient_report(&can).base < 1.0);
+    }
+
+    #[test]
+    fn resin_orient_score_falls_with_each_refinement_step() {
+        let mut t = table();
+        t.rot = Quat::from_rotation_x(0.3);
+        let score_of = |q: Quat| {
+            let mut probe = t.clone();
+            probe.rot = q;
+            resin_score(&probe)
+        };
+        let start = score_of(t.rot);
+        let (end, q, trail) = refine(&score_of, start, t.rot);
+        assert!(trail.windows(2).all(|w| w[1] <= w[0]), "{trail:?}");
+        assert!(end < start, "{start} -> {end}");
+        assert!((score_of(q) - end).abs() < 1e-4);
+        // The full search ends no worse than where it started.
+        let mut done = t.clone();
+        done.rot = auto_orient(&t, OrientGoal::ResinTilt);
+        assert!(resin_score(&done) <= start);
     }
 
     #[test]
