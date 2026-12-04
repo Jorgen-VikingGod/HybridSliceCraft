@@ -50,6 +50,8 @@ Cross-bracing	Querverstrebung	Entretoisement	Arriostramiento
 Off	Aus	Désactivé	Desactivado
 One neighbour	Ein Nachbar	Un voisin	Un vecino
 Two directions	Zwei Richtungen	Deux directions	Dos direcciones
+Thicker for large models	Dicker bei großen Modellen	Plus épais pour les grands modèles	Más gruesos en modelos grandes
+Tall, large or heavy models get thicker supports, up to 1.6 times. The sizes set here stay the smallest.	Hohe, große oder schwere Modelle bekommen dickere Stützen, bis zum 1,6-Fachen. Die hier eingestellten Größen bleiben die kleinsten.	Les modèles hauts, grands ou lourds reçoivent des supports plus épais, jusqu'à 1,6 fois. Les tailles réglées ici restent les plus petites.	Los modelos altos, grandes o pesados reciben soportes más gruesos, hasta 1,6 veces. Los tamaños fijados aquí siguen siendo los más pequeños.
 Ties tall pillars together so they don't sway: each to its nearest neighbour, or each in two directions, with a kickstand for a pillar that can't be tied both ways.	Verbindet hohe Säulen, damit sie nicht schwanken: jede mit ihrem nächsten Nachbarn oder jede in zwei Richtungen, mit einer Seitenstütze für eine Säule, die nicht in beide Richtungen verbunden werden kann.	Relie les piliers hauts pour qu'ils ne se balancent pas : chacun à son plus proche voisin, ou chacun dans deux directions, avec une béquille pour un pilier qui ne peut pas être relié des deux côtés.	Une los pilares altos para que no se balanceen: cada uno con su vecino más cercano, o cada uno en dos direcciones, con un puntal para un pilar que no se puede unir en ambas.
 Cube, 20 mm	Würfel, 20 mm	Cube, 20 mm	Cubo, 20 mm
 Cut	Schneiden	Couper	Cortar
