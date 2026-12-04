@@ -1260,6 +1260,8 @@ pub struct ResinPrinter {
     pub mirror_x: bool,
     pub mirror_y: bool,
     pub max_lift_speed: f32,
+    /// How many shades of grey the screen can show, from 2 (black and white) to 256.
+    pub grey_levels: u32,
 }
 
 impl Default for ResinPrinter {
@@ -1276,6 +1278,7 @@ impl Default for ResinPrinter {
             mirror_x: false,
             mirror_y: false,
             max_lift_speed: 300.0,
+            grey_levels: 256,
         }
     }
 }
@@ -1364,6 +1367,58 @@ impl Default for ResinMaterial {
             layer_height: 0.0,
             note: String::new(),
         }
+    }
+}
+
+/// How resin layer edges are smoothed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum AntiAlias {
+    Off,
+    /// A little grey on the edges, details stay crisp.
+    Sharp,
+    Balanced,
+    /// As much grey as the screen allows.
+    Smooth,
+    /// Samples per pixel set by hand.
+    #[default]
+    Manual,
+}
+
+impl ResinProcess {
+    /// Edge smoothing samples per pixel on this printer, whichever way they are set.
+    pub fn aa_samples(&self, printer: &ResinPrinter) -> u32 {
+        self.aa_mode.samples(self.anti_alias, printer.size_x / printer.res_x.max(1) as f32, self.layer_height)
+    }
+}
+
+impl AntiAlias {
+    pub const ALL: [AntiAlias; 5] = [AntiAlias::Off, AntiAlias::Sharp, AntiAlias::Balanced, AntiAlias::Smooth, AntiAlias::Manual];
+    pub fn label(self) -> &'static str {
+        match self {
+            AntiAlias::Off => "Off",
+            AntiAlias::Sharp => "Sharp",
+            AntiAlias::Balanced => "Balanced",
+            AntiAlias::Smooth => "Smooth",
+            AntiAlias::Manual => "Manual",
+        }
+    }
+
+    /// Samples per pixel for a pixel `pixel` mm wide and layers `layer` mm tall. Pixels much
+    /// smaller than a layer already make fine steps and need less; pixels wider than a layer
+    /// show their steps more than the layers do and get more.
+    pub fn samples(self, manual: u32, pixel: f32, layer: f32) -> u32 {
+        let base = match self {
+            AntiAlias::Off => return 1,
+            AntiAlias::Manual => return manual.clamp(1, 8),
+            AntiAlias::Sharp => 2.0,
+            AntiAlias::Balanced => 4.0,
+            AntiAlias::Smooth => 8.0,
+        };
+        let steps = pixel / layer.max(0.001);
+        let k: f32 = if steps < 0.5 { 0.5 } else if steps > 1.0 { 2.0 } else { 1.0 };
+        // One of 1, 2, 4 or 8.
+        let n = (base * k).clamp(1.0, 8.0);
+        1 << (n.log2().round() as u32)
     }
 }
 
@@ -1529,7 +1584,17 @@ pub struct ResinProcess {
     /// The last stretch of the way down, close to the film, at `retract_speed2`. 0 is off.
     pub retract_height2: f32,
     pub retract_speed2: f32,
+    /// How edges are smoothed: worked out from the layer height and pixel size, or by hand
+    /// with `anti_alias`.
+    pub aa_mode: AntiAlias,
+    /// With `aa_mode` Manual: samples per pixel, 1 for none.
     pub anti_alias: u32,
+    /// How partly lit edge pixels are dimmed or brightened: rows of "grey in %, grey out %".
+    /// Empty leaves them as drawn.
+    pub grey_curve: String,
+    /// Spread the greys over neighbouring pixels so a screen with few grey levels still shows
+    /// the edge's shade on average.
+    pub dither: bool,
     /// Heights sampled inside each layer. 1 is off; more softens the steps on
     /// sloped surfaces by blending partly filled layers into grey.
     pub z_samples: u32,
@@ -1679,7 +1744,10 @@ impl Default for ResinProcess {
             retract_speed: 180.0,
             retract_height2: 0.0,
             retract_speed2: 60.0,
+            aa_mode: AntiAlias::Manual,
             anti_alias: 4,
+            grey_curve: String::new(),
+            dither: false,
             z_samples: 1,
             z_gamma: 1.0,
             z_floor: 0,

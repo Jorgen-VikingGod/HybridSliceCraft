@@ -164,7 +164,7 @@ fn settings(job: &ResinJob, m: &Machine) -> String {
         ("prev2_back_color", nums(&[0.07843, 0.10588, 0.16078])),
         ("prev2_image_size", ints(&m.preview2)),
         ("raster_segments_capacity", m.raster_segments.to_string()),
-        ("raster_antialiasing", p.anti_alias.clamp(1, 16).to_string()),
+        ("raster_antialiasing", p.aa_samples(pr).clamp(1, 16).to_string()),
         ("cloudprev_back_color", nums(&[0.93333, 0.94118, 0.96471])),
         ("cloudprev_imag_size", ints(&CLOUD_PREVIEW)),
     ]);

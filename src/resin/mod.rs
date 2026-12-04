@@ -112,7 +112,7 @@ fn spec_of(job: &ResinJob) -> RasterSpec {
         height: job.printer.res_y,
         size_x: job.printer.size_x,
         size_y: job.printer.size_y,
-        samples: job.process.anti_alias.clamp(1, 8),
+        samples: job.process.aa_samples(&job.printer),
         mirror_x: job.printer.mirror_x,
         mirror_y: job.printer.mirror_y,
     }
@@ -190,6 +190,85 @@ pub fn z_response(gamma: f32, floor_percent: u32) -> [u8; 256] {
     }
     t[255] = 255;
     t
+}
+
+/// The grey curve as a table from drawn grey to grey sent to the screen. Black and full white
+/// stay as they are. Empty text gives the table that changes nothing.
+pub fn grey_table(curve: &str) -> [u8; 256] {
+    let mut t = [0u8; 256];
+    for (c, out) in t.iter_mut().enumerate() {
+        *out = c as u8;
+    }
+    let mut pts: Vec<(f64, f64)> = crate::fdm::flow::rows(curve, 2).into_iter().map(|r| (r[0].clamp(0.0, 100.0), r[1].clamp(0.0, 100.0))).collect();
+    if pts.is_empty() {
+        return t;
+    }
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (c, out) in t.iter_mut().enumerate().take(255).skip(1) {
+        let v = crate::fdm::flow::along(&pts, c as f64 / 2.55) * 2.55;
+        *out = v.round().clamp(0.0, 255.0) as u8;
+    }
+    t
+}
+
+/// Shades a screen with `levels` greys can show, evenly spread from black to white.
+fn shade_of(v: f32, levels: u32) -> u8 {
+    let steps = (levels.clamp(2, 256) - 1) as f32;
+    ((v / 255.0 * steps).round() / steps * 255.0).round().clamp(0.0, 255.0) as u8
+}
+
+/// Puts the grey curve on every partly lit pixel, then, for a screen with fewer than 256
+/// greys, rounds each to a shade the screen has and passes the rounding on to the next grey
+/// pixels (error diffusion), so an edge keeps its shade on average.
+fn finish_greys(layers: Vec<LayerImage>, spec: &RasterSpec, table: &[u8; 256], levels: u32) -> Vec<LayerImage> {
+    let curve = table.iter().enumerate().any(|(c, v)| *v as usize != c);
+    let dither = levels < 256;
+    if !curve && !dither {
+        return layers;
+    }
+    let (w, h) = (spec.width as usize, spec.height as usize);
+    layers
+        .into_par_iter()
+        .map(|img| {
+            if img.lit <= 0.0 || !img.runs().any(|(v, _)| v != 0 && v != 255) {
+                return img;
+            }
+            let mut px = vec![0u8; w * h];
+            img.decode(&mut px);
+            if curve {
+                for v in px.iter_mut() {
+                    *v = table[*v as usize];
+                }
+            }
+            if dither {
+                // Error to pass on, for this row and the next.
+                let mut here = vec![0f32; w + 2];
+                let mut next = vec![0f32; w + 2];
+                for y in 0..h {
+                    let row = &mut px[y * w..(y + 1) * w];
+                    for x in 0..w {
+                        let v = row[x];
+                        if v == 0 || v == 255 {
+                            continue;
+                        }
+                        let want = (v as f32 + here[x + 1]).clamp(0.0, 255.0);
+                        let got = shade_of(want, levels);
+                        row[x] = got;
+                        let err = want - got as f32;
+                        here[x + 2] += err * 7.0 / 16.0;
+                        next[x] += err * 3.0 / 16.0;
+                        next[x + 1] += err * 5.0 / 16.0;
+                        next[x + 2] += err / 16.0;
+                    }
+                    std::mem::swap(&mut here, &mut next);
+                    next.fill(0.0);
+                }
+            }
+            let mut wr = raster::RleWriter::new(spec.width);
+            raster::encode_into(&mut wr, &px);
+            wr.finish()
+        })
+        .collect()
 }
 
 pub fn slice(job: &ResinJob, gpu: Option<&gpu::GpuRaster>, progress: &Progress) -> Result<ResinResult, String> {
@@ -348,6 +427,7 @@ pub fn slice(job: &ResinJob, gpu: Option<&gpu::GpuRaster>, progress: &Progress) 
     };
 
     lap("layers drawn");
+    let layers = finish_greys(layers, &spec, &grey_table(&p.grey_curve), if p.dither { job.printer.grey_levels } else { 256 });
     progress.set(0.92, "Checking for floating parts");
     let pixel_area = spec.pixel_area_mm2();
     // Layers go in small chunks, one chunk per task. Inside a chunk the row
@@ -681,6 +761,79 @@ mod tests {
             },
             name: "test".into(),
         }
+    }
+
+    #[test]
+    fn automatic_edge_smoothing_follows_pixel_and_layer() {
+        use crate::profiles::AntiAlias;
+        // 50 micron pixels.
+        assert_eq!(AntiAlias::Balanced.samples(1, 0.05, 0.05), 4);
+        assert_eq!(AntiAlias::Balanced.samples(1, 0.05, 0.2), 2, "tall layers: the pixel steps matter less");
+        assert_eq!(AntiAlias::Balanced.samples(1, 0.05, 0.02), 8, "thin layers: the pixel steps show more");
+        assert_eq!(AntiAlias::Sharp.samples(1, 0.05, 0.05), 2);
+        assert_eq!(AntiAlias::Smooth.samples(1, 0.05, 0.01), 8);
+        assert_eq!(AntiAlias::Off.samples(4, 0.05, 0.05), 1);
+        assert_eq!(AntiAlias::Manual.samples(3, 0.05, 0.05), 3);
+    }
+
+    fn cylinder_layers(tune: impl Fn(&mut ResinJob)) -> Vec<Vec<u8>> {
+        let m = crate::mesh::make_cylinder(10.0, 1.0, 96).transformed(&Mat4::from_translation(Vec3::new(60.0, 40.0, 0.0)));
+        let mut j = job(m, Mesh::default());
+        j.process.anti_alias = 4;
+        tune(&mut j);
+        let r = slice(&j, None, &Progress::default()).unwrap();
+        let spec = r.spec.unwrap();
+        r.layers
+            .iter()
+            .map(|l| {
+                let mut px = vec![0u8; (spec.width * spec.height) as usize];
+                l.decode(&mut px);
+                px
+            })
+            .collect()
+    }
+
+    #[test]
+    fn edge_greys_follow_the_grey_curve() {
+        let plain = cylinder_layers(|_| {});
+        let curve = "0, 0; 50, 80; 100, 100";
+        let bent = cylinder_layers(|j| j.process.grey_curve = curve.into());
+        let table = grey_table(curve);
+        assert_eq!((table[0], table[255]), (0, 255));
+        assert_eq!(table[128], (along_pct(128.0 / 2.55) * 2.55).round() as u8);
+        let mut greys = 0;
+        for (a, b) in plain[3].iter().zip(&bent[3]) {
+            assert_eq!(*b, table[*a as usize]);
+            if *a != 0 && *a != 255 {
+                greys += 1;
+                assert!(b >= a, "the curve only brightens here");
+            }
+        }
+        assert!(greys > 100, "a smoothed cylinder has grey edges ({greys})");
+        // Empty text changes nothing.
+        assert!(grey_table("").iter().enumerate().all(|(c, v)| *v as usize == c));
+    }
+
+    fn along_pct(x: f64) -> f64 {
+        crate::fdm::flow::along(&[(0.0, 0.0), (50.0, 80.0), (100.0, 100.0)], x)
+    }
+
+    #[test]
+    fn dithered_layers_use_only_the_screens_greys_and_keep_their_brightness() {
+        let plain = cylinder_layers(|_| {});
+        let dithered = cylinder_layers(|j| {
+            j.process.dither = true;
+            j.printer.grey_levels = 16;
+        });
+        let shades: Vec<u8> = (0..16).map(|k| (k as f32 * 17.0) as u8).collect();
+        let layer = &dithered[3];
+        assert!(layer.iter().all(|v| shades.contains(v)), "a grey the screen can't show");
+        let sum = |px: &[u8]| px.iter().map(|v| *v as f64).sum::<f64>();
+        let (a, b) = (sum(&plain[3]), sum(layer));
+        assert!((b - a).abs() / a < 0.002, "{a} against {b}");
+        // Off without dithering: nothing changes, even on a 16-grey screen.
+        let same = cylinder_layers(|j| j.printer.grey_levels = 16);
+        assert_eq!(same[3], plain[3]);
     }
 
     /// Run with: cargo test bench_layers -- --ignored --nocapture

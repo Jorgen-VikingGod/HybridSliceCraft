@@ -142,7 +142,7 @@ fn manifest(job: &ResinJob, res: &ResinResult) -> String {
         "resolution": [job.printer.res_x, job.printer.res_y],
         "size_mm": [job.printer.size_x, job.printer.size_y],
         "layer_height_mm": p.layer_height,
-        "anti_alias": p.anti_alias,
+        "anti_alias": p.aa_samples(&job.printer),
         "bottom_layers": p.bottom_layers,
         "exposure_s": m.exposure,
         "bottom_exposure_s": m.bottom_exposure,
