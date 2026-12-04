@@ -2779,3 +2779,81 @@ fn binary_gcode_holds_the_same_moves_and_the_pictures() {
     bad[n - 10] ^= 1;
     assert!(super::bgcode::decode(&bad).is_err());
 }
+
+/// Two 20 × 20 × 10 mm blocks, one filament each, `gap` mm apart along x.
+fn two_filament_blocks(gap: f32, tune: impl Fn(&mut FdmProcess)) -> FdmResult {
+    let cat = Catalogue::builtin();
+    let mut p = FdmProcess::default();
+    tune(&mut p);
+    let block = |x: f32| make_box(Vec3::new(20.0, 20.0, 10.0)).transformed(&Mat4::from_translation(Vec3::new(x, 60.0, 0.0)));
+    let mut j = job(block(60.0), p);
+    j.printer = cat.fdm_printers.iter().find(|p| p.extruders == 2).unwrap().clone();
+    j.filaments = vec![cat.filaments[0].clone(), cat.filaments[1].clone()];
+    j.objects.push(JobObject { name: "second".into(), mesh: block(80.0 + gap), extruder: 1, flow: 1.0, ..Default::default() });
+    slice(&j, &Progress::default()).unwrap()
+}
+
+#[test]
+fn purging_into_infill_and_support_takes_from_the_tower() {
+    let plain = two_filament_blocks(10.0, |_| {});
+    let into = two_filament_blocks(10.0, |p| p.purge_into_infill = true);
+    let tower = |r: &FdmResult| r.filament_by_feature[Feature::PrimeTower as usize];
+    let infill = |r: &FdmResult| r.filament_by_feature[Feature::SparseInfill as usize];
+    assert_eq!(plain.purge_saved, 0.0);
+    assert!(into.purge_saved > 0.0);
+    // The tower gets less; the infill is the same plastic, only printed earlier.
+    assert!(tower(&into) < tower(&plain) * 0.9, "{} against {}", tower(&into), tower(&plain));
+    assert!((infill(&into) - infill(&plain)).abs() <= infill(&plain) * 0.01);
+    // No change can give more than its purge, nor more than the infill printed after it.
+    let flush = FdmProcess::default().purge_volume;
+    assert!(into.purge_saved <= into.tool_changes as f32 * flush + 1e-3);
+    // After each change, the new filament's first line is infill, before the tower.
+    let mut checked = 0;
+    let printed: Vec<_> = into.segs.iter().filter(|s| s.feature != Feature::Travel as u32).collect();
+    for w in printed.windows(2) {
+        if w[1].tool != w[0].tool && w[1].layer > 5 && w[1].layer < 40 {
+            assert_eq!(w[1].feature, Feature::SparseInfill as u32, "layer {}", w[1].layer);
+            checked += 1;
+        }
+    }
+    assert!(checked > 5, "{checked}");
+    // Off, nothing moves: the plain print is the same as before the option existed.
+    let off = two_filament_blocks(10.0, |p| p.purge_into_support = false);
+    assert_eq!(off.gcode, plain.gcode);
+}
+
+#[test]
+fn a_tower_base_and_ribs_reach_past_the_tower() {
+    let plain = two_filament_blocks(10.0, |_| {});
+    let braced = two_filament_blocks(10.0, |p| {
+        p.tower_brim = 3.0;
+        p.tower_ribs = true;
+    });
+    let reach = |r: &FdmResult, layer: u32| -> (f32, f32) {
+        let pts: Vec<[f32; 3]> = r.segs.iter().filter(|s| s.feature == Feature::PrimeTower as u32 && s.layer == layer).flat_map(|s| [s.a, s.b]).collect();
+        let lo = pts.iter().fold(f32::MAX, |m, p| m.min(p[0]));
+        let hi = pts.iter().fold(f32::MIN, |m, p| m.max(p[0]));
+        (lo, hi)
+    };
+    let (p0, b0) = (reach(&plain, 0), reach(&braced, 0));
+    let w0 = p0.1 - p0.0;
+    // The base: about 3 mm more on each side of the first layer.
+    assert!((b0.1 - b0.0) - w0 > 5.0, "{} against {}", b0.1 - b0.0, w0);
+    // Higher up the base is gone but the fins stand out from the corners.
+    let (p5, b5) = (reach(&plain, 10), reach(&braced, 10));
+    assert!((b5.1 - b5.0) - (p5.1 - p5.0) > 2.0, "{:?} against {:?}", b5, p5);
+}
+
+#[test]
+fn interlocking_beams_reach_across_the_meeting_line() {
+    // Touching blocks: the first ends at x = 80 where the second starts.
+    let across = |r: &FdmResult, tool: u32| -> f32 {
+        r.segs.iter().filter(|s| s.tool == tool && s.layer > 5 && s.layer < 40 && s.feature != Feature::PrimeTower as u32 && s.feature != Feature::Skirt as u32 && s.feature != Feature::Travel as u32)
+            .map(|s| if tool == 0 { s.a[0].max(s.b[0]) - 80.0 } else { 80.0 - s.a[0].min(s.b[0]) })
+            .fold(f32::MIN, f32::max)
+    };
+    let plain = two_filament_blocks(0.0, |_| {});
+    let locked = two_filament_blocks(0.0, |p| p.interlock = true);
+    assert!(across(&plain, 0) < 0.3 && across(&plain, 1) < 0.3, "{} {}", across(&plain, 0), across(&plain, 1));
+    assert!(across(&locked, 0) > 1.0 && across(&locked, 1) > 1.0, "{} {}", across(&locked, 0), across(&locked, 1));
+}

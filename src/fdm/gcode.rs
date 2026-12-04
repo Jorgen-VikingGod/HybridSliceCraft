@@ -123,6 +123,10 @@ struct Tower {
     last_change_layer: i64,
     /// The most any change purges: a change of this size gets the densest purge lines.
     volume_max: f64,
+    /// Width of the extra loops round the first layer, mm.
+    base: f64,
+    /// Length of the corner fins, mm; 0 for none.
+    rib: f64,
 }
 
 impl Tower {
@@ -136,6 +140,24 @@ impl Tower {
         let ring = geom::rect(self.min, max);
         let wall = ExPath::closed(geom::path_to_mm(&ring), lw, Feature::PrimeTower);
         w.emit_path(&wall, z, h, 1.0, None);
+        if layer == 0 && self.base > 0.0 {
+            let loops = (self.base / s).ceil() as usize;
+            for k in 1..=loops {
+                let d = DVec2::splat(k as f64 * s);
+                let ring = geom::rect(self.min - d, max + d);
+                w.emit_path(&ExPath::closed(geom::path_to_mm(&ring), lw, Feature::PrimeTower), z, h, 1.0, None);
+            }
+        }
+        if self.rib > 0.0 {
+            // A fin out from each corner along its diagonal: two lines side by side.
+            for (corner, out) in [(self.min, DVec2::new(-1.0, -1.0)), (DVec2::new(max.x, self.min.y), DVec2::new(1.0, -1.0)), (max, DVec2::new(1.0, 1.0)), (DVec2::new(self.min.x, max.y), DVec2::new(-1.0, 1.0))] {
+                let dir = out.normalize();
+                let side = dir.perp() * s * 0.5;
+                let tip = corner + dir * self.rib;
+                let fin = vec![corner + side, tip + side, tip - side, corner - side];
+                w.emit_path(&ExPath::open(fin, lw, Feature::PrimeTower), z, h, 1.0, None);
+            }
+        }
         let spacing = match purge {
             Some(v) => s * (self.volume_max / v.max(1.0)).clamp(1.0, 5.0),
             None => s * 5.0,
@@ -228,7 +250,11 @@ fn place_tower(job: &FdmJob, plan: &Plan, tools: &[usize], warnings: &mut Vec<St
         enabled: multi && p.prime_tower && p.sequence == Sequence::ByLayer,
         last_change_layer,
         volume_max: p.flush_max(job.filaments.len()) as f64,
+        base: p.tower_brim.max(0.0) as f64,
+        rib: if p.tower_ribs { (width.min(depth) * 0.5).clamp(2.0, 10.0) } else { 0.0 },
     };
+    // The base and fins reach past the tower; keep them off the parts too.
+    let reach = 3.0 + tower.base.max(tower.rib * std::f64::consts::FRAC_1_SQRT_2);
     if tower.enabled {
         // Keep the tower off the parts by moving it when it would collide.
         let boxes: Vec<(DVec2, DVec2)> = job
@@ -241,14 +267,16 @@ fn place_tower(job: &FdmJob, plan: &Plan, tools: &[usize], warnings: &mut Vec<St
             .collect();
         let collides = |m: DVec2| {
             let mx = m + DVec2::new(width, depth);
-            boxes.iter().any(|(a, b)| m.x < b.x + 3.0 && mx.x > a.x - 3.0 && m.y < b.y + 3.0 && mx.y > a.y - 3.0)
+            boxes.iter().any(|(a, b)| m.x < b.x + reach && mx.x > a.x - reach && m.y < b.y + reach && mx.y > a.y - reach)
         };
         if collides(tower.min) {
+            // Clear of the bed's edge, base and fins included.
+            let e = 5.0 + (reach - 3.0);
             let free = [
-                DVec2::new(5.0, 5.0),
-                DVec2::new(printer.bed_x as f64 - width - 5.0, 5.0),
-                DVec2::new(5.0, printer.bed_y as f64 - depth - 5.0),
-                DVec2::new(printer.bed_x as f64 - width - 5.0, printer.bed_y as f64 - depth - 5.0),
+                DVec2::new(e, e),
+                DVec2::new(printer.bed_x as f64 - width - e, e),
+                DVec2::new(e, printer.bed_y as f64 - depth - e),
+                DVec2::new(printer.bed_x as f64 - width - e, printer.bed_y as f64 - depth - e),
             ]
             .into_iter()
             .find(|c| c.x >= 0.0 && c.y >= 0.0 && !collides(*c));
@@ -658,6 +686,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
             let spiral_active = plan.spiral_from.map(|s| li >= s).unwrap_or(false);
             let first_spiral = plan.spiral_from.map(|s| li == s).unwrap_or(false);
             for tool in tools_this.iter() {
+                let mut deferred: Option<f64> = None;
                 if *tool != w.tool {
                     w.retract();
                     let lifted = DVec3::new(w.pos.x, w.pos.y, z + (printer.z_hop as f64).max(0.2));
@@ -682,20 +711,53 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
                     w.tool_changes += 1;
                     w.wipe_trail.clear();
                     // Purge the old colour on the tower before printing.
-                    if tower.enabled {
+                    let flush = job.process.flush_between(from_tool, *tool, job.filaments.len()) as f64;
+                    if tower.enabled && (job.process.purge_into_infill || job.process.purge_into_support) {
+                        // The tower waits until support and infill have taken their part.
+                        deferred = Some(flush);
+                    } else if tower.enabled {
                         w.current_feature = None;
-                        tower.emit(&mut w, z, h, li, Some(job.process.flush_between(from_tool, *tool, job.filaments.len()) as f64));
+                        tower.emit(&mut w, z, h, li, Some(flush));
                         tower_done = true;
                     }
                 }
                 // Supports first, so the model lands on something.
+                let mut taken = 0.0;
                 for oi in objs {
                     let ol = &plan.objects[*oi][li];
                     for path in &ol.support {
                         if job.objects[*oi].tool_for(path.feature, last_tool) == *tool {
                             w.emit_path(path, z, h, 1.0, ol.comb_support.as_ref());
+                            if deferred.is_some() && job.process.purge_into_support && path.feature == Feature::Support {
+                                taken += super::path_volume(path, h);
+                            }
                         }
                     }
+                }
+                // Then this filament's sparse infill, which hides the old colour inside the part.
+                let infill_first = deferred.is_some() && job.process.purge_into_infill && !spiral_active;
+                if infill_first {
+                    for oi in objs {
+                        let obj = &job.objects[*oi];
+                        if obj.tool_for(Feature::SparseInfill, last_tool) != *tool {
+                            continue;
+                        }
+                        let flow = obj.flow as f64;
+                        for island in &plan.objects[*oi][li].islands {
+                            let fill: f64 = island.fill.iter().filter(|p| p.feature == Feature::SparseInfill).map(|p| super::path_volume(p, h) * flow).sum();
+                            if fill > 0.0 {
+                                w.emit_island(island, z, h, flow, &|f| f == Feature::SparseInfill);
+                                taken += fill;
+                            }
+                        }
+                    }
+                }
+                if let Some(flush) = deferred.take() {
+                    let rest = (flush - taken).max(0.0);
+                    w.result.purge_saved += (flush - rest) as f32;
+                    w.current_feature = None;
+                    tower.emit(&mut w, z, h, li, Some(rest));
+                    tower_done = true;
                 }
                 // Visit objects and their islands, nearest first. Each pass only
                 // prints what this tool is set to print.
@@ -753,7 +815,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
                         if !before.is_empty() {
                             w.moves.push(Mv::Raw(before));
                         }
-                        w.emit_island(island, z, h, flow, &|f| obj.tool_for(f, last_tool) == *tool);
+                        w.emit_island(island, z, h, flow, &|f| obj.tool_for(f, last_tool) == *tool && !(infill_first && f == Feature::SparseInfill));
                         if labelled {
                             let mut after = String::new();
                             object_marker(&mut after, printer.firmware, oi, &job.objects[oi].name, false);

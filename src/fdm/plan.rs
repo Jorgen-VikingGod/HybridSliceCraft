@@ -1151,6 +1151,51 @@ fn clip_to(path: ExPath, room: &EdgeIndex, out: &mut Vec<ExPath>) {
     }
 }
 
+/// Where pieces of two filaments touch, trade strips of the band along their meeting line:
+/// every other strip goes to the other piece, so beams of each reach `depth` mm into the
+/// other. The strips run along X for one beam's height and along Y for the next, so the
+/// beams of the two filaments lock into each other like a woodpile. The band stays a beam's
+/// width inside the outside surface, where it would show.
+fn interlock(slices: &mut [Vec<Region>], tools: &[usize], heights: &[f64], depth: f64, width: f64) {
+    let width = width.max(0.1);
+    let mut z = 0.0;
+    for (i, h) in heights.iter().enumerate() {
+        let band = ((z + h * 0.5) / width).floor() as i64;
+        z += h;
+        let along_x = band % 2 == 0;
+        for a in 0..slices.len() {
+            for b in a + 1..slices.len() {
+                if tools[a] == tools[b] || slices[a][i].is_empty() || slices[b][i].is_empty() {
+                    continue;
+                }
+                let (ra, rb) = (&slices[a][i], &slices[b][i]);
+                let near = |x: &Region, y: &Region| match (geom::bbox(x), geom::bbox(y)) {
+                    (Some((lo1, hi1)), Some((lo2, hi2))) => lo1.x <= hi2.x + depth && lo2.x <= hi1.x + depth && lo1.y <= hi2.y + depth && lo2.y <= hi1.y + depth,
+                    _ => false,
+                };
+                if !near(ra, rb) {
+                    continue;
+                }
+                let zone = geom::union2(&geom::inter(ra, &geom::offset(rb, depth)), &geom::inter(rb, &geom::offset(ra, depth)));
+                let zone = geom::inter(&zone, &geom::offset(&geom::union2(ra, rb), -width));
+                let Some((lo, hi)) = geom::bbox(&zone) else { continue };
+                // Strips on a grid fixed to the bed, so they line up from layer to layer.
+                let (mut even, mut odd): (Region, Region) = (Vec::new(), Vec::new());
+                let (from, to) = if along_x { (lo.y, hi.y) } else { (lo.x, hi.x) };
+                for j in (from / width).floor() as i64..=(to / width).ceil() as i64 {
+                    let (s0, s1) = (j as f64 * width, (j + 1) as f64 * width);
+                    let r = if along_x { geom::rect(DVec2::new(lo.x - 1.0, s0), DVec2::new(hi.x + 1.0, s1)) } else { geom::rect(DVec2::new(s0, lo.y - 1.0), DVec2::new(s1, hi.y + 1.0)) };
+                    if j.rem_euclid(2) == 0 { even.push(r) } else { odd.push(r) }
+                }
+                let new_a = geom::union2(&geom::diff(ra, &zone), &geom::inter(&zone, &even));
+                let new_b = geom::union2(&geom::diff(rb, &zone), &geom::inter(&zone, &odd));
+                slices[a][i] = new_a;
+                slices[b][i] = new_b;
+            }
+        }
+    }
+}
+
 pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     let t0 = std::time::Instant::now();
     let lap = |what: &str| super::lap(&t0, what);
@@ -1206,6 +1251,10 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     if std::env::var_os("HSC_TIMING").is_some() {
         let pts: usize = all_slices.iter().flat_map(|o| o.iter()).map(|r| r.iter().map(|p| p.len()).sum::<usize>()).sum();
         eprintln!("    layer outlines hold {pts} points in total");
+    }
+    if p.interlock && job.objects.len() > 1 {
+        let tools: Vec<usize> = job.objects.iter().map(|o| o.extruder).collect();
+        interlock(&mut all_slices, &tools, &heights, p.interlock_depth as f64, p.interlock_width as f64);
     }
     lap("model cut into layers");
     if stitched > 0 {
@@ -2002,6 +2051,51 @@ fn print_shadow(all_slices: &[Vec<Region>], all_support: &[Vec<SupportLayer>]) -
         all.extend(r);
     }
     geom::union(&all)
+}
+
+#[cfg(test)]
+mod interlock_tests {
+    use super::*;
+
+    #[test]
+    fn interlocking_beams_alternate_between_the_filaments() {
+        // Two 20 × 20 mm squares meeting at x = 20, one filament each, 0.2 mm layers.
+        let sq = |x0: f64| vec![geom::rect(DVec2::new(x0, 0.0), DVec2::new(x0 + 20.0, 20.0))];
+        let layers = 12;
+        let mut slices = vec![vec![sq(0.0); layers], vec![sq(20.0); layers]];
+        let heights = vec![0.2; layers];
+        interlock(&mut slices, &[0, 1], &heights, 2.0, 0.8);
+        for i in 0..layers {
+            let (a, b) = (&slices[0][i], &slices[1][i]);
+            // Nothing is lost or doubled.
+            assert!((geom::region_area(a) + geom::region_area(b) - 800.0).abs() < 1e-3, "layer {i}");
+            assert!(geom::region_area(&geom::inter(a, b)) < 1e-6);
+            // Each reaches into the other's side.
+            let (_, hi_a) = geom::bbox(a).unwrap();
+            let (lo_b, _) = geom::bbox(b).unwrap();
+            assert!(hi_a.x > 21.0 && hi_a.x <= 22.0 + 1e-3 && lo_b.x < 19.0 && lo_b.x >= 18.0 - 1e-3, "layer {i}: {} {}", hi_a.x, lo_b.x);
+        }
+        // Across the band, strips alternate: a point in one strip is the first filament's,
+        // in the next the second's (strips 0.8 mm wide on a grid from 0: even ones are the
+        // first filament's). Layers 0-3 run along X (strips stacked in Y), 4-7 along Y.
+        let owner = |i: usize, p: DVec2| if geom::EdgeIndex::new(&slices[0][i]).inside(p) { 0 } else { 1 };
+        assert_eq!(owner(0, DVec2::new(21.0, 5.2)), 0);
+        assert_eq!(owner(0, DVec2::new(21.0, 4.4)), 1);
+        assert_eq!(owner(0, DVec2::new(19.0, 5.2)), 0);
+        assert_eq!(owner(0, DVec2::new(19.0, 4.4)), 1);
+        // Along Y: strips stacked in X, so at one y the owner changes with x.
+        assert_eq!(owner(5, DVec2::new(18.8, 10.0)), 1);
+        assert_eq!(owner(5, DVec2::new(19.6, 10.0)), 0);
+        assert_eq!(owner(5, DVec2::new(20.4, 10.0)), 1);
+        assert_eq!(owner(5, DVec2::new(21.2, 10.0)), 0);
+        // Away from the meeting line, nothing changes.
+        assert_eq!(owner(0, DVec2::new(10.0, 5.2)), 0);
+        assert_eq!(owner(5, DVec2::new(30.0, 10.0)), 1);
+        // Same filament: left alone.
+        let mut same = vec![vec![sq(0.0); 2], vec![sq(20.0); 2]];
+        interlock(&mut same, &[0, 0], &[0.2, 0.2], 2.0, 0.8);
+        assert!((geom::region_area(&same[0][0]) - 400.0).abs() < 1e-6);
+    }
 }
 
 #[cfg(test)]

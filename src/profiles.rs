@@ -1094,6 +1094,21 @@ pub struct FdmProcess {
     /// as a square of mm³ values; empty uses `purge_volume` for every change.
     pub flush: Vec<f32>,
     pub sequence: Sequence,
+    /// Extra loops round the prime tower's first layer, out to this many mm, so it stands firm.
+    pub tower_brim: f32,
+    /// Fins on the prime tower's corners that brace it against the nozzle knocking it over.
+    pub tower_ribs: bool,
+    /// After a filament change, print the new filament's sparse infill first, so it takes up
+    /// part of the purge; the prime tower only gets what is left.
+    pub purge_into_infill: bool,
+    /// The same with support, which is thrown away after printing anyway.
+    pub purge_into_support: bool,
+    /// Where two filaments meet, let beams of each reach into the other, so the parts hold.
+    pub interlock: bool,
+    /// How far the beams reach into each side, in mm.
+    pub interlock_depth: f32,
+    /// How wide each beam is, in mm; it is about as tall as it is wide.
+    pub interlock_width: f32,
     // Retraction behaviour
     pub retract_min_travel: f32,
     pub avoid_crossing_walls: bool,
@@ -1275,6 +1290,13 @@ impl Default for FdmProcess {
             tower_y: 170.0,
             tower_width: 30.0,
             purge_volume: 45.0,
+            tower_brim: 0.0,
+            tower_ribs: false,
+            purge_into_infill: false,
+            purge_into_support: false,
+            interlock: false,
+            interlock_depth: 2.0,
+            interlock_width: 0.8,
             flush: Vec::new(),
             sequence: Sequence::ByLayer,
             retract_min_travel: 1.5,

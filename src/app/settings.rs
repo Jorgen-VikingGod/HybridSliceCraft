@@ -974,6 +974,13 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             flush_table(ui, r, p);
             r.num(ui, "Tower X", "", &mut p.tower_x, b.tower_x, 0.0..=1000.0, "mm", 0, true);
             r.num(ui, "Tower Y", "", &mut p.tower_y, b.tower_y, 0.0..=1000.0, "mm", 0, true);
+            r.num(ui, "Tower base", "Extra loops round the tower's first layer, out to this width, so it stands firm.", &mut p.tower_brim, b.tower_brim, 0.0..=20.0, "mm", 1, true);
+            r.flag(ui, "Tower ribs", "Fins on the tower's corners that brace a tall tower against the nozzle.", &mut p.tower_ribs, b.tower_ribs, true);
+            r.flag(ui, "Purge into infill", "After a change, print the new filament's infill first so it takes up part of the purge. Less goes on the tower; the infill inside the part gets a little of the old colour.", &mut p.purge_into_infill, b.purge_into_infill, false);
+            r.flag(ui, "Purge into support", "The same with support, which comes off after printing anyway.", &mut p.purge_into_support, b.purge_into_support, true);
+            r.flag(ui, "Interlocking beams", "Where two filaments meet, beams of each reach into the other, so the parts hold together. Good for materials that don't stick to each other.", &mut p.interlock, b.interlock, false);
+            r.num(ui, "Interlocking depth", "How far the beams reach into each side.", &mut p.interlock_depth, b.interlock_depth, 0.5..=10.0, "mm", 1, true);
+            r.num(ui, "Interlocking beam width", "How wide each beam is; it is about as tall as it is wide.", &mut p.interlock_width, b.interlock_width, 0.3..=5.0, "mm", 2, true);
             group(ui, r, "FLOW RATIOS");
             let tip = "Multiplies the extrusion of this kind of line, on top of the filament's flow. Use it to tune one kind of line without touching the others.";
             r.num(ui, "Outer wall flow", tip, &mut p.flow_outer, b.flow_outer, 0.5..=1.5, "", 3, true);

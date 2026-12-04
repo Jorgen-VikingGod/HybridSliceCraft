@@ -980,6 +980,17 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     set!(r, p.tower_width, "prime_tower_width", num);
     set!(r, p.tower_x, "wipe_tower_x", num);
     set!(r, p.tower_y, "wipe_tower_y", num);
+    set!(r, p.tower_brim, "prime_tower_brim_width", num);
+    if let Some(t) = r.text("wipe_tower_wall_type") {
+        p.tower_ribs = t == "rib";
+    }
+    set!(r, p.purge_into_infill, "flush_into_infill", flag);
+    set!(r, p.purge_into_support, "flush_into_support", flag);
+    set!(r, p.interlock, "interlocking_beam", flag);
+    set!(r, p.interlock_width, "interlocking_beam_width", num);
+    if let Some(n) = r.num("interlocking_depth") {
+        p.interlock_depth = n.max(1.0) * p.interlock_width;
+    }
     if let Some(s) = r.text("print_sequence") {
         p.sequence = if s == "by object" { Sequence::ByObject } else { Sequence::ByLayer };
     }
