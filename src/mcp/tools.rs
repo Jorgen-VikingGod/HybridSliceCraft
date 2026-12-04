@@ -650,7 +650,7 @@ pub fn slice_resin(state: &mut State, args: &Value) -> Result<Output, String> {
             let lift = if process.auto_lift { supports::auto_lift(&o.world_mesh(), &process) } else { process.lift_from_plate };
             o.drop_to_plate(lift);
             let world = o.world_mesh();
-            let points = supports::find_points(&world, &process);
+            let points = supports::find_points_with(&world, &process, &o.support_blocked());
             let inv = o.matrix().inverse();
             let normal_m = o.matrix().transpose();
             o.support_points = points
