@@ -1840,3 +1840,61 @@ fn object_labels_wrap_the_objects_own_moves() {
         }
     }
 }
+
+/// Plastic in a sliced job, in mm³, without the prime line.
+fn plastic(j: &mut FdmJob) -> (f64, FdmResult) {
+    j.printer.start_gcode = "G28".into();
+    j.printer.end_gcode = String::new();
+    let r = slice(j, &Progress::default()).unwrap();
+    let (e_mm, ..) = replay(&r.gcode);
+    let f = &j.filaments[0];
+    let area = std::f64::consts::PI * (f.diameter as f64).powi(2) / 4.0;
+    (e_mm * area / f.flow as f64, r)
+}
+
+fn rib(width: f32) -> FdmJob {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    p.elephant_foot = 0.0;
+    p.brim_width = 0.0;
+    job(centered(make_box(Vec3::new(width, 20.0, 5.0))), p)
+}
+
+#[test]
+fn variable_walls_fill_a_rib_too_thin_for_a_loop() {
+    // 0.6 mm is too narrow for a loop of 0.4 mm lines: one line as wide as the rib.
+    let volume = 0.6 * 20.0 * 5.0;
+    let mut j = rib(0.6);
+    j.process.wall_generator = WallGenerator::Variable;
+    let (v, r) = plastic(&mut j);
+    assert!((v - volume).abs() / volume < 0.15, "variable walls used {v:.1} mm³ for {volume} mm³");
+    let w = widths_of(&r, Feature::OuterWall);
+    assert!(!w.is_empty());
+    let nozzle = j.printer.nozzle as f32;
+    assert!(w.iter().all(|&w| w >= nozzle * 0.5 - 1e-3 && w <= 0.75), "{:?}", w.iter().fold((9f32, 0f32), |a, &w| (a.0.min(w), a.1.max(w))));
+    assert!(w.iter().any(|&w| (w - 0.6).abs() < 0.08), "no line near the rib's width");
+}
+
+#[test]
+fn variable_walls_fill_the_gap_between_loops() {
+    // 1.3 mm takes one loop with a gap between its sides; the gap gets a line of its width.
+    let volume = 1.3 * 20.0 * 5.0;
+    let mut j = rib(1.3);
+    j.process.wall_generator = WallGenerator::Variable;
+    let (v, _) = plastic(&mut j);
+    assert!((v - volume).abs() / volume < 0.1, "variable walls used {v:.1} mm³ for {volume} mm³");
+    // Classic folds a second loop into the same space and overfills it.
+    let (classic, _) = plastic(&mut rib(1.3));
+    assert!((v - volume).abs() < (classic - volume).abs(), "variable {v:.1}, classic {classic:.1}");
+}
+
+#[test]
+fn variable_walls_leave_a_thick_part_like_classic() {
+    // Where every loop fits there is nothing for the variable lines to do.
+    let mut a = job(centered(make_box(Vec3::splat(12.0))), FdmProcess::default());
+    let mut b = job(centered(make_box(Vec3::splat(12.0))), FdmProcess::default());
+    b.process.wall_generator = WallGenerator::Variable;
+    let (va, _) = plastic(&mut a);
+    let (vb, _) = plastic(&mut b);
+    assert!((va - vb).abs() / va < 0.02, "classic {va:.1}, variable {vb:.1}");
+}

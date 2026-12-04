@@ -7,6 +7,7 @@ pub mod infill;
 pub mod marks;
 pub mod painting;
 pub mod plan;
+pub mod skeleton;
 pub mod support;
 pub mod thumbnails;
 #[cfg(test)]

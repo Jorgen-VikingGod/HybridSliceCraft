@@ -152,6 +152,7 @@ If OrcaSlicer or Bambu Studio is installed on the computer, **Add printer from l
 - **Outer wall first**: better accuracy, slightly worse overhangs. **Inner-outer-inner walls**: first inner wall, then outer, then the rest (needs three or more); clean overhangs with good accuracy.
 - **One wall on top**: a single wall on islands open to the sky, for a smoother top. **Reverse wall direction**.
 - **Detect thin walls** prints features too narrow for a loop; **Fill gaps** fills narrow spaces between walls.
+- **Wall generator** chooses how walls are made. *Classic* prints every loop at one width. *Variable width* keeps loops where they fit and prints narrower places with lines as wide as the space: a thin rib, small lettering or the gap between two loops comes out solid, without a loop folded over itself. With variable width, **Narrowest line** (percent of the nozzle) leaves out anything narrower, **Width change length** sets how gently a line widens or narrows, and **Width change angle** keeps blunt corners from getting a short line of their own. With variable width, *Detect thin walls* and *Fill gaps* have no effect: the variable lines do both.
 
 **Hint:** a wall count is set for a whole model under *This model only → Own wall loops*, or for part of its height with [height ranges](#height-ranges).
 
