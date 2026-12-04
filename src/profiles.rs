@@ -1262,6 +1262,61 @@ pub struct ResinPrinter {
     pub max_lift_speed: f32,
     /// How many shades of grey the screen can show, from 2 (black and white) to 256.
     pub grey_levels: u32,
+    /// Which kind of `.ctb` file the printer reads.
+    pub ctb: CtbKind,
+    /// The vat tilts to peel each layer off the film, so the plate only rises one layer
+    /// between exposures. Files that carry the movement say so.
+    pub tilting_vat: bool,
+}
+
+/// The kinds of Chitubox `.ctb` file. Newer printers only read the encrypted kind.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CtbKind {
+    #[default]
+    V3,
+    V4,
+    V5,
+    V4Encrypted,
+    V5Encrypted,
+}
+
+impl CtbKind {
+    pub const ALL: [CtbKind; 5] = [CtbKind::V3, CtbKind::V4, CtbKind::V5, CtbKind::V4Encrypted, CtbKind::V5Encrypted];
+    pub fn label(self) -> &'static str {
+        match self {
+            CtbKind::V3 => "Version 3",
+            CtbKind::V4 => "Version 4",
+            CtbKind::V5 => "Version 5",
+            CtbKind::V4Encrypted => "Version 4, encrypted",
+            CtbKind::V5Encrypted => "Version 5, encrypted",
+        }
+    }
+    pub fn version(self) -> u32 {
+        match self {
+            CtbKind::V3 => 3,
+            CtbKind::V4 | CtbKind::V4Encrypted => 4,
+            CtbKind::V5 | CtbKind::V5Encrypted => 5,
+        }
+    }
+    pub fn encrypted(self) -> bool {
+        matches!(self, CtbKind::V4Encrypted | CtbKind::V5Encrypted)
+    }
+}
+
+impl ResinPrinter {
+    /// The movement a file should carry for a layer. With a tilting vat the plate rises
+    /// one layer in one go, and the tilt does the peeling.
+    pub fn file_move(&self, mut mv: LayerMove, layer_height: f32) -> LayerMove {
+        if self.tilting_vat {
+            mv.lift = layer_height;
+            mv.lift2 = 0.0;
+            mv.lift_speed2 = 0.0;
+            mv.retract = 0.0;
+            mv.retract2 = 0.0;
+            mv.retract_speed2 = 0.0;
+        }
+        mv
+    }
 }
 
 impl Default for ResinPrinter {
@@ -1279,6 +1334,8 @@ impl Default for ResinPrinter {
             mirror_y: false,
             max_lift_speed: 300.0,
             grey_levels: 256,
+            ctb: CtbKind::V3,
+            tilting_vat: false,
         }
     }
 }
@@ -2372,9 +2429,23 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
             height: h,
             mirror_x: mx,
             mirror_y: my,
+            ctb: newer_ctb(name),
+            tilting_vat: TILTING.contains(&name),
             ..Default::default()
         })
         .collect()
+}
+
+/// Printers that tilt the vat to peel a layer instead of lifting the plate far.
+const TILTING: [&str; 3] = ["Elegoo Saturn 4 Ultra 16K", "Elegoo Saturn 4 Ultra", "Elegoo Mars 5 Ultra"];
+
+/// The `.ctb` kind a printer's own slicer writes; older machines read version 3.
+fn newer_ctb(name: &str) -> CtbKind {
+    match name {
+        "Elegoo Saturn 3 Ultra" | "Elegoo Mars 4 Ultra" => CtbKind::V4Encrypted,
+        "Elegoo Saturn 4 Ultra 16K" | "Elegoo Saturn 4 Ultra" | "Elegoo Mars 5 Ultra" | "Elegoo Jupiter SE" => CtbKind::V5Encrypted,
+        _ => CtbKind::V3,
+    }
 }
 
 #[cfg(test)]

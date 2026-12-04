@@ -812,3 +812,13 @@ Open at the top	Oben offen	Ouvert en haut	Abierto por arriba
 Drain hole length	Länge der Ablauflöcher	Longueur des trous de vidange	Largo de los agujeros de drenaje
 Makes new holes oval: this long up the slope of the surface, and as wide as the hole size. 0 keeps them round.	Macht neue Löcher oval: so lang die Fläche hinauf und so breit wie die Lochgröße. 0 lässt sie rund.	Rend les nouveaux trous ovales : aussi longs dans la pente de la surface, et aussi larges que la taille du trou. 0 les garde ronds.	Hace ovalados los agujeros nuevos: así de largos subiendo por la superficie, y tan anchos como el tamaño del agujero. 0 los deja redondos.
 Model hollowed and left open on one face.	Modell ausgehöhlt und an einer Seite offen gelassen.	Modèle évidé et laissé ouvert sur une face.	Modelo vaciado y dejado abierto por una cara.
+CTB file	CTB-Datei	Fichier CTB	Archivo CTB
+Tilting vat	Kippende Wanne	Bac basculant	Cubeta basculante
+Version 3	Version 3	Version 3	Versión 3
+Version 4	Version 4	Version 4	Versión 4
+Version 5	Version 5	Version 5	Versión 5
+Version 4, encrypted	Version 4, verschlüsselt	Version 4, chiffrée	Versión 4, cifrada
+Version 5, encrypted	Version 5, verschlüsselt	Version 5, chiffrée	Versión 5, cifrada
+Which kind of .ctb file the printer reads. Newer printers only read the encrypted kind.	Welche Art von .ctb-Datei der Drucker liest. Neuere Drucker lesen nur die verschlüsselte Art.	Le type de fichier .ctb que lit l'imprimante. Les imprimantes récentes ne lisent que le type chiffré.	Qué tipo de archivo .ctb lee la impresora. Las impresoras más nuevas solo leen el tipo cifrado.
+The vat tilts to peel each layer, so the plate only rises one layer at a time. Printer files carry this movement.	Die Wanne kippt, um jede Schicht abzulösen, daher hebt sich die Platte nur um eine Schicht. Die Druckdateien enthalten diese Bewegung.	Le bac bascule pour décoller chaque couche, le plateau ne monte donc que d'une couche à la fois. Les fichiers d'impression contiennent ce mouvement.	La cubeta se inclina para despegar cada capa, así que la plataforma solo sube una capa cada vez. Los archivos de impresión llevan este movimiento.
+CTB (kind set on the printer, test print first)	CTB (Art beim Drucker eingestellt, erst Testdruck)	CTB (type réglé sur l'imprimante, faire d'abord un essai)	CTB (tipo según la impresora, haz antes una prueba)

@@ -32,7 +32,7 @@ impl ResinFormat {
         match self {
             ResinFormat::Sl1 => "SL1 (zip of layers + settings)",
             ResinFormat::PngZip => "PNG stack (zip)",
-            ResinFormat::Ctb => "CTB v3, unencrypted (test print first)",
+            ResinFormat::Ctb => "CTB (kind set on the printer, test print first)",
             ResinFormat::Goo => "GOO v3.0 (Elegoo, test print first)",
             ResinFormat::Anycubic => "Anycubic Photon Workshop (.pwmx and kin, test print first)",
             ResinFormat::NanoDlp => "NanoDLP plate (settings from the printer, test print first)",
@@ -308,15 +308,15 @@ const SLICER_SIZE: u32 = 80;
 const PREVIEW_HEADER: u32 = 32;
 const LAYER_HEADER: u32 = 36;
 
-struct Buf(Vec<u8>);
+pub(super) struct Buf(pub(super) Vec<u8>);
 impl Buf {
-    fn u32(&mut self, v: u32) {
+    pub(super) fn u32(&mut self, v: u32) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    fn f32(&mut self, v: f32) {
+    pub(super) fn f32(&mut self, v: f32) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    fn u16(&mut self, v: u16) {
+    pub(super) fn u16(&mut self, v: u16) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
 }
@@ -405,7 +405,7 @@ pub fn decode_rle7(data: &[u8], out: &mut [u8]) {
 }
 
 /// Small colour picture in the format's 15-bit layout, with every pixel written.
-fn ctb_preview(thumb: Option<&Thumbnail>, w: u32, h: u32) -> Vec<u8> {
+pub(super) fn ctb_preview(thumb: Option<&Thumbnail>, w: u32, h: u32) -> Vec<u8> {
     let mut out = Vec::with_capacity((w * h * 2) as usize);
     for y in 0..h {
         for x in 0..w {
@@ -426,6 +426,9 @@ fn ctb_preview(thumb: Option<&Thumbnail>, w: u32, h: u32) -> Vec<u8> {
 }
 
 fn write_ctb(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thumbnail>, progress: &Progress) -> Result<(), String> {
+    if job.printer.ctb != crate::profiles::CtbKind::V3 {
+        return super::ctb::write(path, job, res, thumb, progress);
+    }
     let spec = res.spec.ok_or("Slice the plate first.")?;
     let p = &job.process;
     let m = &job.material;
@@ -561,7 +564,7 @@ fn write_ctb(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::mesh::{make_box, Mesh};
     use crate::profiles::Catalogue;
@@ -709,7 +712,7 @@ mod tests {
     }
 
     /// A process with every rest and both parts of every move set to values that stand out.
-    fn two_stage_job() -> (ResinJob, ResinResult) {
+    pub(crate) fn two_stage_job() -> (ResinJob, ResinResult) {
         let (mut job, _) = result();
         let p = &mut job.process;
         p.bottom_layers = 2;

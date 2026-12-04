@@ -473,7 +473,7 @@ After slicing: the **Print** card shows **time, filament weight and length, cost
 
 # Resin (MSLA)
 
-Switch to **Resin** at the top. The program has presets for Elegoo and Anycubic printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), unencrypted CTB and several Anycubic types.
+Switch to **Resin** at the top. The program has presets for Elegoo and Anycubic printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), CTB (versions 3 to 5, plain or encrypted), GOO, NanoDLP and several Anycubic types.
 
 ![Resin workspace: a model on the plate and the cards on both sides](manual/images/resin-prepare.png)
 
@@ -592,7 +592,7 @@ The **cut view** slices the model open so you can look at supports, walls and th
 
 ## Saving the print
 
-**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB (unencrypted) or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). It also writes **NanoDLP** plates (`.nanodlp`): the numbered layer pictures with their areas, for printers run by NanoDLP. A NanoDLP plate carries no exposure or movement settings; NanoDLP prints it with the resin profile chosen on the printer. A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
+**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB, GOO or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). It also writes **NanoDLP** plates (`.nanodlp`): the numbered layer pictures with their areas, for printers run by NanoDLP. A NanoDLP plate carries no exposure or movement settings; NanoDLP prints it with the resin profile chosen on the printer. Which kind of **CTB** file comes out is set on the printer (**Edit** beside the printer, *CTB file*): version 3 for older machines, and version 4 or 5, plain or encrypted, for newer ones. Newer Elegoo printers such as the Saturn 3 Ultra, Saturn 4 Ultra, Mars 4 Ultra, Mars 5 Ultra and Jupiter SE only read the encrypted kind, and their presets choose it. Printers whose vat tilts to peel each layer (the Saturn 4 Ultra and Mars 5 Ultra presets) have *Tilting vat* turned on: the file then lifts the plate by one layer at a time and leaves the peeling to the tilt. A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
 
 ---
 
