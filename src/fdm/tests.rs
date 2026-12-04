@@ -2745,3 +2745,37 @@ fn layer_scripts_chamber_and_bed_mesh_follow_the_settings() {
     let s = res.total_time as u64;
     assert_eq!(res.file_name, format!("{}_PLA_{}h{:02}m", j.objects[0].name, s / 3600, s % 3600 / 60));
 }
+
+#[test]
+fn binary_gcode_holds_the_same_moves_and_the_pictures() {
+    let mut j = job(centered(make_box(Vec3::new(20.0, 20.0, 2.0))), FdmProcess::default());
+    j.printer.name = "Prusa MK4S".into();
+    j.thumbnails = vec![super::thumbnails::Thumbnail { width: 16, height: 16, format: super::thumbnails::ThumbFormat::Png, rgb: vec![90; 16 * 16 * 3] }];
+    let text = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(text.contains("; thumbnail begin 16x16"));
+    let file = super::bgcode::encode(&text);
+    let blocks = super::bgcode::decode(&file).unwrap();
+    // Metadata first, then the picture, then the G-code in order.
+    let kinds: Vec<u16> = blocks.iter().map(|b| b.0).collect();
+    assert_eq!(&kinds[..5], &[0, 3, 5, 4, 2]);
+    assert!(kinds[5..].iter().all(|&k| k == 1) && kinds.len() > 6, "{kinds:?}");
+    let printer = String::from_utf8(blocks[1].2.clone()).unwrap();
+    assert!(printer.contains("printer_model=MK4S\n"), "{printer}");
+    let picture = &blocks[2];
+    assert_eq!(picture.1, [0, 0, 16, 0, 16, 0]);
+    assert!(picture.2.starts_with(b"\x89PNG"));
+    let body: Vec<u8> = blocks.iter().filter(|b| b.0 == 1).flat_map(|b| b.2.clone()).collect();
+    let body = String::from_utf8(body).unwrap();
+    assert!(!body.contains("thumbnail"));
+    let moves = |s: &str| s.lines().filter(|l| l.starts_with("G1") || l.starts_with("G0")).map(String::from).collect::<Vec<_>>();
+    assert_eq!(moves(&body), moves(&text));
+    // Everything but the picture lines is kept, in order.
+    let kept = |s: &str| s.lines().filter(|l| *l != ";").map(String::from).collect::<Vec<_>>();
+    let without: String = text.lines().filter(|l| !l.starts_with("; ") || !l.trim_start_matches("; ").chars().all(|c| c.is_ascii_alphanumeric() || "+/=".contains(c)) || l.len() < 10).filter(|l| !l.contains("thumbnail")).map(|l| format!("{l}\n")).collect();
+    assert_eq!(kept(&body), kept(&without));
+    // A damaged block is caught by its check.
+    let mut bad = file.clone();
+    let n = bad.len();
+    bad[n - 10] ^= 1;
+    assert!(super::bgcode::decode(&bad).is_err());
+}

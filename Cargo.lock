@@ -2750,6 +2750,7 @@ dependencies = [
  "craft-ui",
  "craft-window",
  "craft-zip",
+ "crc32fast",
  "eframe",
  "egui",
  "egui-wgpu",
