@@ -328,8 +328,7 @@ pub fn slice(job: &ResinJob, gpu: Option<&gpu::GpuRaster>, progress: &Progress) 
         (pos, neg)
     };
 
-    // Z smoothing draws each layer several times at different heights, which
-    // the graphics card path doesn't do, so it uses the processor.
+    // Z smoothing draws each layer several times at different heights and blends them.
     let k = p.z_samples.clamp(1, 8) as usize;
     let sub = (k > 1).then(|| {
         let zs_sub: Vec<f64> = (0..n * k).map(|s| ((s / k) as f64 + ((s % k) as f64 + 0.5) / k as f64) * h).collect();
@@ -355,10 +354,6 @@ pub fn slice(job: &ResinJob, gpu: Option<&gpu::GpuRaster>, progress: &Progress) 
 
     let mut note = String::new();
     let use_gpu = match p.layer_engine {
-        _ if k > 1 => {
-            note = format!("Z smoothing with {k} samples per layer is drawn on the processor.");
-            None
-        }
         LayerEngine::Processor => None,
         LayerEngine::GraphicsCard => gpu.filter(|g| g.suits(&spec)),
         LayerEngine::Fastest => match gpu.filter(|g| g.suits(&spec)) {
@@ -383,10 +378,18 @@ pub fn slice(job: &ResinJob, gpu: Option<&gpu::GpuRaster>, progress: &Progress) 
                 return Err("Cancelled".into());
             }
             let end = (start + batch).min(n);
-            let prepared: Vec<(Vec<[f32; 4]>, Vec<[f32; 4]>)> = (start..end).into_par_iter().map(&segments_of).collect();
-            for (pos, neg) in &prepared {
-                let img = g.render(&mut state, pos, neg, &spec)?;
-                layers.push(img);
+            if k > 1 {
+                // Z smoothing: the card draws each layer at its k heights and blends them.
+                let prepared: Vec<Vec<(Vec<[f32; 4]>, Vec<[f32; 4]>)>> = (start..end).into_par_iter().map(|i| (0..k).map(|j| sub_segments(i, j)).collect()).collect();
+                for subs in &prepared {
+                    layers.push(g.render_blend(&mut state, subs, &spec, &table)?);
+                }
+            } else {
+                let prepared: Vec<(Vec<[f32; 4]>, Vec<[f32; 4]>)> = (start..end).into_par_iter().map(&segments_of).collect();
+                for (pos, neg) in &prepared {
+                    let img = g.render(&mut state, pos, neg, &spec)?;
+                    layers.push(img);
+                }
             }
             progress.set(0.04 + 0.86 * end as f32 / n as f32, "Drawing layers on the graphics card");
         }
@@ -836,6 +839,48 @@ mod tests {
         assert_eq!(same[3], plain[3]);
     }
 
+    #[test]
+    fn z_smoothing_on_the_card_matches_the_processor() {
+        let Some(g) = gpu::headless() else {
+            eprintln!("no real graphics card here; skipping");
+            return;
+        };
+        // A ball with a drain hole through it: curved tops and bottoms, and holes that cut.
+        let ball = crate::mesh::make_sphere(Vec3::new(30.0, 30.0, 6.0), 6.0, 64, 32);
+        let hole = crate::mesh::make_cylinder(1.0, 14.0, 24).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, -1.0)));
+        for (aa, z) in [(1u32, 4u32), (4, 4), (4, 3)] {
+            let mut j = job(ball.clone(), hole.clone());
+            j.process.anti_alias = aa;
+            j.process.z_samples = z;
+            j.process.z_gamma = 0.8;
+            j.process.layer_height = 0.1;
+            let cpu = slice(&j, None, &Progress::default()).unwrap();
+            j.process.layer_engine = LayerEngine::GraphicsCard;
+            let card = slice(&j, Some(&g), &Progress::default()).unwrap();
+            if !card.used_gpu {
+                eprintln!("the card can't draw {aa}x smoothing here; skipping");
+                continue;
+            }
+            let spec = cpu.spec.unwrap();
+            let size = (spec.width * spec.height) as usize;
+            let (mut a, mut b) = (vec![0u8; size], vec![0u8; size]);
+            let (mut grey, mut worse) = (0usize, 0usize);
+            for (la, lb) in cpu.layers.iter().zip(card.layers.iter()) {
+                la.decode(&mut a);
+                lb.decode(&mut b);
+                for (x, y) in a.iter().zip(&b) {
+                    grey += (*x != 0 && *x != 255) as usize;
+                    // The card and the processor may disagree whether an edge pixel's middle
+                    // is inside, which moves it by one height's share; nothing more.
+                    worse += ((*x as i32 - *y as i32).abs() > 255 / z as i32 + 2) as usize;
+                }
+            }
+            assert!(grey > 1000, "Z smoothing left greys ({grey})");
+            assert!((cpu.volume_ml - card.volume_ml).abs() / cpu.volume_ml < 0.01, "aa {aa}, z {z}: {} vs {} ml", cpu.volume_ml, card.volume_ml);
+            assert!(worse * 100 < grey, "aa {aa}, z {z}: {worse} of {grey} grey pixels differ by more than one height's share");
+        }
+    }
+
     /// Run with: cargo test bench_layers -- --ignored --nocapture
     #[test]
     #[ignore]
@@ -989,7 +1034,6 @@ mod tests {
         off.layers[50].decode(&mut a);
         on.layers[50].decode(&mut b);
         assert_eq!(a, b);
-        assert!(on.engine_note.contains("processor"));
     }
 
     #[test]
