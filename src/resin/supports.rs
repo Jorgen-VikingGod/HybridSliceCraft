@@ -3,7 +3,7 @@
 
 use crate::geom;
 use crate::mesh::{make_frustum, make_sphere, Bvh, Mesh};
-use crate::profiles::ResinProcess;
+use crate::profiles::{Bracing, ResinProcess};
 use glam::{DVec2, Vec2, Vec3};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -814,6 +814,12 @@ pub struct Structure {
     /// Surface spots left out because no clean path reached them; their
     /// neighbours hold that area.
     pub skipped: usize,
+    /// Brace rods between pillars, and struts propping a pillar from the side.
+    pub braces: usize,
+    pub kickstands: usize,
+    /// Tall pillars that full bracing could tie in neither two directions nor
+    /// with a kickstand.
+    pub unbraced: usize,
     /// The raft is the last part of `mesh`, from this triangle on; without a
     /// raft this is the number of triangles. The view draws it apart, so it
     /// can show see-through from below.
@@ -875,6 +881,12 @@ const MAX_BRANCHES: u32 = 5;
 /// as a share of its shaft, up to `MOST_THICKER`.
 const THICKER_PER_HEAD: f32 = 0.2;
 const MOST_THICKER: f32 = 1.6;
+/// Pillars at least this tall are braced.
+const BRACE_FROM: f32 = 10.0;
+/// How far apart two pillars may stand to be braced together.
+const BRACE_SPAN: (f32, f32) = (3.0, 18.0);
+/// Two ties count as different directions when they are more than 45° apart.
+const TWO_WAYS_COS: f32 = 0.7071;
 /// Steepest a head or branch may lean away from straight down.
 const MAX_LEAN_DEG: f32 = 45.0;
 
@@ -1164,38 +1176,117 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     }
 
     // Cross-bracing keeps tall pillars from swaying in the peel.
-    if p.brace {
-        let mut used = vec![0u8; pillars.len()];
-        for i in 0..pillars.len() {
-            if pillars[i].top - pillars[i].bottom < 10.0 {
-                continue;
+    let tall: Vec<bool> = pillars.iter().map(|pil| pil.top - pil.bottom >= BRACE_FROM).collect();
+    let mut kick_feet: Vec<(Vec2, f32)> = Vec::new();
+    let zigzag = |out: &mut Mesh, s: &mut Structure, i: usize, j: usize| -> bool {
+        let d = pillars[i].xy.distance(pillars[j].xy);
+        let top = pillars[i].top.min(pillars[j].top) - 2.0;
+        let mut z = pillars[i].bottom.max(pillars[j].bottom) + 4.0;
+        let mut left = true;
+        let mut built = false;
+        while z + d < top {
+            let (a, b) = if left { (i, j) } else { (j, i) };
+            let from = Vec3::new(pillars[a].xy.x, pillars[a].xy.y, z);
+            let to = Vec3::new(pillars[b].xy.x, pillars[b].xy.y, z + d);
+            let brace_r = pillars[i].neck.min(pillars[j].neck) * 0.7;
+            if clear(from, to, brace_r) {
+                out.append(&make_frustum(from, to, brace_r, brace_r, 8));
+                s.braces += 1;
+                built = true;
             }
-            let mut nearest: Option<(usize, f32)> = None;
-            for j in 0..pillars.len() {
-                if i == j || used[j] >= 2 {
+            z += d;
+            left = !left;
+        }
+        built
+    };
+    match p.bracing {
+        Bracing::Off => {}
+        Bracing::Light => {
+            let mut used = vec![0u8; pillars.len()];
+            for i in 0..pillars.len() {
+                if !tall[i] {
                     continue;
                 }
-                let d = pillars[i].xy.distance(pillars[j].xy);
-                if (3.0..18.0).contains(&d) && nearest.map(|n| d < n.1).unwrap_or(true) {
-                    nearest = Some((j, d));
+                let mut nearest: Option<(usize, f32)> = None;
+                for j in 0..pillars.len() {
+                    if i == j || used[j] >= 2 {
+                        continue;
+                    }
+                    let d = pillars[i].xy.distance(pillars[j].xy);
+                    if (BRACE_SPAN.0..BRACE_SPAN.1).contains(&d) && nearest.map(|n| d < n.1).unwrap_or(true) {
+                        nearest = Some((j, d));
+                    }
+                }
+                let Some((j, _)) = nearest else { continue };
+                used[i] += 1;
+                used[j] += 1;
+                zigzag(&mut out, &mut s, i, j);
+            }
+        }
+        Bracing::Full => {
+            // Each tall pillar picks its nearest neighbours in turn, skipping
+            // one that lies along a direction it is already tied in.
+            let mut ties: Vec<(usize, usize)> = Vec::new();
+            for i in (0..pillars.len()).filter(|&i| tall[i]) {
+                let mut near: Vec<(usize, f32)> = (0..pillars.len())
+                    .filter(|&j| j != i && pillars[j].top - pillars[j].bottom >= BRACE_FROM * 0.6)
+                    .map(|j| (j, pillars[i].xy.distance(pillars[j].xy)))
+                    .filter(|(_, d)| (BRACE_SPAN.0..BRACE_SPAN.1).contains(d))
+                    .collect();
+                near.sort_by(|a, b| a.1.total_cmp(&b.1));
+                let mut dirs: Vec<Vec2> = ties.iter().filter_map(|&(a, b)| if a == i { Some(b) } else if b == i { Some(a) } else { None }).map(|j| (pillars[j].xy - pillars[i].xy).normalize()).collect();
+                for (j, _) in near {
+                    if dirs.len() >= 2 {
+                        break;
+                    }
+                    let dir = (pillars[j].xy - pillars[i].xy).normalize();
+                    if ties.contains(&(i.min(j), i.max(j))) || dirs.iter().any(|d| d.dot(dir).abs() > TWO_WAYS_COS) {
+                        continue;
+                    }
+                    ties.push((i.min(j), i.max(j)));
+                    dirs.push(dir);
                 }
             }
-            let Some((j, d)) = nearest else { continue };
-            used[i] += 1;
-            used[j] += 1;
-            let top = pillars[i].top.min(pillars[j].top) - 2.0;
-            let mut z = pillars[i].bottom.max(pillars[j].bottom) + 4.0;
-            let mut left = true;
-            while z + d < top {
-                let (a, b) = if left { (i, j) } else { (j, i) };
-                let from = Vec3::new(pillars[a].xy.x, pillars[a].xy.y, z);
-                let to = Vec3::new(pillars[b].xy.x, pillars[b].xy.y, z + d);
-                let brace_r = pillars[i].neck.min(pillars[j].neck) * 0.7;
-                if clear(from, to, brace_r) {
-                    out.append(&make_frustum(from, to, brace_r, brace_r, 8));
+            let mut tied: Vec<Vec<Vec2>> = vec![Vec::new(); pillars.len()];
+            for (i, j) in ties {
+                if zigzag(&mut out, &mut s, i, j) {
+                    tied[i].push((pillars[j].xy - pillars[i].xy).normalize());
+                    tied[j].push((pillars[i].xy - pillars[j].xy).normalize());
                 }
-                z += d;
-                left = !left;
+            }
+            // A tall pillar not held in two directions gets a kickstand: a strut
+            // from half way up, leaning at 45° down to the plate, across the
+            // direction it is tied in.
+            for i in (0..pillars.len()).filter(|&i| tall[i]) {
+                let two_ways = tied[i].iter().any(|a| tied[i].iter().any(|b| a.dot(*b).abs() < TWO_WAYS_COS));
+                if two_ways {
+                    continue;
+                }
+                let pil = &pillars[i];
+                let height = (pil.top - pil.bottom) * 0.5;
+                let from = pil.xy.extend(pil.bottom + height);
+                let strut_r = pil.neck * 0.8;
+                let across = tied[i].first().map(|d| d.perp());
+                let mut ways: Vec<Vec2> = (0..12).map(|k| Vec2::from_angle(k as f32 / 12.0 * std::f32::consts::TAU)).collect();
+                if let Some(a) = across {
+                    ways.sort_by(|x, y| y.dot(a).abs().total_cmp(&x.dot(a).abs()));
+                }
+                let found = ways.into_iter().find_map(|w| {
+                    let foot = (pil.xy + w * height).extend(pil.bottom);
+                    (clear(from, foot + Vec3::Z * strut_r, strut_r) && drops_clear(foot + Vec3::Z * (strut_r * 2.0), strut_r)).then_some(foot)
+                });
+                match found {
+                    Some(foot) => {
+                        out.append(&make_frustum(from, foot, strut_r, strut_r * 1.5, sides));
+                        out.append(&make_sphere(from, strut_r, sides, 5));
+                        if !p.raft {
+                            out.append(&make_frustum(foot, foot + Vec3::Z * 0.8, pil.base * 0.7, strut_r * 1.5, 14));
+                        }
+                        kick_feet.push((foot.truncate(), strut_r * 1.5));
+                        s.kickstands += 1;
+                    }
+                    None => s.unbraced += 1,
+                }
             }
         }
     }
@@ -1205,7 +1296,9 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     if p.raft && !pillars.is_empty() {
         let feet: Vec<(DVec2, f64)> = pillars
             .iter()
-            .map(|pil| (DVec2::new(pil.xy.x as f64, pil.xy.y as f64), (pil.radius + p.raft_margin) as f64))
+            .map(|pil| (pil.xy, pil.radius))
+            .chain(kick_feet.iter().copied())
+            .map(|(xy, r)| (DVec2::new(xy.x as f64, xy.y as f64), (r + p.raft_margin) as f64))
             .collect();
         out.append(&build_raft(&feet, (p.base_diameter * 0.5) as f64, &on_the_plate(model, p.raft_height + CLEARANCE), p));
     }
@@ -1950,6 +2043,36 @@ mod tests {
             let inside = s.mesh.v[..].iter().filter(|v| points.iter().all(|t| t.pos.distance(**v) > p.tip_length * 0.6) && solid_at(&bvh, **v, bottom)).count();
             assert_eq!(inside, 0, "{inside} support corners inside the model");
         }
+    }
+
+    #[test]
+    fn full_bracing_holds_every_tall_pillar_two_ways_or_props_it() {
+        use crate::profiles::Bracing;
+        let full = ResinProcess { bracing: Bracing::Full, ..proc() };
+        let light = ResinProcess { bracing: Bracing::Light, ..proc() };
+        // A plate held 25 mm up: many tall pillars side by side.
+        let plate = make_box(Vec3::new(30.0, 30.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, 25.0)));
+        let points = find_points(&plate, &full);
+        let f = build_structure(&points, &plate, &full);
+        let l = build_structure(&points, &plate, &light);
+        assert!(f.pillars > 4 && f.braces > l.braces, "{} braces full, {} light", f.braces, l.braces);
+        assert_eq!(f.unbraced, 0);
+        // A small ball high up has one pillar with nothing to tie it to: it gets a kickstand.
+        let ball = make_sphere(Vec3::new(40.0, 40.0, 30.0), 1.5, 24, 12);
+        let points = find_points(&ball, &ResinProcess { island_ring_count: 0, ..full.clone() });
+        let b = build_structure(&points, &ball, &full);
+        assert_eq!((b.pillars, b.kickstands, b.unbraced), (1, 1, 0), "{} pillars", b.pillars);
+        // Off means none at all.
+        let off = build_structure(&points, &ball, &ResinProcess { bracing: Bracing::Off, ..full.clone() });
+        assert_eq!((off.braces, off.kickstands), (0, 0));
+        // Braces and struts keep out of the model: a figure, braced in full.
+        let m = figure();
+        let points = find_points(&m, &full);
+        let s = build_structure(&points, &m, &full);
+        let bvh = Bvh::new(&m);
+        let bottom = m.bounds().0.z;
+        let inside = s.mesh.v.iter().filter(|v| points.iter().all(|t| t.pos.distance(**v) > full.tip_length * 0.6) && solid_at(&bvh, **v, bottom)).count();
+        assert_eq!(inside, 0);
     }
 
     #[test]

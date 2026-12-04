@@ -1005,7 +1005,7 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Pillar diameter", "", &mut p.pillar_diameter, b.pillar_diameter, 0.4..=6.0, "mm", 1, false);
             r.num(ui, "Base diameter", "", &mut p.base_diameter, b.base_diameter, 1.0..=15.0, "mm", 1, true);
             r.num(ui, "Join pillars within", "Nearby supports share a pillar, like a tree.", &mut p.branch_merge, b.branch_merge, 0.0..=30.0, "mm", 1, true);
-            r.flag(ui, "Cross-bracing", "Links tall pillars so they don't sway.", &mut p.brace, b.brace, false);
+            r.pick(ui, "Cross-bracing", "Ties tall pillars together so they don't sway: each to its nearest neighbour, or each in two directions, with a kickstand for a pillar that can't be tied both ways.", &mut p.bracing, b.bracing, &crate::profiles::Bracing::ALL, crate::profiles::Bracing::label, false);
             r.flag(ui, "Allow on the model", "Let a support stand on the model, only where a part would otherwise fall off and nothing else can reach it.", &mut p.supports_on_model, b.supports_on_model, true);
             group(ui, r, "RAFT");
             r.flag(ui, "Raft", "A flat base tying all pillars together on the plate.", &mut p.raft, b.raft, false);

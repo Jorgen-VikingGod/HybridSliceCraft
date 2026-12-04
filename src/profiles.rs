@@ -1053,6 +1053,45 @@ pub enum LayerEngine {
     Processor,
 }
 
+/// How tall resin support pillars are tied together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Default)]
+pub enum Bracing {
+    Off,
+    /// Each tall pillar tied to its nearest neighbour.
+    #[default]
+    Light,
+    /// Each tall pillar tied in two directions, or given a kickstand.
+    Full,
+}
+
+impl Bracing {
+    pub const ALL: [Bracing; 3] = [Bracing::Off, Bracing::Light, Bracing::Full];
+    pub fn label(self) -> &'static str {
+        match self {
+            Bracing::Off => "Off",
+            Bracing::Light => "One neighbour",
+            Bracing::Full => "Two directions",
+        }
+    }
+}
+
+// Older versions saved bracing as on or off.
+impl<'de> Deserialize<'de> for Bracing {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Saved {
+            Flag(bool),
+            Name(String),
+        }
+        Ok(match Saved::deserialize(d)? {
+            Saved::Flag(false) => Bracing::Off,
+            Saved::Flag(true) => Bracing::Light,
+            Saved::Name(n) => Bracing::ALL.into_iter().find(|b| format!("{b:?}") == n).unwrap_or_default(),
+        })
+    }
+}
+
 impl LayerEngine {
     pub const ALL: [LayerEngine; 3] = [LayerEngine::Fastest, LayerEngine::GraphicsCard, LayerEngine::Processor];
     pub fn label(self) -> &'static str {
@@ -1132,7 +1171,8 @@ pub struct ResinProcess {
     pub branch_merge: f32,
     /// Allow supports to stand on the model when nothing else can hold a part.
     pub supports_on_model: bool,
-    pub brace: bool,
+    #[serde(alias = "brace")]
+    pub bracing: Bracing,
     pub raft: bool,
     pub raft_height: f32,
     pub raft_margin: f32,
@@ -1260,7 +1300,7 @@ impl Default for ResinProcess {
             stabilizer_height: 10.0,
             branch_merge: 8.0,
             supports_on_model: true,
-            brace: true,
+            bracing: Bracing::Light,
             raft: true,
             raft_height: 1.0,
             raft_margin: 2.5,
@@ -1818,6 +1858,17 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
 #[cfg(test)]
 mod brand_tests {
     use super::*;
+
+    #[test]
+    fn bracing_saved_as_on_or_off_still_loads() {
+        let load = |json: &str| serde_json::from_str::<ResinProcess>(json).unwrap().bracing;
+        assert_eq!(load(r#"{"brace": false}"#), Bracing::Off);
+        assert_eq!(load(r#"{"brace": true}"#), Bracing::Light);
+        assert_eq!(load(r#"{"bracing": "Full"}"#), Bracing::Full);
+        assert_eq!(load("{}"), Bracing::Light);
+        let saved = serde_json::to_string(&ResinProcess { bracing: Bracing::Full, ..Default::default() }).unwrap();
+        assert_eq!(serde_json::from_str::<ResinProcess>(&saved).unwrap().bracing, Bracing::Full);
+    }
 
     #[test]
     fn brand_printers_are_sane_and_unique() {
