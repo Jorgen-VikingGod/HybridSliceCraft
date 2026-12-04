@@ -15,6 +15,11 @@ served as the description of the Anycubic file formats (the binary Photon Worksh
 newer zip-based types) and as the source of the screen sizes, resolutions and file types of the
 built-in Elegoo and Anycubic resin printers. The code that writes those files is our own.
 
+The Open Resin Alliance's CTB plugin for DragonFruit
+(https://github.com/Open-Resin-Alliance/df-plugin-ctb, MIT License, Copyright (c) 2026 Open Resin
+Alliance) is the source of the layout of the version 4 and 5 .ctb files we write, plain and
+encrypted, including the key those files use and the layer scrambling of version 5.
+
 NanoDLP's file format description (https://github.com/nanodlp/docs, manual/format.md, BSD 2-Clause
 License, Copyright (c) 2021, nanoDLP) is the source of the layout of the .nanodlp files we write.
 

@@ -66,6 +66,10 @@ truck-stepio = "0.3"
 truck-meshalgo = { version = "0.4", default-features = false, features = ["analyzers", "filters", "tessellation"] }
 truck-topology = "0.6"
 ruststep = "0.4"
+# Encrypted CTB files (RustCrypto, MIT OR Apache-2.0): AES-256-CBC and the SHA-256 signature.
+aes = "0.8"
+cbc = "0.1"
+sha2 = "0.10"
 
 # Shared Craft libraries (MIT OR Apache-2.0), pinned to one commit of
 # https://github.com/storytold/craft-libs. Update every pin together, and keep the

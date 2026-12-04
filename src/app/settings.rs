@@ -1344,6 +1344,16 @@ fn resin_printer_editor(ui: &mut egui::Ui, p: &mut ResinPrinter) {
         line(ui, "Grey levels", |ui| {
             ui.add(egui::DragValue::new(&mut p.grey_levels).range(2..=256));
         });
+        line(ui, "CTB file", |ui| {
+            egui::ComboBox::from_id_salt("ctb_kind").selected_text(crate::i18n::tr(p.ctb.label())).show_ui(ui, |ui| {
+                for k in crate::profiles::CtbKind::ALL {
+                    ui.selectable_value(&mut p.ctb, k, crate::i18n::tr(k.label()));
+                }
+            }).response.on_hover_text(crate::i18n::tr("Which kind of .ctb file the printer reads. Newer printers only read the encrypted kind."));
+        });
+        line(ui, "Tilting vat", |ui| {
+            ui.checkbox(&mut p.tilting_vat, "").on_hover_text(crate::i18n::tr("The vat tilts to peel each layer, so the plate only rises one layer at a time. Printer files carry this movement."));
+        });
     });
     let px = p.size_x / p.res_x.max(1) as f32 * 1000.0;
     ui.add_space(4.0);
