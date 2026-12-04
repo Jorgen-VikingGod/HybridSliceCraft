@@ -1044,19 +1044,48 @@ impl App {
         });
     }
 
+    /// Send the sliced print to the printer set in the send dialog: G-code for a filament
+    /// printer (binary when the printer takes it), the print file for a resin printer.
     pub fn send_to_printer(&mut self, ctx: &egui::Context) {
+        let stem = super::dialogs::file_stem(&self.default_name());
+        if self.resin() {
+            let (Some(res), Some(job)) = (self.resin_result.clone(), self.resin_job.clone()) else {
+                self.toast(ctx, ToastKind::Info, crate::i18n::tr("Slice the plate first."));
+                return;
+            };
+            let p = &self.resin_printer;
+            let (host, key, kind, format, tint) = (p.host.clone(), p.host_key.clone(), p.host_kind, self.resin_format, self.resin_mat.color);
+            let name = format!("{stem}.{}", format.extension_for(p));
+            self.spawn_job("Sending to the printer", move |progress| {
+                // The formats write to a file; send what they wrote.
+                let tmp = std::env::temp_dir().join(format!("hybridslicecraft-send-{}-{name}", std::process::id()));
+                let thumb = project::render_thumbnail(&[job.solid.clone()], 400, 300, tint);
+                let written = export::export(&tmp, format, &job, &res, Some(&thumb), progress).and_then(|_| std::fs::read(&tmp).map_err(|e| e.to_string()));
+                let _ = std::fs::remove_file(&tmp);
+                progress.set(0.95, "Sending to the printer");
+                let message = project::send_to_printer(kind, &host, &key, &name, &written?)?;
+                Ok(JobOutcome::Saved(message))
+            });
+            return;
+        }
         let Some(res) = self.fdm_result.clone() else {
             self.toast(ctx, ToastKind::Info, crate::i18n::tr("Slice the plate first."));
             return;
         };
-        let host = self.fdm_printer.host.clone();
-        let key = self.fdm_printer.host_key.clone();
-        let kind = self.fdm_printer.host_kind;
-        let name = format!("{}.gcode", self.default_name());
+        let p = &self.fdm_printer;
+        let (host, key, kind) = (p.host.clone(), p.host_key.clone(), p.host_kind);
+        let stem = if res.file_name.is_empty() { stem } else { super::dialogs::file_stem(&res.file_name) };
+        let name = format!("{stem}.{}", if p.binary_gcode { "bgcode" } else { "gcode" });
         self.spawn_job("Sending to the printer", move |_| {
-            let message = project::send_to_printer(kind, &host, &key, &name, res.gcode.as_bytes())?;
+            let bytes = crate::fdm::file_bytes(&res.gcode, std::path::Path::new(&name));
+            let message = project::send_to_printer(kind, &host, &key, &name, &bytes)?;
             Ok(JobOutcome::Saved(message))
         });
+    }
+
+    /// Ask the local network for printers; the answers fill the send dialog's list.
+    pub fn find_printers(&mut self) {
+        self.spawn_job("Looking for printers", move |_| Ok(JobOutcome::Found(crate::network::find(std::time::Duration::from_secs(3))?)));
     }
 
     /// Save the plate, or only the selected models, as one STL file.

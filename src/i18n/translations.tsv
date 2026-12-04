@@ -304,7 +304,6 @@ WALLS	WÄNDE	PAROIS	PAREDES
 WORTH CHECKING	PRÜFENSWERT	À VÉRIFIER	A REVISAR
 Wall loops	Wandlinien	Parois	Perímetros
 Wall thickness	Wandstärke	Épaisseur des parois	Grosor de pared
-Works with OctoPrint, Klipper with Moonraker, PrusaLink and Duet, over a plain http address.	Funktioniert mit OctoPrint, Klipper mit Moonraker, PrusaLink und Duet, über eine einfache http-Adresse.	Fonctionne avec OctoPrint, Klipper avec Moonraker, PrusaLink et Duet, via une simple adresse http.	Funciona con OctoPrint, Klipper con Moonraker, PrusaLink y Duet, mediante una dirección http simple.
 Follow system	System folgen	Suivre le système	Seguir el sistema
 Dark theme	Dunkles Design	Thème sombre	Tema oscuro
 Light theme	Helles Design	Thème clair	Tema claro
@@ -839,3 +838,11 @@ After layer change script	Skript nach dem Schichtwechsel	Script après le change
 Sent at every layer change, once the nozzle is at the new height. Can use {layer_num} and {layer_z}.	Wird bei jedem Schichtwechsel gesendet, sobald die Düse auf der neuen Höhe ist. Kann {layer_num} und {layer_z} verwenden.	Envoyé à chaque changement de couche, une fois la buse à la nouvelle hauteur. Peut utiliser {layer_num} et {layer_z}.	Se envía en cada cambio de capa, cuando la boquilla ya está a la nueva altura. Puede usar {layer_num} y {layer_z}.
 Binary G-code	Binärer G-Code	G-code binaire	G-code binario
 Save .bgcode files, as Prusa's newer printers read them.	.bgcode-Dateien speichern, wie sie Prusas neuere Drucker lesen.	Enregistrer des fichiers .bgcode, comme les lisent les imprimantes Prusa récentes.	Guardar archivos .bgcode, como los leen las impresoras Prusa más nuevas.
+Works with OctoPrint, Klipper with Moonraker, Creality's Klipper printers, PrusaLink, Duet and Flashforge, over http or https.	Funktioniert mit OctoPrint, Klipper mit Moonraker, Crealitys Klipper-Druckern, PrusaLink, Duet und Flashforge, über http oder https.	Fonctionne avec OctoPrint, Klipper avec Moonraker, les imprimantes Klipper de Creality, PrusaLink, Duet et Flashforge, en http ou https.	Funciona con OctoPrint, Klipper con Moonraker, las impresoras Klipper de Creality, PrusaLink, Duet y Flashforge, por http o https.
+Works with Elegoo's resin printers on Wi-Fi and with PrusaLink, over http or https.	Funktioniert mit Elegoos Resin-Druckern im WLAN und mit PrusaLink, über http oder https.	Fonctionne avec les imprimantes résine Elegoo en Wi-Fi et avec PrusaLink, en http ou https.	Funciona con las impresoras de resina de Elegoo por wifi y con PrusaLink, por http o https.
+Find printers	Drucker suchen	Chercher des imprimantes	Buscar impresoras
+Asks the local network which printers are there. Printers that don't announce themselves won't show up: type their address instead.	Fragt im lokalen Netz, welche Drucker da sind. Drucker, die sich nicht melden, erscheinen nicht: Gib dann ihre Adresse ein.	Demande au réseau local quelles imprimantes s'y trouvent. Celles qui ne s'annoncent pas n'apparaissent pas : tapez alors leur adresse.	Pregunta a la red local qué impresoras hay. Las que no se anuncian no aparecen: escribe entonces su dirección.
+None found.	Keine gefunden.	Aucune trouvée.	No se encontró ninguna.
+Pick one	Einen wählen	En choisir une	Elige una
+Serial and code	Seriennummer und Code	Numéro de série et code	Número de serie y código
+No printers answered. Type the address instead.	Kein Drucker hat geantwortet. Gib die Adresse ein.	Aucune imprimante n'a répondu. Tapez son adresse.	Ninguna impresora respondió. Escribe la dirección.

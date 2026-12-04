@@ -471,7 +471,8 @@ After slicing: the **Print** card shows **time, filament weight and length, cost
 ![Send to a network printer](manual/images/fdm-send.png)
 
 - **Save G-code** (Ctrl+E) writes the file for an SD card or USB stick.
-- **Send to printer…** (also *File → Send to network printer…*) uploads over your network to **OctoPrint, Moonraker (Klipper), PrusaLink or Duet**. Choose the printer type, type its **Address** (`http://192.168.1.50`) and the **API key** if it needs one. Plain `http://` addresses only.
+- **Send to printer…** (also *File → Send to network printer…*) uploads over your network, over `http://` or `https://`. For filament: **OctoPrint, Moonraker (Klipper), Creality's Klipper printers (K1, K2, Ender-3 V3), PrusaLink, Duet or Flashforge** (Adventurer 5M, AD5X in LAN mode). For resin: **Elegoo's printers on Wi-Fi** and **PrusaLink** (SL1, SL1S); the file goes in the format chosen for saving. Choose the printer type, type its **Address** (`http://192.168.1.50`) and the **API key** if it needs one. Leave out the port and the usual one for the type is used (7125 for Creality, 8898 for Flashforge, 3030 for Elegoo). A Flashforge printer wants its serial number and check code from its screen, written as `SERIAL:CODE`. With *Binary G-code* on, the printer gets a `.bgcode` file.
+- **Find printers** asks the local network which printers are there (printers that announce themselves, such as OctoPrint, Moonraker, PrusaLink and Elegoo's resin printers) and lists them to pick from. A printer that doesn't answer can still be reached by typing its address. An `https://` address needs a certificate this computer trusts.
 - **Save project** (Ctrl+S) keeps plates, models, paint, mixes, settings and layer actions in one file you can reopen later.
 
 ---

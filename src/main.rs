@@ -16,6 +16,7 @@ mod i18n;
 mod mcp;
 mod mesh;
 mod mixing;
+mod network;
 mod paint;
 mod prefs;
 mod profiles;

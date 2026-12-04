@@ -430,6 +430,8 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
         p.host_kind = match t.as_str() {
             "prusalink" | "prusaconnect" => HostKind::PrusaLink,
             "duet" => HostKind::Duet,
+            "flashforge" => HostKind::Flashforge,
+            "crealityprint" => HostKind::Creality,
             _ => HostKind::OctoPrint,
         };
     }

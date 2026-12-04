@@ -450,25 +450,63 @@ impl App {
         self.show_note = open;
 
         let mut open = self.show_send;
-        let ready = self.fdm_result.is_some() && self.job.is_none();
-        let sliced = self.fdm_result.is_some();
+        let resin = self.resin();
+        let sliced = if resin { self.resin_result.is_some() } else { self.fdm_result.is_some() };
+        let ready = sliced && self.job.is_none();
+        let searching = self.job.is_some();
+        let mut find = false;
         let buttons = vec![button("Send the sliced print", DialogRole::Accept, ready)];
-        let answer = dialog(ui, "Send to network printer", &mut open, 420.0, buttons, |ui| {
-            ui.label(crate::i18n::tr("Works with OctoPrint, Klipper with Moonraker, PrusaLink and Duet, over a plain http address."));
+        let found = &self.found_printers;
+        let (kinds, host_kind, host, host_key): (&[crate::profiles::HostKind], _, _, _) = if resin {
+            let p = &mut self.resin_printer;
+            (&crate::profiles::HostKind::RESIN, &mut p.host_kind, &mut p.host, &mut p.host_key)
+        } else {
+            let p = &mut self.fdm_printer;
+            (&crate::profiles::HostKind::FDM, &mut p.host_kind, &mut p.host, &mut p.host_key)
+        };
+        if !kinds.contains(host_kind) {
+            *host_kind = kinds[0];
+        }
+        let answer = dialog(ui, "Send to network printer", &mut open, 440.0, buttons, |ui| {
+            let works = if resin { "Works with Elegoo's resin printers on Wi-Fi and with PrusaLink, over http or https." } else { "Works with OctoPrint, Klipper with Moonraker, Creality's Klipper printers, PrusaLink, Duet and Flashforge, over http or https." };
+            ui.label(crate::i18n::tr(works));
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!searching, egui::Button::new(crate::i18n::tr("Find printers"))).on_hover_text(crate::i18n::tr("Asks the local network which printers are there. Printers that don't announce themselves won't show up: type their address instead.")).clicked() {
+                    find = true;
+                }
+                if let Some(list) = found {
+                    let list: Vec<_> = list.iter().filter(|f| kinds.contains(&f.kind)).collect();
+                    if list.is_empty() {
+                        ui.label(RichText::new(crate::i18n::tr("None found.")).small().color(ui_dim()));
+                    } else {
+                        egui::ComboBox::from_id_salt("found_printers").selected_text(crate::i18n::tr("Pick one")).show_ui(ui, |ui| {
+                            for f in list {
+                                if ui.selectable_label(*host == f.address, format!("{}  {}", f.name, f.address)).clicked() {
+                                    *host = f.address.clone();
+                                    *host_kind = f.kind;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
             ui.add_space(4.0);
             egui::Grid::new("send").num_columns(2).show(ui, |ui| {
                 ui.label(crate::i18n::tr("Printer type"));
-                egui::ComboBox::from_id_salt("host_kind").selected_text(self.fdm_printer.host_kind.label()).show_ui(ui, |ui| {
-                    for k in crate::profiles::HostKind::ALL {
-                        ui.selectable_value(&mut self.fdm_printer.host_kind, k, k.label());
+                egui::ComboBox::from_id_salt("host_kind").selected_text(host_kind.label()).show_ui(ui, |ui| {
+                    for k in kinds {
+                        ui.selectable_value(host_kind, *k, k.label());
                     }
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Address"));
-                ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host).hint_text("http://192.168.1.50").desired_width(240.0));
+                ui.add(egui::TextEdit::singleline(host).hint_text("http://192.168.1.50").desired_width(240.0));
                 ui.end_row();
-                ui.label(crate::i18n::tr("API key"));
-                ui.add(egui::TextEdit::singleline(&mut self.fdm_printer.host_key).password(true).hint_text("if your printer needs one").desired_width(240.0));
+                let flashforge = *host_kind == crate::profiles::HostKind::Flashforge;
+                ui.label(crate::i18n::tr(if flashforge { "Serial and code" } else { "API key" }));
+                let hint = if flashforge { "SERIAL:CHECKCODE from the printer's screen" } else { "if your printer needs one" };
+                ui.add(egui::TextEdit::singleline(host_key).password(!flashforge).hint_text(hint).desired_width(240.0));
                 ui.end_row();
             });
             if !sliced {
@@ -477,6 +515,9 @@ impl App {
             }
         });
         self.show_send = open;
+        if find {
+            self.find_printers();
+        }
         if answer == Answer::Picked(0) {
             self.send_to_printer(&ctx);
             self.show_send = false;
