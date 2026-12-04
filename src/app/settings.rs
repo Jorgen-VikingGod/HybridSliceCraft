@@ -958,7 +958,11 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             group(ui, r, "BED ADHESION");
             r.int(ui, "Skirt loops", "Lines around the print that prime the nozzle.", &mut p.skirt_loops, b.skirt_loops, 0..=20, false);
             r.num(ui, "Skirt distance", "", &mut p.skirt_distance, b.skirt_distance, 0.0..=50.0, "mm", 1, true);
+            r.int(ui, "Skirt height", "How many layers tall the skirt is.", &mut p.skirt_height, b.skirt_height, 1..=100, true);
+            r.flag(ui, "Draft shield", "The skirt goes all the way up, as a thin wall that keeps drafts and cold air off the print.", &mut p.draft_shield, b.draft_shield, true);
+            r.flag(ui, "Skirt round each model", "A skirt round each model instead of one round the whole print. Skirts of models close together join into one.", &mut p.skirt_per_object, b.skirt_per_object, true);
             r.num(ui, "Brim width", "A flat border that helps parts stay down.", &mut p.brim_width, b.brim_width, 0.0..=50.0, "mm", 1, false);
+            r.flag(ui, "Brim where needed", "Instead of the brim width: a brim only for models that stand tall on a narrow or small foot, wider the taller they are.", &mut p.brim_auto, b.brim_auto, false);
             r.pick(ui, "Brim type", "Put the brim outside the part, inside its holes, or both.", &mut p.brim_type, b.brim_type, &BrimType::ALL, BrimType::label, true);
             r.num(ui, "Mouse ear angle", "With mouse ears, pads go on outer corners sharper than this.", &mut p.brim_ear_angle, b.brim_ear_angle, 30.0..=170.0, "°", 0, true);
             r.int(ui, "Raft layers", "A disposable base under the whole print.", &mut p.raft_layers, b.raft_layers, 0..=10, false);

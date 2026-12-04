@@ -285,7 +285,10 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 ![The Other tab with bed adhesion, several filaments and flow ratios](manual/images/fdm-settings-other.png)
 
 - **Skirt loops** and **Skirt distance**: lines around the print that prime the nozzle.
+- **Skirt height**: how many layers tall the skirt is. **Draft shield** takes it all the way up, as a thin wall round the print that keeps drafts and cold air off it, which helps ABS and ASA in an open printer.
+- **Skirt round each model**: a skirt round each model instead of one round the whole print. Skirts of models close together join into one. Printing one model after another, each model's skirt is printed just before it; a taller skirt or a draft shield then stays one layer, so the nozzle can't hit it.
 - **Brim width** and **Brim type** (outside, inside holes, both, or **mouse ears**): a flat border that helps parts stay down. *Mouse ears* put round pads only at sharp outer corners (*Mouse ear angle*), where parts lift first, using far less plastic than a full brim.
+- **Brim where needed**: instead of one brim width for everything, a brim only for models that stand tall on a narrow or small foot. A pin 4 mm wide and 30 mm tall gets one; a flat plate gets none. The taller a model is against its foot, the wider its brim, from 3 to 10 mm. A model's own brim (*This model only → Own brim*) still wins.
 - **Raft layers** and **Raft margin**: a disposable base under the whole print.
 
 **Example:** a tall thin box that lifts at its corners: brim type *Mouse ears*, width 6 mm.

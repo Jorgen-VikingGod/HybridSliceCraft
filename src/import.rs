@@ -935,10 +935,19 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     // Adhesion
     set!(r, p.skirt_loops, "skirt_loops", uint);
     set!(r, p.skirt_distance, "skirt_distance", num);
+    set!(r, p.skirt_height, "skirt_height", uint);
+    if let Some(t) = r.text("draft_shield") {
+        p.draft_shield = t == "enabled";
+    }
+    if let Some(t) = r.text("skirt_type") {
+        p.skirt_per_object = t == "perobject";
+    }
     set!(r, p.brim_width, "brim_width", num);
     if let Some(t) = r.text("brim_type") {
+        p.brim_auto = t == "auto_brim";
         match t.as_str() {
             "no_brim" => p.brim_width = 0.0,
+            "auto_brim" => {}
             "inner_only" => p.brim_type = BrimType::Inner,
             "outer_and_inner" => p.brim_type = BrimType::Both,
             _ => p.brim_type = BrimType::Outer,
