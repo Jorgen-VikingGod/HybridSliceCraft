@@ -348,12 +348,11 @@ pub fn island_starts(mesh: &Mesh, cell: f32) -> Vec<(Vec3, Vec3)> {
 
 
 /// Where the model needs holding: the lowest point of every part that would
-/// start in mid-air, the rims of down-facing areas, and the rest of every
-/// down-facing surface sampled on a staggered grid. Edges that point down get
-/// held along their length, and a last pass fills what the grid missed: thin
-/// parts it shot past and curved undersides, measured along the surface. Flat
-/// surfaces get the full density; slopes that nearly hold themselves get fewer
-/// supports, and thin parts get more.
+/// start in mid-air, with a small ring around it, the rims of down-facing
+/// areas, edges that point down, and then the rest of every down-facing
+/// surface until enough of it is within reach of a tip. Flat surfaces get the
+/// full density; slopes that nearly hold themselves get fewer supports, thin
+/// parts and large flat areas get more.
 pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     let mut out: Vec<Target> = Vec::new();
     if mesh.is_empty() {
@@ -365,10 +364,17 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     let mut near = Nearby::new(spacing);
 
     // Every part that starts in mid-air must be held at its lowest point.
-    for (p, n) in island_starts(mesh, island_cell(mesh)) {
-        if !near.any(p, 0.6, 0.6) {
-            near.add(p);
-            out.push(Target { pos: p, normal: n, critical: true, size: None });
+    let (ring_count, ring_r, bottom) = (p.island_ring_count as usize, p.island_ring_radius, mesh.bounds().0.z);
+    for (q, n) in island_starts(mesh, island_cell(mesh)) {
+        if !near.any(q, 0.6, 0.6) {
+            near.add(q);
+            out.push(Target { pos: q, normal: n, critical: true, size: None });
+            // A single tip lets the first layers of a part tear off or wobble;
+            // a small ring around it holds them steady.
+            for t in island_ring(&bvh, q, ring_count, ring_r, bottom) {
+                near.add(t.pos);
+                out.push(t);
+            }
         }
     }
 
@@ -567,6 +573,29 @@ pub fn coverage(mesh: &Mesh, tips: &[Target], p: &ResinProcess) -> f32 {
         near.add(t.pos);
     }
     covered(&spots, &near) / total
+}
+
+/// Tips in a ring of `radius` around the lowest point `low` of a part, where
+/// the surface is found straight above. A spot where the part rises too
+/// steeply, or that is hidden inside the model, is left out: a sharp point
+/// whose sides hold themselves keeps its single tip.
+fn island_ring(bvh: &Bvh, low: Vec3, count: usize, radius: f32, bottom: f32) -> Vec<Target> {
+    if count == 0 || radius <= 0.0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for k in 0..count {
+        let a = k as f32 / count as f32 * std::f32::consts::TAU;
+        let start = low + Vec3::new(a.cos() * radius, a.sin() * radius, -0.05);
+        // Steeper than about 63° the ring would stand on the part's side.
+        let Some(hit) = bvh.cast(start, Vec3::Z, radius * 2.0 + 0.05) else { continue };
+        // A tip meeting a steep side at a slant would only slide off it.
+        if hit.normal.z > -0.5 || !entered_from_air(bvh, hit.point, bottom, hit.point.z + 1.0) {
+            continue;
+        }
+        out.push(Target { pos: hit.point, normal: hit.normal, critical: false, size: None });
+    }
+    out
 }
 
 /// How much closer together supports stand on a thin part. Thin parts bend
@@ -1614,6 +1643,40 @@ mod tests {
         let points = find_points(&m, &proc());
         let lowest = points.iter().map(|p| p.pos.z).fold(f32::MAX, f32::min);
         assert!((lowest - 5.0).abs() < 0.2, "{lowest}");
+    }
+
+    /// Whether a point lies on the model's surface: a short ray along its
+    /// normal, from just outside, meets the model right there.
+    fn on_surface(bvh: &Bvh, t: &Target) -> bool {
+        let n = t.normal.normalize_or_zero();
+        bvh.cast(t.pos + n * 0.2, -n, 0.4).is_some_and(|h| h.point.distance(t.pos) < 0.02)
+    }
+
+    #[test]
+    fn the_lowest_point_of_a_hanging_part_gets_a_ring() {
+        let p = proc();
+        let cone = make_frustum(Vec3::new(30.0, 30.0, 8.0), Vec3::new(30.0, 30.0, 18.0), 0.0, 10.0, 48);
+        let sphere = make_sphere(Vec3::new(30.0, 30.0, 15.0), 10.0, 64, 32);
+        for (name, m) in [("cone", cone), ("sphere", sphere)] {
+            let bvh = Bvh::new(&m);
+            let points = find_points(&m, &p);
+            let low = points.iter().filter(|t| t.critical).map(|t| t.pos).min_by(|a, b| a.z.total_cmp(&b.z)).unwrap();
+            let ring: Vec<&Target> = points.iter().filter(|t| !t.critical && t.pos.truncate().distance(low.truncate()) < p.island_ring_radius + 0.1).collect();
+            assert_eq!(ring.len(), p.island_ring_count as usize, "{name}: {ring:?}");
+            for t in &ring {
+                assert!((t.pos.truncate().distance(low.truncate()) - p.island_ring_radius).abs() < 0.05, "{name}: {:?}", t.pos);
+                assert!(t.pos.z > low.z && t.pos.z < low.z + 2.0 * p.island_ring_radius, "{name}: {:?}", t.pos);
+                assert!(on_surface(&bvh, t), "{name}: {:?} is not on the model", t.pos);
+            }
+            // The ring stands evenly around the low point.
+            let mid = ring.iter().map(|t| t.pos.truncate()).sum::<Vec2>() / ring.len() as f32;
+            assert!(mid.distance(low.truncate()) < 0.1, "{name}: {mid:?}");
+        }
+        // Without a ring, the cone's tip has a single support near it.
+        let q = ResinProcess { island_ring_count: 0, ..p };
+        let cone = make_frustum(Vec3::new(30.0, 30.0, 8.0), Vec3::new(30.0, 30.0, 18.0), 0.0, 10.0, 48);
+        let near_tip = find_points(&cone, &q).iter().filter(|t| t.pos.z < 8.0 + 2.0).count();
+        assert_eq!(near_tip, 1);
     }
 
     #[test]
