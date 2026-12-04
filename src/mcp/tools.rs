@@ -660,6 +660,7 @@ pub fn slice_resin(state: &mut State, args: &Value) -> Result<Output, String> {
                     manual: false,
                     critical: t.critical,
                     size: None,
+                    tooth: t.tooth,
                 })
                 .collect();
             support_count += o.support_points.len();

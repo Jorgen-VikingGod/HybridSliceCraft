@@ -26,6 +26,10 @@ pub struct SupportPoint {
     /// it follows the settings (see `SupportSize`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<SupportSize>,
+    /// A short, sturdy support along the low edge of a part standing on an
+    /// edge or a corner: thicker than the settings give, so the part can't twist.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub tooth: bool,
 }
 
 /// How thick one support is. The person can keep the sizes of the supports
@@ -53,11 +57,13 @@ pub struct Target {
     pub critical: bool,
     /// Sizes of its own; without them the print settings decide.
     pub size: Option<SupportSize>,
+    /// Thicker than its sizes say, to steady a part standing on an edge.
+    pub tooth: bool,
 }
 
 impl From<(Vec3, Vec3)> for Target {
     fn from((pos, normal): (Vec3, Vec3)) -> Self {
-        Target { pos, normal, critical: true, size: None }
+        Target { pos, normal, critical: true, size: None, tooth: false }
     }
 }
 
@@ -246,7 +252,7 @@ fn rim_points(mesh: &Mesh, bvh: &Bvh, cos_limit: f32, step: f32, inset: f32) -> 
             }
             if entered_from_air(bvh, point, mn.z, mx.z) {
                 near.add(point);
-                out.push(Target { pos: point, normal: normals[face], critical: false, size: None });
+                out.push(Target { pos: point, normal: normals[face], critical: false, size: None, tooth: false });
             }
         }
     }
@@ -368,7 +374,7 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     for (q, n) in island_starts(mesh, island_cell(mesh)) {
         if !near.any(q, 0.6, 0.6) {
             near.add(q);
-            out.push(Target { pos: q, normal: n, critical: true, size: None });
+            out.push(Target { pos: q, normal: n, critical: true, size: None, tooth: false });
             // A single tip lets the first layers of a part tear off or wobble;
             // a small ring around it holds them steady.
             for t in island_ring(&bvh, q, ring_count, ring_r, bottom) {
@@ -406,7 +412,53 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     // reach is covered.
     let spots = surface_spots(mesh, &bvh, p);
     place_by_coverage(&spots, &mut near, &mut out, p);
+    if p.stabilizers {
+        mark_teeth(mesh, &mut out, p);
+    }
     out
+}
+
+/// How much thicker a tooth's tip and pillar are than the settings give.
+pub const TOOTH_THICKER: f32 = 1.5;
+/// A part's lowest band counts as standing on an edge or a corner when its
+/// down-facing faces lean, on average, further than this from flat.
+const TILTED_DEG: f32 = 30.0;
+
+/// Turns the supports along the low edge of each part that stands on an edge
+/// or a corner into teeth, up to `stabilizer_height` percent of its height.
+/// A part standing on a flat or gently rounded underside is left alone.
+fn mark_teeth(mesh: &Mesh, out: &mut [Target], p: &ResinProcess) {
+    let share = (p.stabilizer_height / 100.0).clamp(0.0, 1.0);
+    if share <= 0.0 {
+        return;
+    }
+    let tilted_cos = TILTED_DEG.to_radians().cos();
+    for shell in mesh.split_shells() {
+        let (mn, mx) = shell.bounds();
+        if mn.z <= 0.1 {
+            continue;
+        }
+        let top = mn.z + share * (mx.z - mn.z);
+        // How far the faces in the band lean, weighted by their area.
+        let (mut sum, mut area) = (0.0f32, 0.0f32);
+        for i in 0..shell.t.len() {
+            let n = shell.tri_normal(i);
+            let [a, b, c] = shell.tri(i);
+            if n.z >= -0.05 || a.z.min(b.z).min(c.z) > top {
+                continue;
+            }
+            let w = (b - a).cross(c - a).length() * 0.5;
+            sum += -n.z * w;
+            area += w;
+        }
+        if area <= 0.0 || sum / area > tilted_cos {
+            continue;
+        }
+        let inside = |q: Vec3| q.cmpge(mn - Vec3::splat(0.05)).all() && q.cmple(mx + Vec3::splat(0.05)).all();
+        for t in out.iter_mut().filter(|t| t.pos.z <= top && inside(t.pos)) {
+            t.tooth = true;
+        }
+    }
 }
 
 /// A small piece of an underside that needs holding.
@@ -543,7 +595,7 @@ fn place_by_coverage(spots: &[Spot], near: &mut Nearby, out: &mut Vec<Target>, p
         for s in spots {
             if !near.holds(s.pos, s.reach * scale) {
                 near.add(s.pos);
-                out.push(Target { pos: s.pos, normal: s.normal, critical: false, size: None });
+                out.push(Target { pos: s.pos, normal: s.normal, critical: false, size: None, tooth: false });
             }
         }
         if pass + 1 < PASSES.len() && covered(spots, near) / total >= target {
@@ -593,7 +645,7 @@ fn island_ring(bvh: &Bvh, low: Vec3, count: usize, radius: f32, bottom: f32) -> 
         if hit.normal.z > -0.5 || !entered_from_air(bvh, hit.point, bottom, hit.point.z + 1.0) {
             continue;
         }
-        out.push(Target { pos: hit.point, normal: hit.normal, critical: false, size: None });
+        out.push(Target { pos: hit.point, normal: hit.normal, critical: false, size: None, tooth: false });
     }
     out
 }
@@ -713,7 +765,7 @@ fn down_edge_points(mesh: &Mesh, bvh: &Bvh, cos_limit: f32, knife_step: f32, rim
             }
             if entered_from_air(bvh, on_edge + probe, mn.z, mx.z) {
                 near.add(point);
-                out.push(Target { pos: point, normal, critical: false, size: None });
+                out.push(Target { pos: point, normal, critical: false, size: None, tooth: false });
             }
         }
     }
@@ -802,8 +854,9 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     // sizes, or the print settings.
     let sizes = |t: &Target| {
         let s = t.size.unwrap_or_else(|| SupportSize::of(p));
-        let tip_r = (s.tip_diameter * 0.5).max(0.05);
-        let shaft_r = (s.pillar_diameter * 0.5).max(tip_r);
+        let thick = if t.tooth { TOOTH_THICKER } else { 1.0 };
+        let tip_r = (s.tip_diameter * 0.5 * thick).max(0.05);
+        let shaft_r = (s.pillar_diameter * 0.5 * thick).max(tip_r);
         (tip_r, s.contact_depth.clamp(0.0, 1.0), shaft_r, (shaft_r * 0.6).max(tip_r * 1.4), s.base_diameter * 0.5)
     };
     let sides = 10;
@@ -1679,6 +1732,51 @@ mod tests {
         assert_eq!(near_tip, 1);
     }
 
+    /// A 20 mm cube turned 45° about x, so it stands on one edge running
+    /// along x, lifted 6 mm off the plate.
+    fn cube_on_edge() -> Mesh {
+        let c = make_box(Vec3::splat(20.0)).transformed(&(Mat4::from_rotation_x(45f32.to_radians()) * Mat4::from_translation(Vec3::splat(-10.0))));
+        let lift = 6.0 - c.bounds().0.z;
+        c.transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, lift)))
+    }
+
+    #[test]
+    fn a_part_standing_on_an_edge_gets_teeth_along_it() {
+        let p = proc();
+        let m = cube_on_edge();
+        let (mn, mx) = m.bounds();
+        let top = mn.z + p.stabilizer_height / 100.0 * (mx.z - mn.z);
+        let points = find_points(&m, &p);
+        let teeth: Vec<&Target> = points.iter().filter(|t| t.tooth).collect();
+        assert!(teeth.len() >= 5, "{} teeth of {} points", teeth.len(), points.len());
+        assert!(teeth.iter().all(|t| t.pos.z <= top + 1e-3), "teeth stay in the lowest {} %", p.stabilizer_height);
+        assert!(points.iter().filter(|t| t.pos.z <= top).all(|t| t.tooth), "everything in the band is a tooth");
+        // A row along the whole low edge, from x = 30 to 50.
+        let owned: Vec<Target> = teeth.iter().map(|t| **t).collect();
+        let gap = longest_gap(&owned, Vec3::new(30.0, 40.0, mn.z), Vec3::X, 20.0, 0.5);
+        assert!(gap < p.support_spacing, "a {gap} mm stretch of the edge without a tooth");
+        // Teeth are thicker, so the supports take more resin than without them.
+        let plain: Vec<Target> = points.iter().map(|t| Target { tooth: false, ..*t }).collect();
+        let with = build_structure(&points, &m, &p).mesh.volume();
+        let without = build_structure(&plain, &m, &p).mesh.volume();
+        assert!(with > without * 1.1, "{with} with teeth, {without} without");
+        // Turned off, there are none.
+        let off = ResinProcess { stabilizers: false, ..p };
+        assert!(find_points(&m, &off).iter().all(|t| !t.tooth));
+    }
+
+    #[test]
+    fn a_cube_on_a_corner_gets_teeth_and_flat_or_round_undersides_none() {
+        let p = proc();
+        let corner = make_box(Vec3::splat(20.0)).transformed(&(Mat4::from_rotation_x(45f32.to_radians()) * Mat4::from_rotation_y(35.26f32.to_radians()) * Mat4::from_translation(Vec3::splat(-10.0))));
+        let corner = corner.transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0 - corner.bounds().0.z)));
+        assert!(find_points(&corner, &p).iter().any(|t| t.tooth));
+        let flat = make_box(Vec3::splat(20.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
+        assert!(find_points(&flat, &p).iter().all(|t| !t.tooth));
+        let ball = make_sphere(Vec3::new(30.0, 30.0, 16.0), 10.0, 64, 32);
+        assert!(find_points(&ball, &p).iter().all(|t| !t.tooth));
+    }
+
     #[test]
     fn model_on_the_plate_needs_nothing() {
         let m = make_box(Vec3::splat(10.0));
@@ -1767,7 +1865,7 @@ mod tests {
         (light.raft, heavy.raft) = (false, false);
         SupportPreset::Light.apply(&mut light);
         SupportPreset::Heavy.apply(&mut heavy);
-        let at = |size| vec![Target { pos: Vec3::new(45.0, 45.0, 6.0), normal: -Vec3::Z, critical: false, size }];
+        let at = |size| vec![Target { pos: Vec3::new(45.0, 45.0, 6.0), normal: -Vec3::Z, critical: false, size, tooth: false }];
         let volume = |t: &[Target], p: &ResinProcess| build_structure(t, &m, p).mesh.volume();
         let light_now = volume(&at(None), &light);
         let heavy_now = volume(&at(None), &heavy);
@@ -1777,7 +1875,7 @@ mod tests {
         assert_eq!(volume(&at(Some(SupportSize::of(&heavy))), &light), heavy_now);
         // Kept and new supports side by side: a light one and a heavy one.
         let mut both = at(Some(SupportSize::of(&light)));
-        both.push(Target { pos: Vec3::new(42.0, 42.0, 6.0), normal: -Vec3::Z, critical: false, size: None });
+        both.push(Target { pos: Vec3::new(42.0, 42.0, 6.0), normal: -Vec3::Z, critical: false, size: None, tooth: false });
         let s = build_structure(&both, &m, &heavy);
         // The heavy one does not hang off the thinner pillar of the light one.
         assert_eq!(s.pillars, 2);
@@ -1791,7 +1889,7 @@ mod tests {
         let mut m = make_box(base.1 - base.0).transformed(&Mat4::from_translation(base.0));
         m.append(&make_box(hood.1 - hood.0).transformed(&Mat4::from_translation(hood.0)));
         let p = proc();
-        let surface_only: Vec<Target> = vec![Target { pos: Vec3::new(35.0, 35.0, 18.0), normal: -Vec3::Z, critical: false, size: None }];
+        let surface_only: Vec<Target> = vec![Target { pos: Vec3::new(35.0, 35.0, 18.0), normal: -Vec3::Z, critical: false, size: None, tooth: false }];
         let s = build_structure(&surface_only, &m, &p);
         assert_eq!(s.landed_on_model, 0);
         assert_eq!(s.skipped, 1);
