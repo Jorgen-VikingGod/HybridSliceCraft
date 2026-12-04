@@ -78,7 +78,7 @@ fn tool_list() -> Value {
         },
         {
             "name": "slice_resin",
-            "description": "Slice models for a resin (MSLA) printer and write the print file (type chosen by the file extension: .sl1, .zip, .ctb, .goo or an Anycubic type such as .pwmx). Can add supports, hollow the models and add drain holes. Returns time, resin use, floating parts, trapped resin and a slice_id for render_layer.",
+            "description": "Slice models for a resin (MSLA) printer and write the print file (type chosen by the file extension: .sl1, .zip, .ctb, .goo, .nanodlp or an Anycubic type such as .pwmx). Can add supports, hollow the models and add drain holes. Returns time, resin use, floating parts, trapped resin and a slice_id for render_layer.",
             "inputSchema": {"type": "object", "properties": {
                 "models": models,
                 "printer": {"type": "string", "description": "A resin printer name from list_catalog."},

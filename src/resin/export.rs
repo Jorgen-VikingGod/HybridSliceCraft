@@ -21,10 +21,13 @@ pub enum ResinFormat {
     /// Anycubic Photon Workshop files (`.pwmx`, `.pwmb`, `.pm5s`, ...), and the
     /// newer zip-based ones (`.pm7m`, `.pwsz`, `.pp1`, ...).
     Anycubic,
+    /// NanoDLP plate (`.nanodlp`): a zip of numbered layer pictures. Exposure and
+    /// movement come from the printer's own profile in NanoDLP.
+    NanoDlp,
 }
 
 impl ResinFormat {
-    pub const ALL: [ResinFormat; 5] = [ResinFormat::Sl1, ResinFormat::PngZip, ResinFormat::Ctb, ResinFormat::Goo, ResinFormat::Anycubic];
+    pub const ALL: [ResinFormat; 6] = [ResinFormat::Sl1, ResinFormat::PngZip, ResinFormat::Ctb, ResinFormat::Goo, ResinFormat::Anycubic, ResinFormat::NanoDlp];
     pub fn label(self) -> &'static str {
         match self {
             ResinFormat::Sl1 => "SL1 (zip of layers + settings)",
@@ -32,6 +35,7 @@ impl ResinFormat {
             ResinFormat::Ctb => "CTB v3, unencrypted (test print first)",
             ResinFormat::Goo => "GOO v3.0 (Elegoo, test print first)",
             ResinFormat::Anycubic => "Anycubic Photon Workshop (.pwmx and kin, test print first)",
+            ResinFormat::NanoDlp => "NanoDLP plate (settings from the printer, test print first)",
         }
     }
     /// The format for a file extension like `goo`, if we can write it.
@@ -49,6 +53,7 @@ impl ResinFormat {
             ResinFormat::Ctb => "ctb",
             ResinFormat::Goo => "goo",
             ResinFormat::Anycubic => super::anycubic::DEFAULT_EXT,
+            ResinFormat::NanoDlp => "nanodlp",
         }
     }
     /// The extension to save with, which for Anycubic depends on the machine.
@@ -216,7 +221,82 @@ pub fn export(
         ResinFormat::Ctb => write_ctb(path, job, res, thumb, progress),
         ResinFormat::Goo => super::goo::write(path, job, res, thumb, progress),
         ResinFormat::Anycubic => super::anycubic::write(path, job, res, thumb, progress),
+        ResinFormat::NanoDlp => {
+            let mut extras = vec![("meta.json".to_string(), nanodlp_meta().into_bytes()), ("info.json".to_string(), nanodlp_info(res).into_bytes())];
+            if let Some(t) = thumb {
+                // A 200 x 100 picture of the plate.
+                if let Ok(png) = encode_png(200, 100, &fit_rgb(t, 200, 100), craft_png::Layout::Rgb) {
+                    extras.push(("3d.png".into(), png));
+                }
+            }
+            // Layers count from 1, without leading zeros.
+            write_zip_of_layers(path, res, extras, |i| format!("{}.png", i + 1), progress)
+        }
     }
+}
+
+// --------------------------------------------------------------- NanoDLP
+
+/// What made the file. Without a profile in the file, NanoDLP prints it with the
+/// printer's own resin profile.
+fn nanodlp_meta() -> String {
+    serde_json::json!({
+        "FormatVersion": 1,
+        "Distro": "generic",
+        "Program": "HybridSliceCraft",
+        "Version": env!("CARGO_PKG_VERSION"),
+        "OS": std::env::consts::OS,
+        "Arch": std::env::consts::ARCH,
+        "Profile": false,
+    })
+    .to_string()
+}
+
+/// Per layer: the lit area in mm², its largest and smallest separate part, how many
+/// parts, and the lit pixel bounds, which NanoDLP uses to work out resin use.
+fn nanodlp_info(res: &ResinResult) -> String {
+    let Some(spec) = res.spec else { return "[]".into() };
+    let px = spec.pixel_area_mm2();
+    let rows: Vec<serde_json::Value> = res
+        .layers
+        .par_iter()
+        .map(|l| {
+            let parts = super::raster::find_islands(&l.spans(spec.width, spec.height), None);
+            let areas: Vec<f64> = parts.iter().map(|p| p.area_px as f64 * px).collect();
+            let (min_x, min_y, max_x, max_y) = if l.lit > 0.0 { (l.bbox[0], l.bbox[1], l.bbox[2], l.bbox[3]) } else { (0, 0, 0, 0) };
+            serde_json::json!({
+                "TotalSolidArea": l.lit * px,
+                "LargestArea": areas.iter().copied().fold(0.0, f64::max),
+                "SmallestArea": areas.iter().copied().reduce(f64::min).unwrap_or(0.0),
+                "MinX": min_x,
+                "MinY": min_y,
+                "MaxX": max_x,
+                "MaxY": max_y,
+                "AreaCount": areas.len(),
+            })
+        })
+        .collect();
+    serde_json::Value::Array(rows).to_string()
+}
+
+/// A thumbnail fitted into `w` x `h`, keeping its shape, on black.
+fn fit_rgb((tw, th, rgb): &Thumbnail, w: u32, h: u32) -> Vec<u8> {
+    let mut out = vec![0u8; (w * h * 3) as usize];
+    if *tw == 0 || *th == 0 {
+        return out;
+    }
+    let scale = (w as f32 / *tw as f32).min(h as f32 / *th as f32);
+    let (sw, sh) = ((*tw as f32 * scale) as u32, (*th as f32 * scale) as u32);
+    let (ox, oy) = ((w - sw.min(w)) / 2, (h - sh.min(h)) / 2);
+    for y in 0..sh.min(h) {
+        for x in 0..sw.min(w) {
+            let (sx, sy) = (((x as f32 / scale) as u32).min(tw - 1), ((y as f32 / scale) as u32).min(th - 1));
+            let from = ((sy * tw + sx) * 3) as usize;
+            let to = (((oy + y) * w + ox + x) * 3) as usize;
+            out[to..to + 3].copy_from_slice(&rgb[from..from + 3]);
+        }
+    }
+    out
 }
 
 // ------------------------------------------------------------------- CTB
@@ -793,6 +873,50 @@ mod tests {
         let reader = dec.read_info().unwrap();
         assert_eq!(reader.info().width, job.printer.res_x);
         assert_eq!(reader.info().height, job.printer.res_y);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn nanodlp_holds_numbered_layers_and_their_areas() {
+        let (job, res) = result();
+        let dir = std::env::temp_dir().join(format!("lf_nanodlp_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("t.nanodlp");
+        assert_eq!(ResinFormat::from_extension("nanodlp"), Some(ResinFormat::NanoDlp));
+        let thumb: Thumbnail = (40, 30, vec![200; 40 * 30 * 3]);
+        export(&path, ResinFormat::NanoDlp, &job, &res, Some(&thumb), &Progress::default()).unwrap();
+        let file = std::fs::read(&path).unwrap();
+        let mut zip = craft_zip::Archive::open(&file, craft_zip::Limits { max_entries: 10_000, max_total_bytes: 1 << 30 }).unwrap();
+        let n = res.layers.len();
+        assert_eq!(zip.len(), n + 3);
+        let meta: serde_json::Value = serde_json::from_slice(&zip.read("meta.json", 1 << 20).unwrap().unwrap()).unwrap();
+        assert_eq!(meta["FormatVersion"], 1);
+        assert_eq!(meta["Profile"], false);
+        let info: serde_json::Value = serde_json::from_slice(&zip.read("info.json", 1 << 24).unwrap().unwrap()).unwrap();
+        let rows = info.as_array().unwrap();
+        assert_eq!(rows.len(), n);
+        // A 10 x 8 mm block (a little less low down, where the elephant foot fix pulls it in),
+        // in one part, the same area the slicer counted.
+        let area = rows[3]["TotalSolidArea"].as_f64().unwrap();
+        assert!(area > 75.0 && area < 81.0, "{area}");
+        assert!((area - res.stats[3].area_mm2 as f64).abs() < 0.1, "{area} vs {}", res.stats[3].area_mm2);
+        assert_eq!(rows[3]["AreaCount"], 1);
+        // Parts count the pixels more than half lit, the total adds up the greys too.
+        assert!((rows[3]["LargestArea"].as_f64().unwrap() - area).abs() / area < 0.02);
+        // Layers from 1.png to n.png, each the screen's size, the same pixels as sliced.
+        assert!(zip.read("0.png", 1 << 28).unwrap().is_none());
+        assert!(zip.read(&format!("{}.png", n + 1), 1 << 28).unwrap().is_none());
+        let bytes = zip.read(&format!("{n}.png"), 1 << 28).unwrap().unwrap();
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().unwrap();
+        assert_eq!((reader.info().width, reader.info().height), (job.printer.res_x, job.printer.res_y));
+        let mut got = vec![0u8; reader.output_buffer_size().unwrap()];
+        reader.next_frame(&mut got).unwrap();
+        let mut want = vec![0u8; got.len()];
+        res.layers[n - 1].decode(&mut want);
+        assert!(got == want, "the last layer reads back differently");
+        let preview = zip.read("3d.png", 1 << 20).unwrap().unwrap();
+        let reader = png::Decoder::new(std::io::Cursor::new(preview)).read_info().unwrap();
+        assert_eq!((reader.info().width, reader.info().height), (200, 100));
         std::fs::remove_dir_all(dir).ok();
     }
 }

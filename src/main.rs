@@ -56,7 +56,7 @@ Options:
   --demo-mixes              Add the 50/50 mixed filaments
   --zoom <factor>           Start zoomed in on the models
   --export <file>           After slicing, save to this file and quit
-                            (.gcode, or .sl1, .zip, .ctb, .goo, .pwmx and other Anycubic types in resin mode)
+                            (.gcode, or .sl1, .zip, .ctb, .goo, .nanodlp, .pwmx and other Anycubic types in resin mode)
   --printer <name>          Start with this printer chosen (as named in the list)
   --empty                   Start with an empty plate
   --bench-resin <model>     No window: slice the model for a resin printer and print timings
@@ -67,7 +67,7 @@ Options:
     --res <W>x<H>             Screen resolution in pixels (default 15120x6230)
     --screen <W>x<H>          Screen size in mm (default 218.88x122.88)
     --runs <n>                Repeat this many times (default 3)
-    --export <file>           Also save the print (.goo, .ctb, .sl1, .zip, Anycubic types) and time it
+    --export <file>           Also save the print (.goo, .ctb, .sl1, .zip, .nanodlp, Anycubic types) and time it
   --bench-fdm <model>       No window: slice the model for the first filament printer and print timings
     (takes --layer-height, --runs, --export <file.gcode>, --scale <factor>, --supports and --tree for tree supports)
   --mcp                     Run as an MCP server for AI agents (JSON-RPC on standard input and output, no window)
