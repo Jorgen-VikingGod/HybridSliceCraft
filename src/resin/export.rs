@@ -16,7 +16,7 @@ pub enum ResinFormat {
     PngZip,
     /// Chitu-style binary file for printers that read `.ctb`.
     Ctb,
-    /// Elegoo `.goo` (version 3.0).
+    /// Elegoo `.goo` (version 3.0, or 5.1 for the Jupiter 2).
     Goo,
     /// Anycubic Photon Workshop files (`.pwmx`, `.pwmb`, `.pm5s`, ...), and the
     /// newer zip-based ones (`.pm7m`, `.pwsz`, `.pp1`, ...).
@@ -33,7 +33,7 @@ impl ResinFormat {
             ResinFormat::Sl1 => "SL1 (zip of layers + settings)",
             ResinFormat::PngZip => "PNG stack (zip)",
             ResinFormat::Ctb => "CTB (kind set on the printer, test print first)",
-            ResinFormat::Goo => "GOO v3.0 (Elegoo, test print first)",
+            ResinFormat::Goo => "GOO (kind set on the printer, test print first)",
             ResinFormat::Anycubic => "Anycubic Photon Workshop (.pwmx and kin, test print first)",
             ResinFormat::NanoDlp => "NanoDLP plate (settings from the printer, test print first)",
         }
