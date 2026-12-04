@@ -384,6 +384,57 @@ pub(super) fn make_printable(slices: &mut [Region], heights: &[f64], angle: f64,
     }
 }
 
+/// The holes of a layer, each as a region of its own.
+fn holes_of(r: &Region) -> Vec<Region> {
+    let outers: Region = r.iter().filter(|p| geom::path_area_mm2(p) > 0.0).cloned().collect();
+    geom::islands(&geom::diff(&outers, r)).iter().map(|h| h.region()).collect()
+}
+
+/// Bridging over a counterbore: a narrow hole that starts on top of a wider one. Lines across
+/// the wide hole would end in the narrow one, held at one end only. So the first layer leaves
+/// a slot as wide as the narrow hole, and every line runs from wall to wall; the next layer
+/// bridges across the slot, leaving a square round the hole; above that the square closes.
+/// Cuts the slot and the square out of the layers, and returns, per layer, the parts whose
+/// bridges must run one way.
+pub(super) fn counterbores(slices: &mut [Region]) -> Vec<Vec<(Region, f64)>> {
+    let n = slices.len();
+    let mut forced = vec![Vec::new(); n];
+    // Holes are found in the layers as they came, not in the slots cut here.
+    let original = slices.to_vec();
+    for i in 1..n {
+        let below = holes_of(&original[i - 1]);
+        for hole in holes_of(&original[i]) {
+            let area = |r: &Region| r.iter().map(geom::path_area_mm2).sum::<f64>();
+            let pts: Vec<DVec2> = hole.iter().flat_map(geom::path_to_mm).collect();
+            if pts.is_empty() {
+                continue;
+            }
+            let centre = pts.iter().fold(DVec2::ZERO, |a, p| a + *p) / pts.len() as f64;
+            let Some(wide) = below.iter().find(|b| area(b) > area(&hole) * 1.5 && geom::diff(&hole, b).is_empty()) else { continue };
+            let a = best_bridge_angle(wide);
+            let (along, across) = (DVec2::new(a.cos(), a.sin()), DVec2::new(-a.sin(), a.cos()));
+            let span = |dir: DVec2| pts.iter().map(|p| (*p - centre).dot(dir)).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            let reach = geom::bbox(wide).map_or(100.0, |(lo, hi)| lo.distance(hi) + 1.0);
+            let strip = |dir: DVec2, side: DVec2, (lo, hi): (f64, f64)| -> Region {
+                let mut c = vec![centre - dir * reach + side * lo, centre + dir * reach + side * lo, centre + dir * reach + side * hi, centre - dir * reach + side * hi];
+                if (c[1] - c[0]).perp_dot(c[2] - c[1]) < 0.0 {
+                    c.reverse();
+                }
+                vec![geom::path_from(&c)]
+            };
+            let slot = geom::inter(&strip(along, across, span(across)), wide);
+            slices[i] = geom::diff(&slices[i], &slot);
+            forced[i].push((wide.clone(), a));
+            if i + 1 < n {
+                let square = geom::inter(&slot, &strip(across, along, span(along)));
+                slices[i + 1] = geom::diff(&slices[i + 1], &square);
+                forced[i + 1].push((slot, a + PI / 2.0));
+            }
+        }
+    }
+    forced
+}
+
 /// Variable-width centre lines for narrow slivers walls can't reach.
 fn thin_paths(piece: &Region, feature: Feature, base_w: f64, min_w: f64, max_w: f64) -> Vec<ExPath> {
     let mut out = Vec::new();
@@ -889,11 +940,14 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
 
     progress.set(0.05, "Cutting the model into layers");
     let mut all_slices: Vec<Vec<Region>> = Vec::with_capacity(job.objects.len());
+    // Per object and layer: parts of bridges that must run one way (counterbores).
+    let mut all_forced: Vec<Vec<Vec<(Region, f64)>>> = Vec::with_capacity(job.objects.len());
     let mut stitched = 0;
     for o in &job.objects {
         if let Some(ready) = &o.slices {
             // A painted piece: its outlines were cut when the model was split.
             all_slices.push(ready.as_ref().clone());
+            all_forced.push(Vec::new());
             continue;
         }
         let (mut slices, forced) = object_slices(&o.mesh, &zs_cut, p, job.printer.nozzle_for(o.extruder) as f64);
@@ -902,6 +956,7 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
             make_printable(&mut slices, &heights, p.printable_angle as f64, p.printable_hole as f64);
         }
         stitched += forced;
+        all_forced.push(if p.counterbore_bridging { counterbores(&mut slices) } else { Vec::new() });
         all_slices.push(slices);
     }
     if std::env::var_os("HSC_TIMING").is_some() {
@@ -946,6 +1001,7 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     let obj_count = job.objects.len().max(1);
     for (oi, obj) in job.objects.iter().enumerate() {
         let slices = &all_slices[oi];
+        let forced_angles = &all_forced[oi];
         // Skins and overhangs look at the whole model, not just this colour.
         let cover: &Vec<Region> = obj.cover.as_deref().unwrap_or(slices);
         let frac = |t: f32| 0.1 + 0.7 * (oi as f32 + t) / obj_count as f32;
@@ -1139,6 +1195,25 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                 } else {
                     Vec::new()
                 };
+                // What the layer below filled sparsely: solid on top of it is an internal bridge.
+                let sparse_below = if p.internal_bridges && i > bottom_n {
+                    let mut r = slice_at(i as isize - 1).clone();
+                    for j in (1..=top_n).map(|j| i as isize - 1 + j as isize).chain((1..=bottom_n).map(|j| i as isize - 1 - j as isize)) {
+                        r = geom::inter(&r, slice_at(j));
+                        if r.is_empty() {
+                            break;
+                        }
+                    }
+                    r
+                } else {
+                    Vec::new()
+                };
+                // Where the layer below was a bridge over air, for an extra bridge layer.
+                let bridged_below = if p.extra_bridge_layer && bottom_n > 0 && i > 1 {
+                    geom::diff(slice_at(i as isize - 1), slice_at(i as isize - 2))
+                } else {
+                    Vec::new()
+                };
                 drop(_t);
                 let mut islands = Vec::with_capacity(st.islands.len());
                 for (reg, wr) in st.islands {
@@ -1161,6 +1236,7 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                             geom::crop(&covered_up, lo - pad, hi + pad),
                             geom::crop(&covered_down, lo - pad, hi + pad),
                         );
+                        let (sparse_below, bridged_below) = (geom::crop(&sparse_below, lo - pad, hi + pad), geom::crop(&bridged_below, lo - pad, hi + pad));
                         let tidy = |r: Region| geom::remove_small(&geom::opening(&r, s * 0.2), 0.02);
                         let top_skin = tidy(geom::inter(&inner, &geom::offset(&topmost, grow)));
                         let bridge_area = if bottom_n > 0 {
@@ -1175,6 +1251,14 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                         let solid_all = tidy(geom::offset(&need_solid, grow));
                         let solid_all = geom::inter(&solid_all, &inner);
                         let internal_solid = geom::diff(&geom::diff(&solid_all, &top_skin), &bridge_area);
+                        // Solid that lies on a bridge, or on sparse infill, is laid like a bridge itself.
+                        let on_bridge = if bridged_below.is_empty() { Vec::new() } else { tidy(geom::inter(&internal_solid, &bridged_below)) };
+                        let on_sparse = if sparse_below.is_empty() {
+                            Vec::new()
+                        } else {
+                            tidy(geom::diff(&geom::inter(&internal_solid, &geom::offset(&sparse_below, -grow)), &on_bridge))
+                        };
+                        let plain_solid = geom::diff(&geom::diff(&internal_solid, &on_bridge), &on_sparse);
                         let is_bottom = i < bottom_n;
                         // Keep beads inside the walls, overlapping them a little.
                         let inset = -w * 0.5 + w * overlap;
@@ -1184,39 +1268,42 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                         let angle = base_angle + if i % 2 == 0 || keep { 0.0 } else { PI / 2.0 };
 
                         drop(_t);
-                        let bridge_fill = geom::offset(&bridge_area, inset);
-                        if !bridge_fill.is_empty() {
-                            let a = best_bridge_angle(&bridge_area);
+                        // Thick bridges are round strands as wide as the nozzle,
+                        // laid side by side with no squish between them.
+                        let (bw, bh) = if p.thick_bridges { (g.nozzle_in, 0.0) } else { (w, h) };
+                        let thick = if p.thick_bridges { std::f64::consts::FRAC_PI_4 * bw * bw / super::bead_area(bw, h) } else { 1.0 };
+                        let lay_bridge = |area: &Region, a: f64, density: f64, flow: f64, fill: &mut Vec<ExPath>| {
                             let mut bridge = Vec::new();
-                            // Thick bridges are round strands as wide as the nozzle,
-                            // laid side by side with no squish between them.
-                            let (bw, bh) = if p.thick_bridges { (g.nozzle_in, 0.0) } else { (w, h) };
-                            solid_fill(
-                                &bridge_fill,
-                                &bound_solid,
-                                SurfacePattern::Rectilinear,
-                                bw,
-                                bh,
-                                a,
-                                Feature::Bridge,
-                                center,
-                                1.0,
-                                &mut bridge,
-                            );
-                            let mult = if p.thick_bridges {
-                                std::f64::consts::FRAC_PI_4 * bw * bw / super::bead_area(bw, h)
-                            } else {
-                                1.0
-                            };
+                            solid_fill(&geom::offset(area, inset), &bound_solid, SurfacePattern::Rectilinear, bw, bh, a, Feature::Bridge, center, density, &mut bridge);
                             for b in &mut bridge {
-                                b.flow_mult = p.bridge_flow as f64 * mult;
+                                b.flow_mult = flow * thick;
                             }
                             fill.extend(bridge);
+                        };
+                        let mut free_bridge = bridge_area.clone();
+                        // Counterbores: these parts must run one way, wall to wall.
+                        for (reg, a) in forced_angles.get(i).into_iter().flatten() {
+                            let part = geom::inter(&free_bridge, reg);
+                            if !part.is_empty() {
+                                lay_bridge(&part, *a, 1.0, p.bridge_flow as f64, &mut fill);
+                                free_bridge = geom::diff(&free_bridge, reg);
+                            }
+                        }
+                        if !free_bridge.is_empty() {
+                            lay_bridge(&free_bridge, best_bridge_angle(&free_bridge), 1.0, p.bridge_flow as f64, &mut fill);
+                        }
+                        if !on_bridge.is_empty() {
+                            // Across the bridge below, which it now rests on.
+                            lay_bridge(&on_bridge, best_bridge_angle(&on_bridge) + PI / 2.0, 1.0, p.bridge_flow as f64, &mut fill);
+                        }
+                        if !on_sparse.is_empty() {
+                            let a = if p.internal_bridge_angle > 0.0 { (p.internal_bridge_angle as f64).to_radians() } else { best_bridge_angle(&on_sparse) };
+                            lay_bridge(&on_sparse, a, p.internal_bridge_density as f64 / 100.0, p.internal_bridge_flow as f64, &mut fill);
                         }
                         let solid_feature = if is_bottom { Feature::BottomSurface } else { Feature::SolidInfill };
                         let _t = super::span("stage2 solid_fill (internal/bottom)");
                         solid_fill(
-                            &geom::offset(&internal_solid, inset),
+                            &geom::offset(&plain_solid, inset),
                             &bound_solid,
                             if is_bottom { p.bottom_pattern } else { SurfacePattern::Rectilinear },
                             w,
@@ -1491,6 +1578,32 @@ mod tests {
         let mut filled = fresh();
         make_printable(&mut filled, &[1.0; 8], 30.0, 300.0);
         assert!(area(&filled[5]) > area(&walls) + 50.0, "a hole under the limit fills from below");
+    }
+
+    #[test]
+    fn counterbores_bridge_in_two_steps() {
+        // A 20 mm block with a 10 mm square hole up to layer 3, then a round 4 mm one.
+        let frame = |hole: clipper2_rust::Path64| -> Region {
+            let mut h = hole;
+            if geom::path_area_mm2(&h) > 0.0 {
+                h.reverse();
+            }
+            vec![geom::rect(DVec2::ZERO, DVec2::splat(20.0)), h]
+        };
+        let wide = frame(geom::rect(DVec2::splat(5.0), DVec2::splat(15.0)));
+        let narrow = frame(geom::circle(DVec2::splat(10.0), 2.0, 64));
+        let mut slices: Vec<Region> = (0..6).map(|i| if i < 3 { wide.clone() } else { narrow.clone() }).collect();
+        let forced = counterbores(&mut slices);
+        // Layer 3 leaves a slot 4 mm wide across the wide hole, the round hole inside it.
+        let a = forced[3][0].1.rem_euclid(PI / 2.0);
+        let slot = 4.0 * 10.0 / a.min(PI / 2.0 - a).cos();
+        assert!((area(&slices[3]) - (400.0 - slot)).abs() < 0.5, "{} at {a}", area(&slices[3]));
+        // Layer 4 leaves the square round the hole.
+        assert!((area(&slices[4]) - (400.0 - 16.0)).abs() < 0.5, "{}", area(&slices[4]));
+        assert!((area(&slices[5]) - area(&narrow)).abs() < 0.01);
+        assert_eq!((forced[3].len(), forced[4].len(), forced[2].len()), (1, 1, 0));
+        let turn = (forced[4][0].1 - forced[3][0].1).rem_euclid(PI);
+        assert!((turn - PI / 2.0).abs() < 1e-9);
     }
 
     #[test]

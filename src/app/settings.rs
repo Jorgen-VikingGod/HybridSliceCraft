@@ -925,6 +925,14 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             group(ui, r, "BRIDGES");
             r.num(ui, "Bridge flow", "", &mut p.bridge_flow, b.bridge_flow, 0.3..=1.5, "", 2, true);
             r.flag(ui, "Thick bridges", "Print bridges as round strands as wide as the nozzle, which sag less over long gaps.", &mut p.thick_bridges, b.thick_bridges, true);
+            r.flag(ui, "Extra bridge layer", "The layer on top of a bridge is laid as a bridge too, across the first, for a flatter surface above it.", &mut p.extra_bridge_layer, b.extra_bridge_layer, true);
+            r.flag(ui, "Counterbore bridging", "Where a screw hole starts on top of a wider hole, bridge in two steps so every line is held at both ends.", &mut p.counterbore_bridging, b.counterbore_bridging, true);
+            r.flag(ui, "Internal bridges", "Solid layers that lie on sparse infill are laid like bridges, with their own direction, spacing and flow.", &mut p.internal_bridges, b.internal_bridges, true);
+            if p.internal_bridges || !r.filter.is_empty() {
+                r.num(ui, "Internal bridge angle", "Direction of the lines; 0 picks the shortest span.", &mut p.internal_bridge_angle, b.internal_bridge_angle, 0.0..=180.0, "°", 0, true);
+                r.num(ui, "Internal bridge density", "", &mut p.internal_bridge_density, b.internal_bridge_density, 10.0..=100.0, "%", 0, true);
+                r.num(ui, "Internal bridge flow", "", &mut p.internal_bridge_flow, b.internal_bridge_flow, 0.3..=1.5, "", 2, true);
+            }
         }
         _ => {
             group(ui, r, "BED ADHESION");

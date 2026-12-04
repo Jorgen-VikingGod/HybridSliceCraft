@@ -804,6 +804,15 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     set!(r, p.top_density, "top_surface_density", num);
     set!(r, p.bottom_density, "bottom_surface_density", num);
     set!(r, p.thick_bridges, "thick_bridges", flag);
+    set!(r, p.internal_bridge_angle, "internal_bridge_angle", num);
+    set!(r, p.internal_bridge_density, "internal_bridge_density", num);
+    set!(r, p.internal_bridge_flow, "internal_bridge_flow", num);
+    if let Some(t) = r.text("enable_extra_bridge_layer") {
+        p.extra_bridge_layer = !matches!(t.trim(), "" | "disabled" | "0");
+    }
+    if let Some(t) = r.text("counterbore_hole_bridging") {
+        p.counterbore_bridging = !matches!(t.trim(), "" | "none" | "0");
+    }
     // Speed
     set!(r, p.speed_first_layer, "initial_layer_speed", num);
     set!(r, p.speed_outer, "outer_wall_speed", num);
