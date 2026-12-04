@@ -990,6 +990,7 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             }
             group(ui, r, "PLACING");
             r.num(ui, "Lift off the plate", "Room under the model for supports.", &mut p.lift_from_plate, b.lift_from_plate, 0.0..=40.0, "mm", 1, false);
+            r.flag(ui, "Lift automatically", "Lift each model to a height that suits its size when supports are added: more room under a large one, so its supports can branch and be braced. Never lower than the lift above.", &mut p.auto_lift, b.auto_lift, true);
             r.num(ui, "Support needed from", "Surfaces shallower than this get supports.", &mut p.support_angle, b.support_angle, 5.0..=85.0, "°", 0, false);
             r.num(ui, "Spacing", "Closer supports hold better but leave more marks.", &mut p.support_spacing, b.support_spacing, 1.0..=20.0, "mm", 1, false);
             r.num(ui, "Coverage", "Share of the undersides held by a tip close enough. Less than 100 leaves small gaps on gentle areas, for fewer marks.", &mut p.support_coverage, b.support_coverage, 50.0..=100.0, "%", 0, true);
@@ -1010,6 +1011,8 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.flag(ui, "Allow on the model", "Let a support stand on the model, only where a part would otherwise fall off and nothing else can reach it.", &mut p.supports_on_model, b.supports_on_model, true);
             group(ui, r, "RAFT");
             r.flag(ui, "Raft", "A flat base tying all pillars together on the plate.", &mut p.raft, b.raft, false);
+            r.pick(ui, "Raft type", "Solid is one slab. Lines are bars with gaps for the resin to flow through, tied by a solid rim and solid discs under the feet. A wall with gaps stiffens the raft's rim and lets the resin drain.", &mut p.raft_type, b.raft_type, &crate::profiles::RaftType::ALL, crate::profiles::RaftType::label, true);
+            r.num(ui, "Wall height", "", &mut p.raft_wall_height, b.raft_wall_height, 0.5..=10.0, "mm", 1, true);
             r.num(ui, "Raft thickness", "", &mut p.raft_height, b.raft_height, 0.2..=5.0, "mm", 1, true);
             r.num(ui, "Raft margin", "", &mut p.raft_margin, b.raft_margin, 0.0..=15.0, "mm", 1, true);
             r.num(ui, "Raft edge slope", "Makes the raft's foot wider than its top, so the edge doesn't peel off the plate.", &mut p.raft_chamfer, b.raft_chamfer, 0.0..=3.0, "mm", 1, true);

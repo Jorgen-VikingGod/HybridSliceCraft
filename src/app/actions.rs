@@ -591,7 +591,7 @@ impl App {
             o.support_points.iter().map(|s| s.pos[0] + s.pos[1] * 3.0 + s.pos[2] * 7.0).sum::<f32>(),
             kept,
             (o.support_points.len(), p.tip_diameter, p.tip_length, p.pillar_diameter, p.base_diameter, p.branch_merge, p.bracing, p.raft, p.raft_height, p.raft_margin),
-            (p.raft_chamfer, p.raft_vents, p.raft_vent_width, p.raft_vent_pitch, p.support_auto_size),
+            (p.raft_chamfer, p.raft_vents, p.raft_vent_width, p.raft_vent_pitch, p.support_auto_size, p.raft_type, p.raft_wall_height),
         )
     }
 
@@ -654,9 +654,9 @@ impl App {
 
     /// Lift a model off the plate and find everywhere it needs holding.
     pub fn auto_support(&mut self, id: u64) -> usize {
-        let lift = self.resin_process.lift_from_plate;
         let process = self.resin_process.clone();
         let Some(o) = self.plate_mut().objects.iter_mut().find(|o| o.id == id) else { return 0 };
+        let lift = if process.auto_lift { supports::auto_lift(&o.world_mesh(), &process) } else { process.lift_from_plate };
         o.drop_to_plate(lift);
         let world = o.world_mesh();
         let points = supports::find_points(&world, &process);
