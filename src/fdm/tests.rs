@@ -2122,3 +2122,95 @@ fn printable_overhangs_need_no_support() {
     let (a, b) = (width_at(&plain, 6.0), width_at(&filled, 6.0));
     assert!(a < 4.5 && (b - 12.0).abs() < 1.0, "stem {a}, filled {b}");
 }
+
+/// A 20 mm square block from `z0` to `z1` with a square hole of `hole` mm through its middle.
+fn frame(hole: f32, z0: f32, z1: f32) -> Mesh {
+    let (a, b, h) = (10.0 - hole * 0.5, 10.0 + hole * 0.5, z1 - z0);
+    let part = |x0: f32, y0: f32, x1: f32, y1: f32| make_box(Vec3::new(x1 - x0, y1 - y0, h)).transformed(&Mat4::from_translation(Vec3::new(x0, y0, z0)));
+    let mut m = part(0.0, 0.0, a, 20.0);
+    m.append(&part(b, 0.0, 20.0, 20.0));
+    m.append(&part(a, 0.0, b, a));
+    m.append(&part(a, b, b, 20.0));
+    m
+}
+
+fn bridge_segs(r: &FdmResult, layer: u32) -> Vec<&PreviewSeg> {
+    r.segs.iter().filter(|s| s.layer == layer && s.feature == Feature::Bridge as u32).collect()
+}
+
+/// The main direction of a layer's bridge lines, in radians from 0 to π.
+fn bridge_direction(r: &FdmResult, layer: u32) -> f64 {
+    let (mut c, mut s) = (0.0, 0.0);
+    for seg in bridge_segs(r, layer) {
+        let (dx, dy) = ((seg.b[0] - seg.a[0]) as f64, (seg.b[1] - seg.a[1]) as f64);
+        let a = dy.atan2(dx) * 2.0;
+        let l = (dx * dx + dy * dy).sqrt();
+        c += a.cos() * l;
+        s += a.sin() * l;
+    }
+    (s.atan2(c) * 0.5).rem_euclid(std::f64::consts::PI)
+}
+
+#[test]
+fn counterbores_bridge_wall_to_wall() {
+    let mut mesh = frame(10.0, 0.0, 3.0);
+    mesh.append(&frame(4.0, 3.0, 6.0));
+    let mut j = job(centered(mesh), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    let step = 15; // the first layer above 3 mm
+    // Bridge lines that end next to the narrow hole hang there, held at one end only.
+    let ends_at_hole = |r: &FdmResult| {
+        // Distance from the 4 mm hole: its walls take about a millimetre.
+        let near = |p: [f32; 3]| (((p[0] - 100.0).abs() - 2.0).max(0.0)).hypot(((p[1] - 100.0).abs() - 2.0).max(0.0)) < 1.6;
+        bridge_segs(r, step).iter().flat_map(|s| [s.a, s.b]).filter(|p| near(*p)).count()
+    };
+    let plain = slice(&j, &Progress::default()).unwrap();
+    assert!(!bridge_segs(&plain, step).is_empty());
+    assert!(ends_at_hole(&plain) > 0);
+    j.process.counterbore_bridging = true;
+    let r = slice(&j, &Progress::default()).unwrap();
+    assert!(bridge_segs(&r, step).len() > 4);
+    assert_eq!(ends_at_hole(&r), 0);
+    // The next layer bridges the slot, across the first.
+    assert!(!bridge_segs(&r, step + 1).is_empty());
+    let turn = (bridge_direction(&r, step + 1) - bridge_direction(&r, step)).rem_euclid(std::f64::consts::PI);
+    assert!((turn - std::f64::consts::FRAC_PI_2).abs() < 0.2, "turned {turn}");
+}
+
+#[test]
+fn solid_layers_on_sparse_infill_can_be_internal_bridges() {
+    let mut j = job(centered(make_box(Vec3::splat(20.0))), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    let plain = slice(&j, &Progress::default()).unwrap();
+    assert_eq!(plain.filament_by_feature[Feature::Bridge as usize], 0.0);
+    j.process.internal_bridges = true;
+    let full = slice(&j, &Progress::default()).unwrap();
+    let layers: std::collections::BTreeSet<u32> = full.segs.iter().filter(|s| s.feature == Feature::Bridge as u32).map(|s| s.layer).collect();
+    // One layer: the first solid one under the top.
+    assert_eq!(layers.len(), 1, "{layers:?}");
+    let top = full.layers.len() as u32 - j.process.top_layers;
+    assert_eq!(*layers.iter().next().unwrap(), top);
+    j.process.internal_bridge_density = 50.0;
+    j.process.internal_bridge_flow = 1.2;
+    let half = slice(&j, &Progress::default()).unwrap();
+    let (a, b) = (full.filament_by_feature[Feature::Bridge as usize], half.filament_by_feature[Feature::Bridge as usize]);
+    // Half the lines, each with 1.2 times the plastic.
+    assert!((b / a - 0.6).abs() < 0.1, "{a} then {b}");
+}
+
+#[test]
+fn an_extra_bridge_layer_crosses_the_first() {
+    let mut j = job(centered(table()), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    let layers_of = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::Bridge as u32).map(|s| s.layer).collect::<std::collections::BTreeSet<u32>>();
+    let plain = slice(&j, &Progress::default()).unwrap();
+    let one = layers_of(&plain);
+    assert_eq!(one.len(), 1, "{one:?}");
+    j.process.extra_bridge_layer = true;
+    let r = slice(&j, &Progress::default()).unwrap();
+    let two: Vec<u32> = layers_of(&r).into_iter().collect();
+    assert_eq!(two.len(), 2, "{two:?}");
+    assert_eq!(two[1], two[0] + 1);
+    let turn = (bridge_direction(&r, two[1]) - bridge_direction(&r, two[0])).rem_euclid(std::f64::consts::PI);
+    assert!((turn - std::f64::consts::FRAC_PI_2).abs() < 0.2, "turned {turn}");
+}

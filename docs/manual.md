@@ -183,6 +183,12 @@ Each pattern in the *Infill pattern* list has a small picture of one layer besid
 
 Bridges (surfaces printed over air) have **Bridge speed** and **Bridge flow**, and **Thick bridges** (*Support* tab) prints them as round strands as wide as the nozzle, which sag less over long gaps.
 
+Next to *Thick bridges*:
+
+- **Extra bridge layer** lays the layer on top of a bridge as a bridge too, across the first one. The surface above a bridge comes out flatter.
+- **Counterbore bridging** helps where a screw hole starts on top of a wider hole (a counterbore printed upside down). Lines across the wide hole would end in the screw hole, held at one end only. Instead, the first layer leaves a slot as wide as the screw hole, so every line runs from wall to wall; the next layer bridges across the slot, leaving a square round the hole; the layer after closes the square.
+- **Internal bridges** lays solid layers that rest on sparse infill (the first solid layer under a top surface) like bridges: in the direction of the shortest span, or the **Internal bridge angle** you set, with their own **density** and **flow**. They print at the bridge speed and with the bridge fan.
+
 **Hint:** four top layers at 0.2 mm give a closed, smooth top. Use more for thin nozzles or low infill.
 
 ## Ironing and fuzzy skin

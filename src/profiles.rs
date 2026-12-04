@@ -730,6 +730,17 @@ pub struct FdmProcess {
     pub bottom_density: f32,
     /// Print bridges as round strands as wide as the nozzle, which sag less over long gaps.
     pub thick_bridges: bool,
+    /// Solid layers that lie on sparse infill are laid like bridges, with their own settings.
+    pub internal_bridges: bool,
+    /// Direction of internal bridges in degrees; 0 picks the shortest span.
+    pub internal_bridge_angle: f32,
+    /// How close internal bridge lines lie, in percent.
+    pub internal_bridge_density: f32,
+    pub internal_bridge_flow: f32,
+    /// The layer on top of a bridge is laid as a bridge too, across the first.
+    pub extra_bridge_layer: bool,
+    /// Screw holes over a wider hole: bridge in two steps so every line has both ends held.
+    pub counterbore_bridging: bool,
     // Speed (mm/s)
     pub speed_first_layer: f32,
     pub speed_outer: f32,
@@ -898,6 +909,12 @@ impl Default for FdmProcess {
             top_density: 100.0,
             bottom_density: 100.0,
             thick_bridges: false,
+            internal_bridges: false,
+            internal_bridge_angle: 0.0,
+            internal_bridge_density: 100.0,
+            internal_bridge_flow: 1.0,
+            extra_bridge_layer: false,
+            counterbore_bridging: false,
             speed_first_layer: 35.0,
             speed_outer: 120.0,
             speed_inner: 180.0,
