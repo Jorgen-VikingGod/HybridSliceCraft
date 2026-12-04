@@ -542,14 +542,14 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
 
 ![A hollowed model cut open](manual/images/resin-hollow.png)
 
-The **Hollow** card makes the model a shell to save resin and reduce peel force: choose **Wall thickness** (thicker is stronger), **Detail** (smaller follows the shape more closely), and optionally an **Inner lattice** (thin bars for strength) with its spacing. **Make solid** undoes it.
+The **Hollow** card makes the model a shell to save resin and reduce peel force: choose **Wall thickness** (thicker is stronger), **Detail** (smaller follows the shape more closely), and optionally an **Inner lattice** (thin bars for strength) with its spacing. **Fill with** picks bars in every direction (*Lattice*) or upright **Pillars** from the floor of the hollow to its ceiling; pillars leave more room for resin to drain and wash out. **Open face** leaves the hollow open at the bottom or the top, as the model stands when you press Hollow: a figure on a flat base drains through its open bottom and needs no drain holes. Only the outermost face is opened; walls on the way, such as the underside of an arm, stay closed. **Make solid** undoes it.
 
 A closed hollow traps liquid resin, so add **drain holes**:
 
 - **Add at lowest point**: resin drains out through the bottom.
 - **Place by hand**: click the model where a hole should go.
   ![Drain holes](manual/images/resin-drain-holes.png)
-- **Drain hole size** is in the Hollow settings (*Print settings → Hollow*). A hollow print needs holes for the resin to escape.
+- **Drain hole size** is in the Hollow settings (*Print settings → Hollow*). A hollow print needs holes for the resin to escape. **Drain hole length** makes new holes oval: as wide as the size, and this long up the slope of the surface (on a level face, front to back). An oval hole lets more resin out without being wider. 0 keeps them round.
 - Each hole shows as a dark opening on the model, as deep as it is cut. In the **Preview** you see it in the cut at the current layer too.
 
 **Hint:** the *cut view* (see below) shows the inside so you can check the wall; if the model changes size, hollow it again to keep walls right.

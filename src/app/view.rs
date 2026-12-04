@@ -325,7 +325,7 @@ impl App {
                         } else if let Some((id, hit, n)) = picked {
                             self.selection = vec![id];
                             let d = self.resin_process.drain_diameter;
-                            self.add_hole_world(hit, n, d);
+                            self.add_hole_world(hit, n, d, self.resin_process.drain_length);
                         }
                     }
                     Tool::Paint => {
@@ -1217,12 +1217,11 @@ impl App {
                 if self.resin() {
                     // Drain holes as dark shafts, so they show on the model and,
                     // in the preview, in the cut at the current layer.
-                    for (p, n, r) in o.hole_shafts() {
+                    for h in o.hole_shafts() {
                         let depth = o.hole_depth();
-                        let rot = glam::Quat::from_rotation_arc(Vec3::Z, n);
                         objects.push(DrawObject {
                             mesh_id: HOLE_MESH,
-                            model: Mat4::from_scale_rotation_translation(Vec3::new(r, r, depth + 0.05), rot, p - n * depth),
+                            model: Mat4::from_cols((h.across * h.r_across).extend(0.0), (h.along * h.r_along).extend(0.0), (h.normal * (depth + 0.05)).extend(0.0), (h.at - h.normal * depth).extend(1.0)),
                             color: [0.07, 0.07, 0.09, 1.0],
                             selected: false,
                             overhang: false,

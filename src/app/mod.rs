@@ -171,7 +171,7 @@ impl ColorScheme {
 pub enum JobOutcome {
     Fdm(Arc<FdmResult>, u64),
     Resin(Arc<ResinResult>, Arc<ResinJob>, u64),
-    Hollow { object: u64, cavity: Arc<Mesh>, scale: Vec3 },
+    Hollow { object: u64, cavity: Arc<Mesh>, opening: Option<Arc<Mesh>>, scale: Vec3 },
     Saved(String),
     Imported(Vec<(String, Mesh, Vec<String>)>, Vec<String>),
 }
@@ -835,14 +835,20 @@ impl App {
                 self.stage = Stage::Preview;
                 self.save_session();
             }
-            JobOutcome::Hollow { object, cavity, scale } => {
+            JobOutcome::Hollow { object, cavity, opening, scale } => {
                 self.push_undo();
+                let open = opening.is_some();
                 if let Some(o) = self.plate_mut().objects.iter_mut().find(|o| o.id == object) {
                     o.cavity = Some(cavity);
+                    o.opening = opening;
                     o.cavity_id = next_id();
                     o.cavity_scale = scale;
                 }
-                self.toast(ctx, ToastKind::Good, crate::i18n::tr("Model hollowed. Add a drain hole so resin can get out."));
+                if open {
+                    self.toast(ctx, ToastKind::Good, crate::i18n::tr("Model hollowed and left open on one face."));
+                } else {
+                    self.toast(ctx, ToastKind::Good, crate::i18n::tr("Model hollowed. Add a drain hole so resin can get out."));
+                }
             }
             JobOutcome::Saved(message) => self.toast(ctx, ToastKind::Good, message),
             JobOutcome::Imported(items, errors) => self.finish_import(ctx, items, errors),

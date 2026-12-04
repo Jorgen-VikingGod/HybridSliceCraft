@@ -42,6 +42,33 @@ pub struct DrainHole {
     /// Pointing out of the model.
     pub normal: [f32; 3],
     pub diameter: f32,
+    /// The size the other way, along the slope of the surface, for an oval hole; 0 is round.
+    #[serde(default)]
+    pub length: f32,
+}
+
+/// A drain hole in printing position, as the slicer cuts it and the 3D view draws it.
+#[derive(Clone, Copy, Debug)]
+pub struct HoleShaft {
+    /// Where it opens on the surface.
+    pub at: Vec3,
+    /// Out of the model.
+    pub normal: Vec3,
+    /// Across the hole: `across` level, `along` up the slope (or along Y on a level face).
+    pub across: Vec3,
+    pub along: Vec3,
+    /// Half the width and half the length.
+    pub r_across: f32,
+    pub r_along: f32,
+}
+
+impl HoleShaft {
+    /// The two directions across a hole facing `n`: one level, one up the slope.
+    pub fn axes(n: Vec3) -> (Vec3, Vec3) {
+        let slope = Vec3::Z - n * n.z;
+        let along = if slope.length() < 1e-3 { Vec3::Y } else { slope.normalize() };
+        (along.cross(n).normalize_or_zero(), along)
+    }
 }
 
 #[derive(Clone)]
@@ -92,6 +119,8 @@ pub struct PlateObject {
     // Resin.
     pub support_points: Vec<SupportPoint>,
     pub cavity: Option<Arc<Mesh>>,
+    /// With an open face: the cut through that face, in the same coordinates as `cavity`.
+    pub opening: Option<Arc<Mesh>>,
     pub cavity_id: u64,
     pub cavity_scale: Vec3,
     pub holes: Vec<DrainHole>,
@@ -135,6 +164,7 @@ impl PlateObject {
             marks: None,
             support_points: Vec::new(),
             cavity: None,
+            opening: None,
             cavity_id: 0,
             cavity_scale: Vec3::ONE,
             holes: Vec::new(),
@@ -300,8 +330,19 @@ impl PlateObject {
             let s = Mat4::from_scale(self.scale);
             let gc = s * g * s.inverse();
             self.cavity = Some(Arc::new(c.transformed(&gc)));
+            self.opening = self.opening.as_ref().map(|o| Arc::new(o.transformed(&gc)));
             self.cavity_id = next_id();
         }
+    }
+
+    /// Cut that opens the hollow through one face, in printing position.
+    pub fn world_opening(&self) -> Option<Mesh> {
+        let c = self.opening.as_ref()?;
+        if self.cavity.is_none() || (self.cavity_scale - self.scale).length() > 1e-3 {
+            return None;
+        }
+        let rest = Mat4::from_translation(self.pos) * Mat4::from_quat(self.rot) * Mat4::from_translation(-self.pivot * self.scale);
+        Some(c.transformed(&rest))
     }
 
     /// Cavity in printing position, if this object is hollowed. Scaling the
@@ -317,10 +358,19 @@ impl PlateObject {
 
     pub fn world_holes(&self) -> Mesh {
         let mut out = Mesh::default();
-        for (p, n, r) in self.hole_shafts() {
-            // Outward-facing cylinder, used as a cutting shape. It starts a little
-            // above the surface so the hole opens cleanly.
-            out.append(&make_frustum(p + n * 1.0, p - n * self.hole_depth(), r, r, 24));
+        let depth = self.hole_depth();
+        for h in self.hole_shafts() {
+            // Outward-facing tube, used as a cutting shape. It starts a little above the
+            // surface so the hole opens cleanly; an oval hole is a squashed one.
+            if (h.r_along - h.r_across).abs() < 1e-6 {
+                out.append(&make_frustum(h.at + h.normal * 1.0, h.at - h.normal * depth, h.r_across, h.r_across, 24));
+            } else {
+                let shape = Mat4::from_cols((h.across * h.r_across).extend(0.0), (h.along * h.r_along).extend(0.0), (h.normal * (depth + 1.0)).extend(0.0), (h.at - h.normal * depth).extend(1.0));
+                out.append(&make_frustum(Vec3::ZERO, Vec3::Z, 1.0, 1.0, 24).transformed(&shape));
+            }
+        }
+        if let Some(o) = self.world_opening() {
+            out.append(&o);
         }
         out
     }
@@ -328,15 +378,17 @@ impl PlateObject {
     /// Each drain hole in printing position: where it opens, the outward direction
     /// and its radius. The 3D view draws the holes from the same numbers the slicer
     /// cuts them with.
-    pub fn hole_shafts(&self) -> Vec<(Vec3, Vec3, f32)> {
+    pub fn hole_shafts(&self) -> Vec<HoleShaft> {
         let m = self.matrix();
         self.holes
             .iter()
             .map(|h| {
-                let p = m.transform_point3(Vec3::from(h.pos));
+                let at = m.transform_point3(Vec3::from(h.pos));
                 let n = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
-                let n = if n == Vec3::ZERO { Vec3::Z } else { n };
-                (p, n, h.diameter * 0.5)
+                let normal = if n == Vec3::ZERO { Vec3::Z } else { n };
+                let (across, along) = HoleShaft::axes(normal);
+                let r_along = if h.length > 0.0 { h.length * 0.5 } else { h.diameter * 0.5 };
+                HoleShaft { at, normal, across, along, r_across: h.diameter * 0.5, r_along }
             })
             .collect()
     }

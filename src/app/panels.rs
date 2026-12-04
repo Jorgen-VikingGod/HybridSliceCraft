@@ -690,6 +690,7 @@ impl App {
                 self.push_undo();
                 if let Some(s) = self.selected_mut() {
                     s.cavity = None;
+                    s.opening = None;
                 }
             }
         });
@@ -723,7 +724,7 @@ impl App {
         });
         if !o.holes.is_empty() {
             stat(ui, "Holes", o.holes.len().to_string());
-        } else if o.cavity.is_some() {
+        } else if o.cavity.is_some() && o.opening.is_none() {
             ui.label(RichText::new(crate::i18n::tr("A hollow print with no holes traps liquid resin inside.")).small().color(ui_yellow()));
         }
     }

@@ -3,6 +3,7 @@
 //! outer shell, its reversed faces carve out the cavity.
 
 use super::raster::{raster_cpu, RasterSpec};
+use crate::profiles::{HollowFill, HollowOpen};
 use crate::mesh::Mesh;
 use crate::slicing::{plane_segments, PlaneBuckets, Progress};
 use ahash::AHashMap;
@@ -17,6 +18,26 @@ pub struct HollowOptions {
     pub voxel: f32,
     pub infill: bool,
     pub infill_spacing: f32,
+    pub fill: HollowFill,
+    /// Which face to leave open.
+    pub open: HollowOpen,
+    /// Straight up when printing, in the model's own (scaled) coordinates: pillars stand
+    /// along it, and the bottom and top faces are found along it.
+    pub up: Vec3,
+}
+
+impl Default for HollowOptions {
+    fn default() -> Self {
+        Self { wall: 2.0, voxel: 0.6, infill: false, infill_spacing: 8.0, fill: HollowFill::Lattice, open: HollowOpen::Closed, up: Vec3::Z }
+    }
+}
+
+/// A hollowed model: the cavity to print with it, and for an open face, a shape that cuts
+/// through that wall. The opening reaches out past the model, so it has to cut like a drain
+/// hole rather than print with the model.
+pub struct Hollowed {
+    pub cavity: Mesh,
+    pub opening: Option<Mesh>,
 }
 
 struct Grid {
@@ -162,7 +183,13 @@ fn blur_field(grid: &Grid, phi: &mut Vec<f32>) {
 
 /// Build the cavity surface. The result has inward-facing triangles, so adding
 /// it to the same print as the outer shell subtracts the cavity.
+/// Only the cavity, for a closed hollow.
+#[cfg(test)]
 pub fn hollow_cavity(mesh: &Mesh, opts: HollowOptions, progress: &Progress) -> Result<Mesh, String> {
+    hollow(mesh, opts, progress).map(|h| h.cavity)
+}
+
+pub fn hollow(mesh: &Mesh, opts: HollowOptions, progress: &Progress) -> Result<Hollowed, String> {
     let (mn, mx) = mesh.bounds();
     let size = mx - mn;
     if size.min_element() <= opts.wall * 2.0 {
@@ -245,7 +272,8 @@ pub fn hollow_cavity(mesh: &Mesh, opts: HollowOptions, progress: &Progress) -> R
         .collect();
     drop(squared);
     blur_field(&grid, &mut phi);
-    if opts.infill && opts.infill_spacing > voxel * 2.0 {
+    let up = opts.up.try_normalize().unwrap_or(Vec3::Z);
+    if opts.infill && opts.infill_spacing > voxel * 2.0 && opts.fill == HollowFill::Lattice {
         // Lattice bars stay solid by carving them out of the cavity.
         let s = opts.infill_spacing;
         let r = (voxel * 1.25).max(0.8);
@@ -264,7 +292,30 @@ pub fn hollow_cavity(mesh: &Mesh, opts: HollowOptions, progress: &Progress) -> R
                 }
             }
         });
+    } else if opts.infill && opts.infill_spacing > voxel * 2.0 {
+        // Upright pillars on a square grid, thicker than lattice bars since they carry the
+        // ceiling on their own.
+        let s = opts.infill_spacing;
+        let r = (voxel * 1.5).max(1.0);
+        let (u, w) = up.any_orthonormal_pair();
+        phi.par_chunks_mut(nx * ny).enumerate().for_each(|(k, plane)| {
+            let z = origin.z + k as f32 * voxel;
+            for y in 0..ny {
+                for x in 0..nx {
+                    let p = Vec3::new(origin.x + x as f32 * voxel, origin.y + y as f32 * voxel, z);
+                    let da = (p.dot(u).rem_euclid(s) - s * 0.5).abs();
+                    let db = (p.dot(w).rem_euclid(s) - s * 0.5).abs();
+                    let slot = &mut plane[x + nx * y];
+                    *slot = slot.min(da.hypot(db) - r);
+                }
+            }
+        });
     }
+    let opening = match opts.open {
+        HollowOpen::Closed => None,
+        HollowOpen::Bottom => Some(opening(&grid, &phi, mesh, -up, wall)),
+        HollowOpen::Top => Some(opening(&grid, &phi, mesh, up, wall)),
+    };
     let cavity = isosurface(&grid, &phi);
     if cavity.t.is_empty() {
         return Err(format!(
@@ -272,8 +323,52 @@ pub fn hollow_cavity(mesh: &Mesh, opts: HollowOptions, progress: &Progress) -> R
             opts.wall
         ));
     }
+    let opening = opening.filter(|o| !o.t.is_empty());
+    if opts.open != HollowOpen::Closed && opening.is_none() {
+        return Err("The hollow doesn't come near that face, so it can't be left open there.".into());
+    }
     progress.set(1.0, "Hollow ready");
-    Ok(cavity)
+    Ok(Hollowed { cavity, opening })
+}
+
+/// The cut that opens the hollow through the face of the model that looks along `out`:
+/// the cavity, carried straight out through that wall and a little past the surface. Only
+/// the wall at the far end along `out` is cut, so overhangs on the way stay closed.
+fn opening(grid: &Grid, phi: &[f32], mesh: &Mesh, out: Vec3, wall: f32) -> Mesh {
+    let (nx, ny, nz, voxel, origin) = (grid.nx, grid.ny, grid.nz, grid.voxel, grid.origin);
+    let far = mesh.v.iter().map(|v| v.dot(out)).fold(f32::MIN, f32::max);
+    let band = far - wall - 2.0 * voxel;
+    let steps = ((wall + 4.0 * voxel) / voxel).ceil() as i32;
+    let at = |p: Vec3| -> Option<f32> {
+        let q = (p - origin) / voxel;
+        let (x, y, z) = (q.x.round() as i64, q.y.round() as i64, q.z.round() as i64);
+        if x < 0 || y < 0 || z < 0 || x >= nx as i64 || y >= ny as i64 || z >= nz as i64 {
+            return None;
+        }
+        Some(phi[grid.idx(x as usize, y as usize, z as usize)])
+    };
+    let mut cut = vec![-voxel; nx * ny * nz];
+    cut.par_chunks_mut(nx * ny).enumerate().for_each(|(k, plane)| {
+        if k == 0 || k + 1 == nz {
+            return;
+        }
+        for y in 1..ny - 1 {
+            for x in 1..nx - 1 {
+                let p = origin + Vec3::new(x as f32, y as f32, k as f32) * voxel;
+                if p.dot(out) < band {
+                    continue;
+                }
+                let best = (0..=steps).filter_map(|s| at(p - out * (s as f32 * voxel))).fold(-voxel, f32::max);
+                plane[x + nx * y] = best;
+            }
+        }
+    });
+    let mut m = isosurface(grid, &cut);
+    // Facing outwards, like the drain hole shafts it is cut with.
+    for t in &mut m.t {
+        t.swap(1, 2);
+    }
+    m
 }
 
 /// Build a closed outward-facing surface around the positive part of a field.
@@ -440,12 +535,7 @@ mod tests {
     use crate::mesh::make_box;
 
     fn opts(wall: f32) -> HollowOptions {
-        HollowOptions {
-            wall,
-            voxel: 0.5,
-            infill: false,
-            infill_spacing: 8.0,
-        }
+        HollowOptions { wall, voxel: 0.5, ..Default::default() }
     }
 
     #[test]
@@ -499,6 +589,60 @@ mod tests {
         o.infill_spacing = 6.0;
         let braced = hollow_cavity(&m, o, &Progress::default()).unwrap();
         assert!(-braced.volume() < -plain.volume() * 0.95);
+    }
+
+    #[test]
+    fn pillars_keep_material_and_stand_upright() {
+        let m = make_box(Vec3::splat(30.0));
+        let plain = -hollow_cavity(&m, opts(2.0), &Progress::default()).unwrap().volume();
+        let mut o = opts(2.0);
+        o.infill = true;
+        o.infill_spacing = 8.0;
+        o.fill = HollowFill::Pillars;
+        let pillared = hollow(&m, o, &Progress::default()).unwrap().cavity;
+        let kept = plain + pillared.volume();
+        // Pillars of about 2 mm across, 8 mm apart, 26 mm tall: roughly 9 of them.
+        let one = std::f32::consts::PI * 1.0 * 1.0 * 26.0;
+        assert!(kept > one * 4.0 && kept < one * 16.0, "pillars keep {kept} mm³");
+        // A slice through the hollow, level, cuts every pillar the same: the cavity's outline
+        // there has holes (the pillars), and halfway between pillars there is room.
+        let spec = RasterSpec { width: 300, height: 300, size_x: 30.0, size_y: 30.0, samples: 1, mirror_x: false, mirror_y: false };
+        let lit_at = |z: f64| {
+            let b = PlaneBuckets::new(&pillared, &[z]);
+            let mut segs = Vec::new();
+            plane_segments(&pillared, &b.by_plane[0], z, &mut segs);
+            raster_cpu(&segs, &[], &spec).lit
+        };
+        // Same cross-section low and high: they run straight up.
+        let (low, high) = (lit_at(8.0), lit_at(22.0));
+        assert!((low - high).abs() / low < 0.03, "{low} vs {high}");
+    }
+
+    #[test]
+    fn an_open_bottom_cuts_through_the_bottom_wall_only() {
+        let m = make_box(Vec3::splat(20.0));
+        let mut o = opts(2.0);
+        o.open = HollowOpen::Bottom;
+        let h = hollow(&m, o, &Progress::default()).unwrap();
+        let cut = h.opening.expect("an opening");
+        let (lo, hi) = cut.bounds();
+        // From inside the hollow, out through the 2 mm floor and past it.
+        assert!(lo.z < 0.0 && hi.z > 2.0 && hi.z < 6.0, "{lo:?} {hi:?}");
+        // As wide as the hollow (about 16 mm), not the whole model.
+        assert!(lo.x > 1.0 && hi.x < 19.0 && hi.x - lo.x > 14.0, "{lo:?} {hi:?}");
+        assert!(cut.volume() > 0.0, "faces out, like a drain hole");
+        assert_eq!(cut.report().open_edges, 0);
+        // The top stays closed.
+        let mut t = opts(2.0);
+        t.open = HollowOpen::Top;
+        let top = hollow(&m, t, &Progress::default()).unwrap().opening.unwrap();
+        assert!(top.bounds().0.z > 14.0 && top.bounds().1.z > 20.0);
+        // Turned on its side, "up" is another axis and so is the open face.
+        let mut s = opts(2.0);
+        s.open = HollowOpen::Bottom;
+        s.up = Vec3::X;
+        let side = hollow(&m, s, &Progress::default()).unwrap().opening.unwrap();
+        assert!(side.bounds().0.x < 0.0 && side.bounds().1.x < 6.0);
     }
 
     #[test]

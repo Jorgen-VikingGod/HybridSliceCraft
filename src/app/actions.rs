@@ -414,7 +414,7 @@ impl App {
             let m = o.matrix();
             for h in &o.holes {
                 let normal = m.transform_vector3(Vec3::from(h.normal)).normalize_or_zero();
-                holes.push(crate::scene::DrainHole { pos: m.transform_point3(Vec3::from(h.pos)).into(), normal: normal.into(), diameter: h.diameter });
+                holes.push(crate::scene::DrainHole { pos: m.transform_point3(Vec3::from(h.pos)).into(), normal: normal.into(), ..*h });
             }
         }
         let first = &chosen[0];
@@ -697,20 +697,25 @@ impl App {
             voxel: p.hollow_voxel,
             infill: p.hollow_infill,
             infill_spacing: p.hollow_infill_spacing,
+            fill: p.hollow_fill,
+            open: p.hollow_open,
+            // Up on the plate, in the model's own turned-back coordinates.
+            up: o.rot.inverse() * Vec3::Z,
         };
         self.spawn_job("Hollowing the model", move |progress| {
             let scaled = o.mesh.transformed(&Mat4::from_scale(o.scale));
-            let cavity = hollow::hollow_cavity(&scaled, opts, progress)?;
+            let h = hollow::hollow(&scaled, opts, progress)?;
             Ok(JobOutcome::Hollow {
                 object: o.id,
-                cavity: Arc::new(cavity),
+                cavity: Arc::new(h.cavity),
+                opening: h.opening.map(Arc::new),
                 scale: o.scale,
             })
         });
     }
 
     pub fn add_drain_at_lowest(&mut self, ctx: &egui::Context) {
-        let d = self.resin_process.drain_diameter;
+        let (d, len) = (self.resin_process.drain_diameter, self.resin_process.drain_length);
         let Some(sel) = self.selected().cloned() else { return };
         let world = sel.world_mesh();
         let Some((i, _)) = (0..world.t.len())
@@ -724,10 +729,10 @@ impl App {
         let tri = world.tri(i);
         let p = (tri[0] + tri[1] + tri[2]) / 3.0;
         let n = world.tri_normal(i);
-        self.add_hole_world(p, n, d);
+        self.add_hole_world(p, n, d, len);
     }
 
-    pub fn add_hole_world(&mut self, p: Vec3, n: Vec3, diameter: f32) {
+    pub fn add_hole_world(&mut self, p: Vec3, n: Vec3, diameter: f32, length: f32) {
         self.push_undo();
         if let Some(o) = self.selected_mut() {
             let inv = o.matrix().inverse();
@@ -737,6 +742,7 @@ impl App {
                 pos: local_p.to_array(),
                 normal: local_n.to_array(),
                 diameter,
+                length,
             });
         }
     }

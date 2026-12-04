@@ -1652,8 +1652,55 @@ pub struct ResinProcess {
     pub hollow_wall: f32,
     pub hollow_voxel: f32,
     pub hollow_infill: bool,
+    /// What fills the hollow when `hollow_infill` is on.
+    pub hollow_fill: HollowFill,
     pub hollow_infill_spacing: f32,
+    /// A face of the hollow left open, so a figure with a flat base drains through it.
+    pub hollow_open: HollowOpen,
     pub drain_diameter: f32,
+    /// A drain hole's size the other way, for oval holes; 0 makes them round.
+    pub drain_length: f32,
+}
+
+/// What braces the inside of a hollow model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum HollowFill {
+    /// Bars in all three directions.
+    #[default]
+    Lattice,
+    /// Upright pillars from the floor of the hollow to its ceiling.
+    Pillars,
+}
+
+impl HollowFill {
+    pub const ALL: [HollowFill; 2] = [HollowFill::Lattice, HollowFill::Pillars];
+    pub fn label(self) -> &'static str {
+        match self {
+            HollowFill::Lattice => "Lattice",
+            HollowFill::Pillars => "Pillars",
+        }
+    }
+}
+
+/// Which face of a hollow model is left open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum HollowOpen {
+    #[default]
+    Closed,
+    /// The face on the build plate side, as it lies when hollowed.
+    Bottom,
+    Top,
+}
+
+impl HollowOpen {
+    pub const ALL: [HollowOpen; 3] = [HollowOpen::Closed, HollowOpen::Bottom, HollowOpen::Top];
+    pub fn label(self) -> &'static str {
+        match self {
+            HollowOpen::Closed => "Closed",
+            HollowOpen::Bottom => "Open at the bottom",
+            HollowOpen::Top => "Open at the top",
+        }
+    }
 }
 
 /// Ready-made support strengths. They set how many supports are placed and how
@@ -1783,8 +1830,11 @@ impl Default for ResinProcess {
             hollow_wall: 2.0,
             hollow_voxel: 0.6,
             hollow_infill: false,
+            hollow_fill: HollowFill::Lattice,
             hollow_infill_spacing: 8.0,
+            hollow_open: HollowOpen::Closed,
             drain_diameter: 3.0,
+            drain_length: 0.0,
         }
     }
 }
