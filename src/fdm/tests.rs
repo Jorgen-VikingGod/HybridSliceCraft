@@ -2267,3 +2267,58 @@ fn a_solid_layer_every_few_layers() {
     let middle: Vec<u32> = solid_layers.into_iter().filter(|&l| l > j.process.bottom_layers && l < top).collect();
     assert_eq!(middle, vec![9, 19, 29, 39, 49, 59, 69, 79, 89]);
 }
+
+fn fuzzy_cylinder(noise: FuzzyNoise, how: FuzzyHow) -> (FdmJob, FdmResult) {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    p.fuzzy_skin = true;
+    p.fuzzy_thickness = 0.4;
+    p.fuzzy_noise = noise;
+    p.fuzzy_how = how;
+    let mut j = job(centered(make_cylinder(8.0, 4.0, 128)), p);
+    j.filaments[0].min_layer_time = 0.0;
+    let r = slice(&j, &Progress::default()).unwrap();
+    (j, r)
+}
+
+/// How far the outer wall's points lie from its smooth middle line, smallest and largest.
+fn outer_wall_spread(j: &FdmJob, r: &FdmResult) -> (f32, f32) {
+    let middle = 8.0 - j.process.outer_line_width * 0.5;
+    r.segs
+        .iter()
+        .filter(|s| s.feature == Feature::OuterWall as u32 && s.layer > 0)
+        .map(|s| ((s.b[0] - 90.0).hypot(s.b[1] - 90.0)) - middle)
+        .fold((f32::MAX, f32::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)))
+}
+
+#[test]
+fn every_fuzzy_skin_pattern_stays_within_its_thickness() {
+    for noise in FuzzyNoise::ALL {
+        let (j, r) = fuzzy_cylinder(noise, FuzzyHow::Position);
+        let (lo, hi) = outer_wall_spread(&j, &r);
+        // The 128-sided outline sits a hair inside the true circle.
+        assert!(lo > -0.21 && hi < 0.21, "{noise:?}: {lo}..{hi}");
+        assert!(hi - lo > 0.2, "{noise:?} hardly moves: {lo}..{hi}");
+        // The same settings give the same file.
+        let (_, again) = fuzzy_cylinder(noise, FuzzyHow::Position);
+        assert!(r.gcode == again.gcode, "{noise:?} changed between runs");
+    }
+    let (_, classic) = fuzzy_cylinder(FuzzyNoise::Classic, FuzzyHow::Position);
+    let (_, smooth) = fuzzy_cylinder(FuzzyNoise::Smooth, FuzzyHow::Position);
+    assert!(classic.gcode != smooth.gcode);
+}
+
+#[test]
+fn fuzzy_skin_by_flow_keeps_the_nozzle_on_the_wall() {
+    let (j, r) = fuzzy_cylinder(FuzzyNoise::Smooth, FuzzyHow::Flow);
+    let (lo, hi) = outer_wall_spread(&j, &r);
+    assert!(lo > -0.02 && hi < 0.02, "{lo}..{hi}");
+    // The plastic per mm swings by up to half the thickness over the line width.
+    let per_mm: Vec<f32> = r.segs.iter().filter(|s| s.feature == Feature::OuterWall as u32 && s.layer > 0).map(|s| s.flow / s.speed).collect();
+    let (a, b) = per_mm.iter().fold((f32::MAX, f32::MIN), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
+    let swing = 0.2 / j.process.outer_line_width;
+    assert!(b / a > 1.0 + swing && b / a < (1.0 + swing) / (1.0 - swing) + 0.05, "{a} to {b}");
+    let (_, both) = fuzzy_cylinder(FuzzyNoise::Smooth, FuzzyHow::Both);
+    let (lo, hi) = outer_wall_spread(&j, &both);
+    assert!(hi - lo > 0.2);
+}

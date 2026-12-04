@@ -486,6 +486,55 @@ impl SurfacePattern {
     }
 }
 
+/// The pattern of the fuzzy skin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum FuzzyNoise {
+    /// Random bumps at every point.
+    #[default]
+    Classic,
+    /// Soft hills and dips.
+    Smooth,
+    /// Sharp crests between soft hollows.
+    Ridged,
+    /// Cells like a honeycomb or cracked mud.
+    Cells,
+    /// Even waves.
+    Ripples,
+}
+
+impl FuzzyNoise {
+    pub const ALL: [FuzzyNoise; 5] = [FuzzyNoise::Classic, FuzzyNoise::Smooth, FuzzyNoise::Ridged, FuzzyNoise::Cells, FuzzyNoise::Ripples];
+    pub fn label(self) -> &'static str {
+        match self {
+            FuzzyNoise::Classic => "Classic",
+            FuzzyNoise::Smooth => "Smooth",
+            FuzzyNoise::Ridged => "Ridged",
+            FuzzyNoise::Cells => "Cells",
+            FuzzyNoise::Ripples => "Ripples",
+        }
+    }
+}
+
+/// How fuzzy skin makes its bumps: by moving the nozzle, by changing the flow, or both.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum FuzzyHow {
+    #[default]
+    Position,
+    Flow,
+    Both,
+}
+
+impl FuzzyHow {
+    pub const ALL: [FuzzyHow; 3] = [FuzzyHow::Position, FuzzyHow::Flow, FuzzyHow::Both];
+    pub fn label(self) -> &'static str {
+        match self {
+            FuzzyHow::Position => "Move the nozzle",
+            FuzzyHow::Flow => "Change the flow",
+            FuzzyHow::Both => "Both",
+        }
+    }
+}
+
 /// Which outer walls get the rough fuzzy-skin texture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum FuzzyMode {
@@ -658,6 +707,14 @@ pub struct FdmProcess {
     pub fuzzy_skin: bool,
     pub fuzzy_thickness: f32,
     pub fuzzy_mode: FuzzyMode,
+    pub fuzzy_noise: FuzzyNoise,
+    /// Size of the pattern's features, in mm.
+    pub fuzzy_scale: f32,
+    /// Finer copies of the pattern laid on top.
+    pub fuzzy_octaves: u32,
+    /// How strong each finer copy is against the one before.
+    pub fuzzy_persistence: f32,
+    pub fuzzy_how: FuzzyHow,
     pub ironing: bool,
     pub ironing_type: IroningType,
     pub ironing_flow: f32,
@@ -869,6 +926,11 @@ impl Default for FdmProcess {
             fuzzy_skin: false,
             fuzzy_thickness: 0.2,
             fuzzy_mode: FuzzyMode::All,
+            fuzzy_noise: FuzzyNoise::Classic,
+            fuzzy_scale: 1.0,
+            fuzzy_octaves: 4,
+            fuzzy_persistence: 0.5,
+            fuzzy_how: FuzzyHow::Position,
             ironing: false,
             ironing_type: IroningType::TopSurfaces,
             ironing_flow: 12.0,

@@ -5,7 +5,7 @@ use super::infill;
 use super::support::{self, SupportLayer};
 use super::{bead_spacing, skeleton, ExPath, Feature, FdmJob};
 use crate::geom::{self, EdgeIndex, Polyline, Region};
-use crate::profiles::{BrimType, FdmProcess, FuzzyMode, InfillPattern, IroningType, ShellCheck, SurfacePattern, WallGenerator};
+use crate::profiles::{BrimType, FdmProcess, FuzzyHow, FuzzyMode, FuzzyNoise, InfillPattern, IroningType, ShellCheck, SurfacePattern, WallGenerator};
 use crate::slicing::{slice_mesh, Progress};
 use glam::DVec2;
 use rayon::prelude::*;
@@ -228,7 +228,36 @@ impl Xorshift {
     }
 }
 
-fn fuzzy(points: &[DVec2], amount: f64, seed: u64, only_in: Option<&EdgeIndex>) -> Polyline {
+/// How a fuzzy skin looks: a pattern of noise (none for the classic random bumps), the layer's
+/// height to read it at, and whether the nozzle moves.
+struct Fuzz {
+    noise: Option<super::noise::Noise>,
+    z: f64,
+    moves: bool,
+}
+
+fn fuzzy(points: &[DVec2], amount: f64, seed: u64, only_in: Option<&EdgeIndex>, how: &Fuzz) -> Polyline {
+    if let Some(noise) = &how.noise {
+        // A pattern in space: points close enough to follow it, each moved by the pattern there.
+        let step = (noise.scale / 6.0).clamp(0.1, 0.4);
+        let mut out = Vec::with_capacity(points.len() * 3);
+        let n = points.len();
+        for i in 0..n {
+            let a = points[i];
+            let b = points[(i + 1) % n];
+            let len = a.distance(b);
+            let d = (b - a) / len.max(1e-9);
+            let normal = DVec2::new(-d.y, d.x);
+            let steps = (len / step).ceil().max(1.0) as usize;
+            for k in 0..steps {
+                let on = a.lerp(b, k as f64 / steps as f64);
+                let rough = how.moves && only_in.map_or(true, |m| m.inside(on));
+                let shift = if rough { noise.at(on.extend(how.z)) * amount * 0.5 } else { 0.0 };
+                out.push(on + normal * shift);
+            }
+        }
+        return out;
+    }
     let mut rng = Xorshift(seed | 1);
     let mut out = Vec::with_capacity(points.len() * 3);
     let n = points.len();
@@ -243,7 +272,7 @@ fn fuzzy(points: &[DVec2], amount: f64, seed: u64, only_in: Option<&EdgeIndex>) 
             let t = (k as f64 + rng.next() * 0.5) / steps as f64;
             let on = a.lerp(b, t);
             let jitter = normal * (rng.next() - 0.5) * amount;
-            out.push(if only_in.map_or(true, |m| m.inside(on)) { on + jitter } else { on });
+            out.push(if how.moves && only_in.map_or(true, |m| m.inside(on)) { on + jitter } else { on });
         }
     }
     out
@@ -277,7 +306,8 @@ struct Below {
 
 /// Mark which parts of a wall loop hang over air, subdividing only where the
 /// answer changes along an edge. Also gives the tier of each piece when asked.
-fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<u8>, Vec<bool>) {
+/// Also gives, for each new segment, the segment of `pts` it lies on.
+fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<u8>, Vec<bool>, Vec<usize>) {
     // The class of a point: whether it hangs, its tier, and whether it is over a curl.
     let class = |p: DVec2| -> u8 {
         let hang = !below.hang.inside(p) as u8;
@@ -290,6 +320,7 @@ fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<
     let mut flags = Vec::with_capacity(n);
     let mut tiers = Vec::new();
     let mut curls = Vec::new();
+    let mut from = Vec::with_capacity(n);
     let with_tiers = below.tiers.is_some();
     let with_curl = below.curl.is_some();
     let push = |flags: &mut Vec<bool>, (tiers, curls): (&mut Vec<u8>, &mut Vec<bool>), c: u8| {
@@ -310,23 +341,26 @@ fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<
         out.push(a);
         if ia == ib && ib == im {
             push(&mut flags, (&mut tiers, &mut curls), im);
+            from.push(i);
             continue;
         }
         let len = a.distance(b);
         let steps = ((len / 0.5).ceil() as usize).clamp(2, 400);
         let mut prev = class(a.lerp(b, 0.5 / steps as f64));
         push(&mut flags, (&mut tiers, &mut curls), prev);
+        from.push(i);
         for k in 1..steps {
             let t = (k as f64 + 0.5) / steps as f64;
             let cur = class(a.lerp(b, t));
             if cur != prev {
                 out.push(a.lerp(b, k as f64 / steps as f64));
                 push(&mut flags, (&mut tiers, &mut curls), cur);
+                from.push(i);
                 prev = cur;
             }
         }
     }
-    (out, flags, tiers, curls)
+    (out, flags, tiers, curls, from)
 }
 
 /// The overhang tier (quarters of a line hanging) that a percentage reaches; 5 for 100 %
@@ -358,6 +392,7 @@ fn reverse_loop(ex: &mut ExPath) {
     per_segment(&mut ex.overhang, n);
     per_segment(&mut ex.tier, n);
     per_segment(&mut ex.curl, n);
+    per_segment(&mut ex.flow_var, n);
     ex.seam.reverse();
     ex.dz.reverse();
 }
@@ -660,18 +695,53 @@ fn build_walls(
                 FuzzyMode::Outline => !hole,
                 FuzzyMode::Holes => hole,
             };
-            if k == 0 {
-                let mask = marks.map(|m| &m.fuzzy).filter(|m| !m.is_empty());
-                if p.fuzzy_skin && rough {
-                    pts = fuzzy(&pts, p.fuzzy_thickness as f64, seed ^ (g.index as u64).wrapping_mul(2654435761), None);
-                } else if mask.is_some() {
-                    // Painted rough: only where the paint is.
-                    pts = fuzzy(&pts, p.fuzzy_thickness as f64, seed ^ (g.index as u64).wrapping_mul(2654435761), mask);
-                }
+            let mask = marks.map(|m| &m.fuzzy).filter(|m| !m.is_empty());
+            // Whether this loop is rough, and where: everywhere, or only where it is painted.
+            let fuzz_here: Option<Option<&EdgeIndex>> = if k > 0 {
+                None
+            } else if p.fuzzy_skin && rough {
+                Some(None)
+            } else {
+                mask.map(Some)
+            };
+            let layer_seed = seed ^ (g.index as u64).wrapping_mul(2654435761);
+            let noise = (p.fuzzy_noise != FuzzyNoise::Classic).then(|| super::noise::Noise {
+                kind: p.fuzzy_noise,
+                scale: p.fuzzy_scale as f64,
+                octaves: p.fuzzy_octaves,
+                persistence: p.fuzzy_persistence as f64,
+                seed,
+            });
+            if let Some(only_in) = fuzz_here {
+                let how = Fuzz { noise, z: g.z, moves: p.fuzzy_how != FuzzyHow::Flow };
+                pts = fuzzy(&pts, p.fuzzy_thickness as f64, layer_seed, only_in, &how);
             }
             let mut ex = ExPath::closed(Vec::new(), width, feature);
+            if let (Some(only_in), true) = (fuzz_here, p.fuzzy_how != FuzzyHow::Position) {
+                // Fuzz by flow: each segment gets more or less plastic, as if the wall were as
+                // much thicker or thinner there as the nozzle would otherwise move.
+                let n = pts.len();
+                let mut rng = Xorshift(layer_seed.rotate_left(17) | 1);
+                ex.flow_var = (0..n)
+                    .map(|i| {
+                        let mid = (pts[i] + pts[(i + 1) % n]) * 0.5;
+                        let v = match &noise {
+                            Some(noise) => noise.at(mid.extend(g.z)),
+                            None => rng.next() * 2.0 - 1.0,
+                        };
+                        if only_in.map_or(true, |m| m.inside(mid)) {
+                            (1.0 + v * p.fuzzy_thickness as f64 * 0.5 / width).clamp(0.2, 2.0) as f32
+                        } else {
+                            1.0
+                        }
+                    })
+                    .collect();
+            }
             if let Some(b) = below {
-                let (q, flags, tiers, curls) = mark_overhang(pts, b);
+                let (q, flags, tiers, curls, from) = mark_overhang(pts, b);
+                if !ex.flow_var.is_empty() {
+                    ex.flow_var = from.iter().map(|&i| ex.flow_var[i]).collect();
+                }
                 ex.pts = q;
                 ex.overhang = flags;
                 ex.tier = tiers;

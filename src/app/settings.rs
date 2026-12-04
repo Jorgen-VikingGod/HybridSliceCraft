@@ -829,6 +829,13 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.flag(ui, "Fuzzy skin", "A rough texture on outer walls.", &mut p.fuzzy_skin, b.fuzzy_skin, false);
             r.pick(ui, "Fuzzy skin on", "Which outer walls get the texture.", &mut p.fuzzy_mode, b.fuzzy_mode, &FuzzyMode::ALL, FuzzyMode::label, true);
             r.num(ui, "Fuzzy thickness", "", &mut p.fuzzy_thickness, b.fuzzy_thickness, 0.05..=2.0, "mm", 2, true);
+            r.pick(ui, "Fuzzy pattern", "Classic is random bumps at every point. The others are patterns that carry on from layer to layer: soft hills, sharp ridges, cells or even ripples.", &mut p.fuzzy_noise, b.fuzzy_noise, &crate::profiles::FuzzyNoise::ALL, crate::profiles::FuzzyNoise::label, true);
+            if p.fuzzy_noise != crate::profiles::FuzzyNoise::Classic || !r.filter.is_empty() {
+                r.num(ui, "Fuzzy pattern size", "How large the hills, ridges, cells or ripples are.", &mut p.fuzzy_scale, b.fuzzy_scale, 0.1..=20.0, "mm", 1, true);
+                r.int(ui, "Fuzzy detail", "Finer copies of the pattern laid on top of it.", &mut p.fuzzy_octaves, b.fuzzy_octaves, 1..=8, true);
+                r.num(ui, "Fuzzy detail strength", "How strong each finer copy is next to the one before.", &mut p.fuzzy_persistence, b.fuzzy_persistence, 0.0..=1.0, "", 2, true);
+            }
+            r.pick(ui, "Fuzzy skin by", "Move the nozzle in and out, change how much plastic flows, or both.", &mut p.fuzzy_how, b.fuzzy_how, &crate::profiles::FuzzyHow::ALL, crate::profiles::FuzzyHow::label, true);
         }
         1 => {
             group(ui, r, "WALLS");

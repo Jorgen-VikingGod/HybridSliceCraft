@@ -5,6 +5,7 @@ pub mod gcode;
 pub mod contour;
 pub mod flow;
 pub mod infill;
+pub mod noise;
 pub mod marks;
 pub mod painting;
 pub mod plan;
@@ -346,6 +347,8 @@ pub struct ExPath {
     pub tier: Vec<u8>,
     /// Per segment, when slowing for curled edges: true over the layer below's overhang.
     pub curl: Vec<bool>,
+    /// Per segment, with fuzzy skin by flow: how much of its plastic each segment gets.
+    pub flow_var: Vec<f32>,
     /// Per point of a wall loop, when the user painted the seam: 1 where the
     /// seam should go, -1 where it should not, 0 elsewhere. Empty without paint.
     pub seam: Vec<i8>,
@@ -365,6 +368,7 @@ impl ExPath {
             overhang: Vec::new(),
             tier: Vec::new(),
             curl: Vec::new(),
+            flow_var: Vec::new(),
             seam: Vec::new(),
             dz: Vec::new(),
         }
@@ -379,6 +383,7 @@ impl ExPath {
             overhang: Vec::new(),
             tier: Vec::new(),
             curl: Vec::new(),
+            flow_var: Vec::new(),
             seam: Vec::new(),
             dz: Vec::new(),
         }

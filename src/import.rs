@@ -718,6 +718,24 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
         }
     }
     set!(r, p.fuzzy_thickness, "fuzzy_skin_thickness", num);
+    if let Some(t) = r.text("fuzzy_skin_noise_type") {
+        p.fuzzy_noise = match t.trim() {
+            "perlin" | "billow" => FuzzyNoise::Smooth,
+            "ridgedmulti" => FuzzyNoise::Ridged,
+            "voronoi" => FuzzyNoise::Cells,
+            _ => FuzzyNoise::Classic,
+        };
+    }
+    set!(r, p.fuzzy_scale, "fuzzy_skin_scale", num);
+    set!(r, p.fuzzy_octaves, "fuzzy_skin_octaves", uint);
+    set!(r, p.fuzzy_persistence, "fuzzy_skin_persistence", num);
+    if let Some(t) = r.text("fuzzy_skin_mode") {
+        p.fuzzy_how = match t.trim() {
+            "extrusion" => FuzzyHow::Flow,
+            "combined" => FuzzyHow::Both,
+            _ => FuzzyHow::Position,
+        };
+    }
     if let Some(t) = r.text("ironing_type") {
         match t.as_str() {
             "no ironing" => p.ironing = false,
