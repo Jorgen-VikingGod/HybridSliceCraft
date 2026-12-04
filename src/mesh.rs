@@ -347,7 +347,7 @@ impl Mesh {
         flips
     }
 
-    fn fill_holes(&mut self) -> usize {
+    pub fn fill_holes(&mut self) -> usize {
         // Boundary edges keep the direction of their face, so walking them
         // reversed builds the patch with the right facing.
         let mut count: AHashMap<(u32, u32), i32> = AHashMap::with_capacity(self.t.len() * 3);

@@ -72,6 +72,9 @@ cbc = "0.1"
 sha2 = "0.10"
 # The MD5 check at the end of Elegoo GOO 5.1 files (RustCrypto, MIT OR Apache-2.0).
 md-5 = "0.10"
+skrifa = { version = "0.47", default-features = false, features = ["std"] }
+kurbo = "0.13"
+epaint_default_fonts = "0.37"
 # The CRC32 of each block in binary G-code (MIT OR Apache-2.0).
 crc32fast = "1"
 # LUMEN print files: the Open Resin Alliance's reference encoder (MIT OR Apache-2.0).
@@ -100,6 +103,8 @@ craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "dd632
 craft-host = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
+craft-font-catalog = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
+craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "dd63284c27a3d4592c2f6f7ad2c5c841a018004f" }
 
 [dev-dependencies]
 truck-modeling = "0.6"

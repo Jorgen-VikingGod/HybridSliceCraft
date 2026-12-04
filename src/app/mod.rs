@@ -63,6 +63,28 @@ pub enum Tool {
     Paint,
 }
 
+/// Options of the model tools: simplify, and text or a drawing on a model.
+#[derive(Clone, Debug)]
+pub struct ShapeTools {
+    /// How far a simplified surface may move, in mm.
+    pub max_error: f32,
+    pub text: String,
+    /// A font family on this computer; empty takes a common bold sans.
+    pub font: String,
+    /// Height of capital letters, or of the whole drawing, in mm.
+    pub height: f32,
+    /// How far the text stands out, or how deep it is cut, in mm.
+    pub depth: f32,
+    pub cut: bool,
+    pub face: crate::meshops::Face,
+}
+
+impl Default for ShapeTools {
+    fn default() -> Self {
+        ShapeTools { max_error: 0.05, text: String::new(), font: String::new(), height: 8.0, depth: 1.0, cut: false, face: crate::meshops::Face::Top }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PaintMode {
     Brush,
@@ -175,6 +197,11 @@ pub enum JobOutcome {
     Saved(String),
     /// Printers that answered on the local network.
     Found(Vec<crate::network::Found>),
+    /// A model whose triangles changed in its own coordinates (simplified, repaired).
+    Remeshed { object: u64, mesh: Mesh, note: String },
+    /// A new model, in plate coordinates, in place of `replace` (a boolean, text, a drawing).
+    /// Its print settings come from `like`.
+    Reshaped { replace: Vec<u64>, like: Option<u64>, name: String, mesh: Mesh, note: String },
     Imported(Vec<(String, Mesh, Vec<String>)>, Vec<String>),
 }
 
@@ -359,6 +386,8 @@ pub struct App {
     pub show_send: bool,
     /// Printers found on the network for the send dialog; `None` until the person looks.
     pub found_printers: Option<Vec<crate::network::Found>>,
+    /// Options of the model tools in the MODEL section.
+    pub shape: ShapeTools,
     pub project_path: Option<PathBuf>,
     pub resin_format: crate::resin::export::ResinFormat,
     pub last_export_gcode: Option<PathBuf>,
@@ -551,6 +580,7 @@ impl App {
             show_note: false,
             show_send: false,
             found_printers: None,
+            shape: ShapeTools::default(),
             project_path: None,
             resin_format: crate::resin::export::ResinFormat::Sl1,
             last_export_gcode: None,
@@ -861,6 +891,22 @@ impl App {
                     self.toast(ctx, ToastKind::Info, crate::i18n::tr("No printers answered. Type the address instead."));
                 }
                 self.found_printers = Some(found);
+            }
+            JobOutcome::Remeshed { object, mesh, note } => {
+                self.push_undo();
+                if let Some(o) = self.plate_mut().objects.iter_mut().find(|o| o.id == object) {
+                    o.report = mesh.report();
+                    o.mesh = Arc::new(mesh);
+                    o.mesh_id = next_id();
+                    // The triangles are new, so painting no longer lines up.
+                    o.clear_paint(crate::scene::Channel::Filament);
+                    o.clear_paint(crate::scene::Channel::Marks);
+                }
+                self.toast(ctx, ToastKind::Good, note);
+            }
+            JobOutcome::Reshaped { replace, like, name, mesh, note } => {
+                self.reshaped(replace, like, name, mesh);
+                self.toast(ctx, ToastKind::Good, note);
             }
             JobOutcome::Imported(items, errors) => self.finish_import(ctx, items, errors),
         }
