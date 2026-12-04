@@ -2214,3 +2214,56 @@ fn an_extra_bridge_layer_crosses_the_first() {
     let turn = (bridge_direction(&r, two[1]) - bridge_direction(&r, two[0])).rem_euclid(std::f64::consts::PI);
     assert!((turn - std::f64::consts::FRAC_PI_2).abs() < 0.2, "turned {turn}");
 }
+
+/// How close sparse infill comes to the surface of a ball of radius 12 on the bed, above its middle.
+fn nearest_sparse_to_dome(r: &FdmResult) -> f32 {
+    let c = Vec3::new(90.0, 90.0, 12.0);
+    r.segs
+        .iter()
+        .filter(|s| s.feature == Feature::SparseInfill as u32 && s.a[2] > 13.0)
+        .flat_map(|s| [Vec3::from(s.a), Vec3::from(s.b)])
+        .map(|p| 12.0 - p.distance(c))
+        .fold(f32::MAX, f32::min)
+}
+
+fn ball_job() -> FdmJob {
+    let mut p = FdmProcess::default();
+    p.walls = 3;
+    p.top_layers = 7;
+    p.skirt_loops = 0;
+    let mut j = job(centered(crate::mesh::make_sphere(Vec3::new(0.0, 0.0, 12.0), 12.0, 96, 64)), p);
+    j.filaments[0].min_layer_time = 0.0;
+    j
+}
+
+#[test]
+fn sloped_tops_keep_their_shell_thickness() {
+    let mut j = ball_job();
+    // Three walls are about 1.2 mm across; seven top layers 1.4 mm deep.
+    let shell = (j.process.outer_line_width + 2.0 * 0.4) as f32;
+    let (v0, plain) = plastic(&mut j);
+    let thin = nearest_sparse_to_dome(&plain);
+    assert!(thin < shell * 0.75, "already {thin} mm without the check");
+    j.process.shell_check = ShellCheck::All;
+    let (v1, all) = plastic(&mut j);
+    // Sparse lines reach a little into the solid they meet.
+    assert!(nearest_sparse_to_dome(&all) > shell - 0.15, "{} against {shell}", nearest_sparse_to_dome(&all));
+    j.process.shell_check = ShellCheck::Critical;
+    let (v2, critical) = plastic(&mut j);
+    let mid = nearest_sparse_to_dome(&critical);
+    assert!(mid > thin && mid < nearest_sparse_to_dome(&all) + 1e-3);
+    // Solid lines are denser than sparse ones: a little more plastic, never less.
+    assert!(v0 < v2 && v2 <= v1 && v1 < v0 * 1.05, "{v0:.0}, {v2:.0}, {v1:.0}");
+}
+
+#[test]
+fn a_solid_layer_every_few_layers() {
+    let mut j = job(centered(make_box(Vec3::splat(20.0))), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    j.process.solid_every = 10;
+    let r = slice(&j, &Progress::default()).unwrap();
+    let solid_layers: std::collections::BTreeSet<u32> = r.segs.iter().filter(|s| s.feature == Feature::SolidInfill as u32).map(|s| s.layer).collect();
+    let top = r.layers.len() as u32 - j.process.top_layers;
+    let middle: Vec<u32> = solid_layers.into_iter().filter(|&l| l > j.process.bottom_layers && l < top).collect();
+    assert_eq!(middle, vec![9, 19, 29, 39, 49, 59, 69, 79, 89]);
+}

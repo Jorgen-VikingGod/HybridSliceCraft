@@ -5,7 +5,7 @@ use super::infill;
 use super::support::{self, SupportLayer};
 use super::{bead_spacing, skeleton, ExPath, Feature, FdmJob};
 use crate::geom::{self, EdgeIndex, Polyline, Region};
-use crate::profiles::{BrimType, FdmProcess, FuzzyMode, InfillPattern, IroningType, SurfacePattern, WallGenerator};
+use crate::profiles::{BrimType, FdmProcess, FuzzyMode, InfillPattern, IroningType, ShellCheck, SurfacePattern, WallGenerator};
 use crate::slicing::{slice_mesh, Progress};
 use glam::DVec2;
 use rayon::prelude::*;
@@ -1214,6 +1214,28 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                 } else {
                     Vec::new()
                 };
+                // With the shell check: the inside that is at least a shell's thickness from every
+                // surface, measured across the surface. Around each point that thickness is an
+                // ellipsoid: as wide as the walls, as high as the top and as deep as the bottom shell.
+                let shell_inside = if p.shell_check != ShellCheck::None {
+                    let walls = obj.range_at(zs_mid[i]).and_then(|r| r.walls).map(|w| w as usize).unwrap_or(wall_count).max(1);
+                    let across = g.w_out + (walls - 1) as f64 * s;
+                    let (up, down) = (top_n as f64 * h, bottom_n as f64 * h);
+                    let mut inside = slices[i].clone();
+                    let reach = |d: f64| ((d / h).ceil() as isize).max(0);
+                    for dj in (-reach(down)..=reach(up)).filter(|&d| d != 0) {
+                        let tall = if dj > 0 { up } else { down };
+                        let dz = (dj.unsigned_abs() as f64 * h).min(tall);
+                        let r = across * (1.0 - (dz / tall.max(1e-9)).powi(2)).max(0.0).sqrt();
+                        inside = geom::inter(&inside, &geom::offset(slice_at(i as isize + dj), -r));
+                        if inside.is_empty() {
+                            break;
+                        }
+                    }
+                    Some(inside)
+                } else {
+                    None
+                };
                 drop(_t);
                 let mut islands = Vec::with_capacity(st.islands.len());
                 for (reg, wr) in st.islands {
@@ -1249,7 +1271,19 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                             &geom::diff(&inner, &covered_down),
                         );
                         let solid_all = tidy(geom::offset(&need_solid, grow));
-                        let solid_all = geom::inter(&solid_all, &inner);
+                        let mut solid_all = geom::inter(&solid_all, &inner);
+                        if let Some(inside) = &shell_inside {
+                            // What lies closer to a sloped surface than the shell is thick.
+                            let thin = geom::diff(&geom::diff(&inner, &geom::crop(inside, lo - pad, hi + pad)), &solid_all);
+                            let thin = if p.shell_check == ShellCheck::Critical { geom::opening(&thin, w * 0.25) } else { thin };
+                            let thin = geom::remove_small(&thin, 0.05);
+                            if !thin.is_empty() {
+                                solid_all = geom::union2(&solid_all, &thin);
+                            }
+                        }
+                        if p.solid_every > 0 && i > bottom_n && (i + 1) % p.solid_every as usize == 0 {
+                            solid_all = inner.clone();
+                        }
                         let internal_solid = geom::diff(&geom::diff(&solid_all, &top_skin), &bridge_area);
                         // Solid that lies on a bridge, or on sparse infill, is laid like a bridge itself.
                         let on_bridge = if bridged_below.is_empty() { Vec::new() } else { tidy(geom::inter(&internal_solid, &bridged_below)) };
