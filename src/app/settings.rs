@@ -1293,6 +1293,13 @@ fn fdm_printer_editor(ui: &mut egui::Ui, p: &mut FdmPrinter) {
         line(ui, "Input shaper Y", |ui| {
             ui.add(num(&mut p.shaper_freq_y, 0.0, 300.0, "Hz"));
         });
+        line(ui, "Bed mesh over the print", |ui| {
+            ui.checkbox(&mut p.adaptive_mesh, "").on_hover_text(crate::i18n::tr("Probe the bed only where the print goes: a G29 or BED_MESH_CALIBRATE line on its own in the start script gets the printed area added."));
+        });
+        line(ui, "File name", |ui| {
+            ui.add(egui::TextEdit::singleline(&mut p.file_name).hint_text("{name}_{filament_type}_{print_time}").desired_width(220.0))
+                .on_hover_text(crate::i18n::tr("The name offered when saving: {name}, {print_time}, {filament_type}, {layer_height}, {nozzle} and {printer}. Empty uses the model's name."));
+        });
         line(ui, "Label objects", |ui| {
             ui.checkbox(&mut p.label_objects, "");
         });
@@ -1310,9 +1317,13 @@ fn fdm_printer_editor(ui: &mut egui::Ui, p: &mut FdmPrinter) {
     ui.add(egui::TextEdit::multiline(&mut p.tool_change_gcode).font(egui::TextStyle::Monospace).desired_rows(2).desired_width(f32::INFINITY));
     ui.label(RichText::new(crate::i18n::tr("Pause script")).strong()).on_hover_text(crate::i18n::tr("Sent where you add a pause at a layer. Empty uses the usual command for the firmware."));
     ui.add(egui::TextEdit::multiline(&mut p.pause_gcode).font(egui::TextStyle::Monospace).desired_rows(1).desired_width(f32::INFINITY));
+    ui.label(RichText::new(crate::i18n::tr("Before layer change script")).strong()).on_hover_text(crate::i18n::tr("Sent at every layer change, before the nozzle moves up. Can use {layer_num} and {layer_z}."));
+    ui.add(egui::TextEdit::multiline(&mut p.before_layer_gcode).font(egui::TextStyle::Monospace).desired_rows(1).desired_width(f32::INFINITY));
+    ui.label(RichText::new(crate::i18n::tr("After layer change script")).strong()).on_hover_text(crate::i18n::tr("Sent at every layer change, once the nozzle is at the new height. Can use {layer_num} and {layer_z}."));
+    ui.add(egui::TextEdit::multiline(&mut p.layer_gcode).font(egui::TextStyle::Monospace).desired_rows(1).desired_width(f32::INFINITY));
     ui.label(RichText::new(crate::i18n::tr("Filament change script")).strong()).on_hover_text(crate::i18n::tr("Sent where you add a filament change at a layer. Empty uses M600."));
     ui.add(egui::TextEdit::multiline(&mut p.filament_change_gcode).font(egui::TextStyle::Monospace).desired_rows(1).desired_width(f32::INFINITY));
-    ui.label(RichText::new(crate::i18n::tr("Scripts can use {bed_temp}, {nozzle_temp}, {bed_x}, {bed_y}, {height}, {layer_height}, {filament_type}, {nozzle_temp-50}, {nozzle_temp-90}, and {tool} in tool changes.")).small().color(ui_dim()));
+    ui.label(RichText::new(crate::i18n::tr("Scripts can use {bed_temp}, {nozzle_temp}, {bed_x}, {bed_y}, {height}, {layer_height}, {filament_type}, {nozzle_temp-50}, {nozzle_temp-90}, {chamber_temp}, {print_min_x}, {print_min_y}, {print_max_x}, {print_max_y}, and {tool} in tool changes.")).small().color(ui_dim()));
 }
 
 fn resin_printer_editor(ui: &mut egui::Ui, p: &mut ResinPrinter) {
@@ -1420,6 +1431,9 @@ fn filament_editor(ui: &mut egui::Ui, f: &mut Filament, slot: usize) {
         });
         line(ui, "Bed", |ui| {
             ui.add(num(&mut f.bed, 0.0, 150.0, "°C"));
+        });
+        line(ui, "Chamber", |ui| {
+            ui.add(num(&mut f.chamber_temp, 0.0, 120.0, "°C")).on_hover_text(crate::i18n::tr("Chamber temperature, set at the start of the print. 0 leaves the chamber alone."));
         });
         line(ui, "Fan, slow layers", |ui| {
             ui.add(num(&mut f.fan_min, 0.0, 100.0, "%"));

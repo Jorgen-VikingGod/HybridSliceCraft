@@ -998,7 +998,7 @@ impl App {
         }
         let dialog = FileDialog::save()
             .filter("G-code", &["gcode"])
-            .file_name(format!("{}.gcode", super::dialogs::file_stem(&self.default_name())))
+            .file_name(format!("{}.gcode", super::dialogs::file_stem(&self.fdm_result.as_ref().map(|r| r.file_name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| self.default_name()))))
             .title("Save printer instructions");
         self.dialogs.ask(dialog, Pick::SaveGcode);
     }

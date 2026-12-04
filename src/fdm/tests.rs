@@ -2671,3 +2671,77 @@ fn an_automatic_brim_goes_only_to_a_model_that_needs_it() {
     // At least 3 mm out from the pin.
     assert!(brim.iter().any(|a| a.x < 137.5));
 }
+
+#[test]
+fn older_marlin_repetier_and_smoothieware_get_their_own_commands() {
+    let mut j = job(centered(make_box(Vec3::new(20.0, 20.0, 2.0))), FdmProcess { accel_inner: 1234.0, ..FdmProcess::default() });
+    j.printer.start_gcode = "G28".into();
+    j.printer.end_gcode = String::new();
+    j.printer.emit_limits = true;
+    j.printer.max_speed = 250.0;
+    j.printer.max_accel = 5000.0;
+    j.printer.corner_speed = 8.0;
+    j.printer.shaper_freq_x = 40.0;
+    j.printer.label_objects = true;
+    j.filaments[0].pressure_advance = 0.04;
+    j.printer.firmware = Firmware::MarlinLegacy;
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(g.contains("M203 X250 Y250") && g.contains("M205 X8.0 Y8.0") && g.contains("M204 S1234") && g.contains("M900 K0.040"));
+    assert!(!g.contains("M593") && !g.contains("M486"), "no input shaping or object labels in Marlin 1.x");
+    assert_eq!(Firmware::MarlinLegacy.pause_command(), "M25");
+
+    j.printer.firmware = Firmware::Repetier;
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(g.contains("M201 X5000 Y5000 ; print acceleration") && g.contains("M202 X5000 Y5000") && g.contains("M207 X8.0"));
+    assert!(g.contains("M201 X1234 Y1234") && g.contains("M233 Y0.040"));
+    assert!(!g.contains("M203") && !g.contains("M204") && !g.contains("M593"));
+
+    j.printer.firmware = Firmware::Smoothie;
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(g.contains("M203 X250 Y250") && g.contains("M204 S5000") && g.contains("M204 S1234"));
+    // Smoothieware corners by junction deviation: 0.4 v² / a.
+    assert!(g.contains(&format!("M205 X{:.3} ; junction deviation", 0.4 * 64.0 / 5000.0)));
+    assert!(!g.contains("M900") && !g.contains("M593") && !g.contains("M486"));
+}
+
+#[test]
+fn layer_scripts_chamber_and_bed_mesh_follow_the_settings() {
+    let mut j = job(centered(make_box(Vec3::new(20.0, 10.0, 1.0))), FdmProcess { layer_height: 0.2, first_layer_height: 0.2, ..FdmProcess::default() });
+    j.printer.end_gcode = String::new();
+    j.printer.start_gcode = "G28\nG29 ; level\nM117 {print_min_x} {print_max_y}".into();
+    let plain = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(plain.contains("\nG29 ; level\n"), "no change without the setting");
+    assert!(!plain.contains("M141"));
+
+    j.printer.adaptive_mesh = true;
+    j.printer.before_layer_gcode = "; before {layer_num} at {layer_z}".into();
+    j.printer.layer_gcode = "M117 Layer {layer_num}".into();
+    j.filaments[0].chamber_temp = 45.0;
+    let res = slice(&j, &Progress::default()).unwrap();
+    let g = &res.gcode;
+    // The area is the box and 5 mm around it.
+    let (lo, hi) = j.objects[0].mesh.bounds();
+    let (cx, cy) = ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0);
+    assert!(g.contains(&format!("G29 L{:.0} R{:.0} F{:.0} B{:.0} ; level", cx - 15.0, cx + 15.0, cy - 10.0, cy + 10.0)), "{}", &g[g.find("G28").unwrap()..][..300]);
+    assert!(g.contains(&format!("M117 {:.1} {:.1}", cx - 15.0, cy + 10.0)));
+    assert!(g.starts_with("M141 S45") || g.contains("\nM141 S45 ; chamber"));
+    assert!(g.find("M141 S45").unwrap() < g.find("G28").unwrap(), "the chamber starts warming first");
+    for n in 1..=5 {
+        let before = g.find(&format!("; before {n} at {:.3}", n as f32 * 0.2)).unwrap_or_else(|| panic!("layer {n}"));
+        let after = g.find(&format!("M117 Layer {n}\n")).unwrap();
+        assert!(before < after);
+        // The nozzle reaches the layer's height between the two.
+        let between = &g[before..after];
+        assert!(between.contains(&format!("Z{:.1}", n as f32 * 0.2)) || between.contains(&format!("Z{:.2}", n as f32 * 0.2)), "layer {n}: {between}");
+    }
+
+    j.printer.firmware = Firmware::Klipper;
+    j.printer.start_gcode = "BED_MESH_CALIBRATE".into();
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    assert!(g.contains(&format!("BED_MESH_CALIBRATE MESH_MIN={:.1},{:.1} MESH_MAX={:.1},{:.1}", cx - 15.0, cy - 10.0, cx + 15.0, cy + 10.0)));
+
+    j.printer.file_name = "{name}_{filament_type}_{print_time}".into();
+    let res = slice(&j, &Progress::default()).unwrap();
+    let s = res.total_time as u64;
+    assert_eq!(res.file_name, format!("{}_PLA_{}h{:02}m", j.objects[0].name, s / 3600, s % 3600 / 60));
+}

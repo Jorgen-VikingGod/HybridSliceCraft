@@ -10,6 +10,10 @@ pub enum Firmware {
     Marlin,
     Klipper,
     RepRap,
+    /// Marlin 1.x, before input shaping, object labels and the M601 pause.
+    MarlinLegacy,
+    Repetier,
+    Smoothie,
 }
 
 /// Settings that change for one model between two heights, e.g. a stronger
@@ -162,12 +166,15 @@ impl ZHopType {
 }
 
 impl Firmware {
-    pub const ALL: [Firmware; 3] = [Firmware::Marlin, Firmware::Klipper, Firmware::RepRap];
+    pub const ALL: [Firmware; 6] = [Firmware::Marlin, Firmware::MarlinLegacy, Firmware::Klipper, Firmware::RepRap, Firmware::Repetier, Firmware::Smoothie];
     pub fn label(self) -> &'static str {
         match self {
             Firmware::Marlin => "Marlin",
             Firmware::Klipper => "Klipper",
             Firmware::RepRap => "RepRapFirmware",
+            Firmware::MarlinLegacy => "Marlin 1.x (older)",
+            Firmware::Repetier => "Repetier",
+            Firmware::Smoothie => "Smoothieware",
         }
     }
 }
@@ -179,6 +186,8 @@ impl Firmware {
             Firmware::Marlin => "M601",
             Firmware::Klipper => "PAUSE",
             Firmware::RepRap => "M226",
+            // Pause the print from the memory card.
+            Firmware::MarlinLegacy | Firmware::Repetier | Firmware::Smoothie => "M25",
         }
     }
 
@@ -244,6 +253,16 @@ pub struct FdmPrinter {
     /// the usual command for the firmware.
     pub pause_gcode: String,
     pub filament_change_gcode: String,
+    /// Sent at every layer change, before the nozzle moves up, and after it has. They can
+    /// use {layer_num} (counting from 1) and {layer_z}.
+    pub before_layer_gcode: String,
+    pub layer_gcode: String,
+    /// Probe the bed only where the print goes: a lone `G29` or `BED_MESH_CALIBRATE` in
+    /// the start script gets the printed area added.
+    pub adaptive_mesh: bool,
+    /// The name offered when saving, with {name}, {print_time}, {filament_type},
+    /// {layer_height}, {nozzle} and {printer}. Empty uses the first model's name.
+    pub file_name: String,
     /// Address of a network printer ("http://192.168.1.50"), Moonraker or OctoPrint.
     pub host: String,
     pub host_kind: HostKind,
@@ -293,6 +312,10 @@ impl Default for FdmPrinter {
             tool_change_gcode: String::new(),
             pause_gcode: String::new(),
             filament_change_gcode: String::new(),
+            before_layer_gcode: String::new(),
+            layer_gcode: String::new(),
+            adaptive_mesh: false,
+            file_name: String::new(),
             host: String::new(),
             host_kind: HostKind::OctoPrint,
             host_key: String::new(),
@@ -450,6 +473,8 @@ pub struct Filament {
     pub pa_points: String,
     pub max_volumetric: f32,
     pub color: [u8; 3],
+    /// Chamber temperature in °C, set at the start of the print; 0 leaves the chamber alone.
+    pub chamber_temp: f32,
 }
 
 impl Default for Filament {
@@ -479,6 +504,7 @@ impl Default for Filament {
             pa_points: String::new(),
             max_volumetric: 15.0,
             color: [232, 137, 59],
+            chamber_temp: 0.0,
         }
     }
 }

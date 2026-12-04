@@ -671,7 +671,7 @@ impl<'a> Writer<'a> {
         }
         self.last_accel = a;
         match self.job.printer.firmware {
-            Firmware::Marlin => {
+            Firmware::Marlin | Firmware::MarlinLegacy | Firmware::Smoothie => {
                 let _ = writeln!(self.chunk, "M204 S{a:.0}");
             }
             Firmware::Klipper => {
@@ -679,6 +679,9 @@ impl<'a> Writer<'a> {
             }
             Firmware::RepRap => {
                 let _ = writeln!(self.chunk, "M204 P{a:.0} T{a:.0}");
+            }
+            Firmware::Repetier => {
+                let _ = writeln!(self.chunk, "M201 X{a:.0} Y{a:.0}");
             }
         }
     }
