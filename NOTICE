@@ -20,6 +20,11 @@ The Open Resin Alliance's CTB plugin for DragonFruit
 Alliance) is the source of the layout of the version 4 and 5 .ctb files we write, plain and
 encrypted, including the key those files use and the layer scrambling of version 5.
 
+The Open Resin Alliance's Elegoo plugin for DragonFruit
+(https://github.com/Open-Resin-Alliance/df-plugin-elegoo, MIT License, Copyright (c) 2026 Open
+Resin Alliance) is the source of the layout of the version 5.1 .goo files we write, and of which
+.ctb kind and movement each built-in Elegoo printer gets.
+
 NanoDLP's file format description (https://github.com/nanodlp/docs, manual/format.md, BSD 2-Clause
 License, Copyright (c) 2021, nanoDLP) is the source of the layout of the .nanodlp files we write.
 

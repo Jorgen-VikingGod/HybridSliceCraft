@@ -1267,6 +1267,26 @@ pub struct ResinPrinter {
     /// The vat tilts to peel each layer off the film, so the plate only rises one layer
     /// between exposures. Files that carry the movement say so.
     pub tilting_vat: bool,
+    /// Which kind of `.goo` file the printer reads.
+    pub goo: GooKind,
+}
+
+/// The kinds of Elegoo `.goo` file: 3.0 for most printers, 5.1 for the Jupiter 2.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GooKind {
+    #[default]
+    V3,
+    V5,
+}
+
+impl GooKind {
+    pub const ALL: [GooKind; 2] = [GooKind::V3, GooKind::V5];
+    pub fn label(self) -> &'static str {
+        match self {
+            GooKind::V3 => "Version 3",
+            GooKind::V5 => "Version 5",
+        }
+    }
 }
 
 /// The kinds of Chitubox `.ctb` file. Newer printers only read the encrypted kind.
@@ -1336,6 +1356,7 @@ impl Default for ResinPrinter {
             grey_levels: 256,
             ctb: CtbKind::V3,
             tilting_vat: false,
+            goo: GooKind::V3,
         }
     }
 }
@@ -2431,6 +2452,7 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
             mirror_y: my,
             ctb: newer_ctb(name),
             tilting_vat: TILTING.contains(&name),
+            goo: if name == "Elegoo Jupiter 2" { GooKind::V5 } else { GooKind::V3 },
             ..Default::default()
         })
         .collect()
@@ -2442,8 +2464,8 @@ const TILTING: [&str; 3] = ["Elegoo Saturn 4 Ultra 16K", "Elegoo Saturn 4 Ultra"
 /// The `.ctb` kind a printer's own slicer writes; older machines read version 3.
 fn newer_ctb(name: &str) -> CtbKind {
     match name {
-        "Elegoo Saturn 3 Ultra" | "Elegoo Mars 4 Ultra" => CtbKind::V4Encrypted,
-        "Elegoo Saturn 4 Ultra 16K" | "Elegoo Saturn 4 Ultra" | "Elegoo Mars 5 Ultra" | "Elegoo Jupiter SE" => CtbKind::V5Encrypted,
+        "Elegoo Saturn 4 Ultra 16K" | "Elegoo Saturn 4 Ultra" | "Elegoo Saturn 3 Ultra" | "Elegoo Saturn 3" | "Elegoo Saturn 2 14K" | "Elegoo Saturn 2" | "Elegoo Mars 5 Ultra" | "Elegoo Mars 4 Ultra" | "Elegoo Mars 3 Pro" | "Elegoo Mars 3" => CtbKind::V5Encrypted,
+        "Elegoo Jupiter SE" | "Elegoo Jupiter" => CtbKind::V5,
         _ => CtbKind::V3,
     }
 }

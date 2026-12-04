@@ -1351,6 +1351,13 @@ fn resin_printer_editor(ui: &mut egui::Ui, p: &mut ResinPrinter) {
                 }
             }).response.on_hover_text(crate::i18n::tr("Which kind of .ctb file the printer reads. Newer printers only read the encrypted kind."));
         });
+        line(ui, "GOO file", |ui| {
+            egui::ComboBox::from_id_salt("goo_kind").selected_text(crate::i18n::tr(p.goo.label())).show_ui(ui, |ui| {
+                for k in crate::profiles::GooKind::ALL {
+                    ui.selectable_value(&mut p.goo, k, crate::i18n::tr(k.label()));
+                }
+            }).response.on_hover_text(crate::i18n::tr("Which kind of .goo file the printer reads. The Jupiter 2 reads version 5."));
+        });
         line(ui, "Tilting vat", |ui| {
             ui.checkbox(&mut p.tilting_vat, "").on_hover_text(crate::i18n::tr("The vat tilts to peel each layer, so the plate only rises one layer at a time. Printer files carry this movement."));
         });
