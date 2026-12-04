@@ -996,6 +996,8 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Large flat areas", "Large flat undersides stick to the film as it lifts. This many percent more tips hold them.", &mut p.support_flat_extra, b.support_flat_extra, 0.0..=200.0, "%", 0, true);
             r.int(ui, "Ring at low points", "Tips in a small ring around the lowest point of a part that starts in mid-air, so its first layers don't tear off or wobble. 0 holds it with one tip.", &mut p.island_ring_count, b.island_ring_count, 0..=8, true);
             r.num(ui, "Ring size", "", &mut p.island_ring_radius, b.island_ring_radius, 0.3..=5.0, "mm", 1, true);
+            r.flag(ui, "Teeth on low edges", "A part standing on an edge or a corner gets short, thicker supports along that edge, so it doesn't twist in the peel.", &mut p.stabilizers, b.stabilizers, true);
+            r.num(ui, "Teeth up to", "How far up the part the teeth reach, in percent of its height.", &mut p.stabilizer_height, b.stabilizer_height, 1.0..=50.0, "%", 0, true);
             group(ui, r, "SHAPE");
             r.num(ui, "Tip diameter", "Where the support touches the model.", &mut p.tip_diameter, b.tip_diameter, 0.1..=2.0, "mm", 2, false);
             r.num(ui, "Contact depth", "How far a tip sinks into the surface. Shallower snaps off more cleanly; deeper holds better.", &mut p.contact_depth, b.contact_depth, 0.0..=0.6, "mm", 2, false);

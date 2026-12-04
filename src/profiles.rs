@@ -1125,6 +1125,10 @@ pub struct ResinProcess {
     /// mid-air; 0 holds it with one tip only.
     pub island_ring_count: u32,
     pub island_ring_radius: f32,
+    /// Sturdier supports along the low edge of a part standing on an edge or a corner.
+    pub stabilizers: bool,
+    /// How far up the part, in percent of its height, those teeth reach.
+    pub stabilizer_height: f32,
     pub branch_merge: f32,
     /// Allow supports to stand on the model when nothing else can hold a part.
     pub supports_on_model: bool,
@@ -1252,6 +1256,8 @@ impl Default for ResinProcess {
             support_flat_extra: 50.0,
             island_ring_count: 4,
             island_ring_radius: 1.2,
+            stabilizers: true,
+            stabilizer_height: 10.0,
             branch_merge: 8.0,
             supports_on_model: true,
             brace: true,

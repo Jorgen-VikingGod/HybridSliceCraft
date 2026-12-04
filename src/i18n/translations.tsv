@@ -233,6 +233,10 @@ Large flat undersides stick to the film as it lifts. This many percent more tips
 Ring at low points	Ring an Tiefpunkten	Anneau aux points bas	Anillo en puntos bajos
 Tips in a small ring around the lowest point of a part that starts in mid-air, so its first layers don't tear off or wobble. 0 holds it with one tip.	Spitzen in einem kleinen Ring um den tiefsten Punkt eines Teils, das in der Luft beginnt, damit seine ersten Schichten nicht abreißen oder wackeln. 0 hält es mit einer Spitze.	Pointes en petit anneau autour du point le plus bas d'une partie qui commence dans le vide, pour que ses premières couches ne s'arrachent pas et ne bougent pas. 0 la tient avec une seule pointe.	Puntas en un pequeño anillo alrededor del punto más bajo de una parte que empieza en el aire, para que sus primeras capas no se arranquen ni se muevan. 0 la sostiene con una sola punta.
 Ring size	Ringgröße	Taille de l'anneau	Tamaño del anillo
+Teeth on low edges	Zähne an tiefen Kanten	Dents sur les arêtes basses	Dientes en bordes bajos
+A part standing on an edge or a corner gets short, thicker supports along that edge, so it doesn't twist in the peel.	Ein Teil, das auf einer Kante oder Ecke steht, bekommt kurze, dickere Stützen entlang dieser Kante, damit es sich beim Abziehen nicht verdreht.	Une partie posée sur une arête ou un coin reçoit des supports courts et plus épais le long de cette arête, pour qu'elle ne se torde pas au décollement.	Una parte apoyada en un borde o una esquina recibe soportes cortos y más gruesos a lo largo de ese borde, para que no se tuerza al despegar.
+Teeth up to	Zähne bis	Dents jusqu'à	Dientes hasta
+How far up the part the teeth reach, in percent of its height.	Wie weit die Zähne am Teil hinaufreichen, in Prozent seiner Höhe.	Jusqu'où les dents montent sur la partie, en pour cent de sa hauteur.	Hasta dónde suben los dientes por la parte, en porcentaje de su altura.
 Sparse infill	Lockere Füllung	Remplissage clairsemé	Relleno disperso
 Sphere, 20 mm	Kugel, 20 mm	Sphère, 20 mm	Esfera, 20 mm
 Spiral vase	Spiralvase	Vase en spirale	Jarrón en espiral

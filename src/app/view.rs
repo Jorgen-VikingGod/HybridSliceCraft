@@ -395,6 +395,7 @@ impl App {
             manual: true,
             critical: true,
             size: None,
+            tooth: false,
         });
         // Clear the plate so a first support has room to reach it.
         if first {

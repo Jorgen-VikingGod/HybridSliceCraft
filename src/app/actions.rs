@@ -670,6 +670,7 @@ impl App {
                 manual: false,
                 critical: t.critical,
                 size: None,
+                tooth: t.tooth,
             })
             .collect();
         o.support_points.len()
