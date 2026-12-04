@@ -39,6 +39,13 @@ pub struct Plan {
     pub objects: Vec<Vec<ObjectLayer>>,
     /// Skirt and brim extrusions, printed on the first layer.
     pub adhesion: Vec<ExPath>,
+    /// The skirt again, at the normal line width, for the layers above the first.
+    pub skirt_up: Vec<ExPath>,
+    /// How many layers, the first one included, get a skirt.
+    pub skirt_layers: usize,
+    /// Printing one model after another with a skirt round each: every model's own skirt,
+    /// printed just before it. Empty otherwise.
+    pub object_skirts: Vec<Vec<ExPath>>,
     /// Raft layers, printed below everything else: (z, height, paths).
     pub raft: Vec<(f64, f64, Vec<ExPath>)>,
     pub z_shift: f64,
@@ -1808,6 +1815,9 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         footprint = geom::union2(&footprint, &sup.interface);
     }
     let mut adhesion = Vec::new();
+    let mut skirt_up = Vec::new();
+    let mut skirt_layers = 1;
+    let mut object_skirts: Vec<Vec<ExPath>> = Vec::new();
     let mut raft = Vec::new();
     let mut z_shift = 0.0;
     if p.raft_layers > 0 && !footprint.is_empty() {
@@ -1835,7 +1845,16 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         z_shift = z + 0.15;
     } else if !footprint.is_empty() {
         // Each model's brim width: its own, or the print settings'. 0 is no brim.
-        let widths: Vec<f64> = job.objects.iter().map(|o| o.brim.unwrap_or(p.brim_width).max(0.0) as f64).collect();
+        let widths: Vec<f64> = job
+            .objects
+            .iter()
+            .enumerate()
+            .map(|(oi, o)| match o.brim {
+                Some(w) => w.max(0.0) as f64,
+                None if p.brim_auto => auto_brim(&first_layer(&all_slices[oi], &all_support[oi]), o.mesh.bounds()),
+                None => p.brim_width.max(0.0) as f64,
+            })
+            .collect();
         if widths.iter().all(|w| *w == widths[0]) {
             adhesion.extend(brim(&footprint, widths[0], p, w0, s0));
         } else {
@@ -1866,21 +1885,57 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         if p.skirt_loops > 0 && !p.spiral_vase {
             // The skirt goes round the shadow of the whole print, not just the first layer, so a
             // part that leans out over its base doesn't print over the skirt line (issue #111).
-            let shadow = geom::union2(&footprint, &print_shadow(&all_slices, &all_support));
-            let widest = widths.iter().copied().fold(0.0, f64::max);
-            let d = p.skirt_distance as f64 + widest;
-            let hull = geom::offset_round(&shadow, d);
-            let hull = geom::union(&hull);
+            let per_object = p.skirt_per_object && job.objects.len() > 1;
+            let shadows: Vec<Region> = if per_object {
+                (0..all_slices.len()).map(|oi| geom::union2(&first_layer(&all_slices[oi], &all_support[oi]), &print_shadow(&all_slices[oi..=oi], &all_support[oi..=oi]))).collect()
+            } else {
+                Vec::new()
+            };
+            let hull = if per_object {
+                // A skirt round each model; where two would cross, they become one.
+                let mut all: Region = Vec::new();
+                for (oi, shadow) in shadows.iter().enumerate() {
+                    all.extend(geom::offset_round(shadow, p.skirt_distance as f64 + widths[oi]));
+                }
+                geom::union(&all)
+            } else {
+                let shadow = geom::union2(&footprint, &print_shadow(&all_slices, &all_support));
+                let widest = widths.iter().copied().fold(0.0, f64::max);
+                let d = p.skirt_distance as f64 + widest;
+                geom::union(&geom::offset_round(&shadow, d))
+            };
             let mut rings = Vec::new();
+            let w_up = p.line_width as f64;
             for k in 0..p.skirt_loops {
                 let ring = geom::offset_round(&hull, s0 * k as f64);
                 for path in &ring {
                     if geom::path_area_mm2(path) > 0.0 {
                         rings.push(ExPath::closed(geom::path_to_mm(path), w0, Feature::Skirt));
+                        skirt_up.push(ExPath::closed(geom::path_to_mm(path), w_up, Feature::Skirt));
                     }
                 }
             }
             rings.reverse();
+            skirt_up.reverse();
+            if per_object && p.sequence == crate::profiles::Sequence::ByObject {
+                // Each piece of the skirt belongs to the first model inside it, and is printed
+                // just before that model.
+                object_skirts = vec![Vec::new(); job.objects.len()];
+                for piece in geom::islands(&hull) {
+                    let piece = piece.region();
+                    let Some(owner) = shadows.iter().position(|s| !geom::inter(s, &piece).is_empty()) else { continue };
+                    let mut own = Vec::new();
+                    for k in 0..p.skirt_loops {
+                        for path in geom::offset_round(&piece, s0 * k as f64).iter().filter(|path| geom::path_area_mm2(path) > 0.0) {
+                            own.push(ExPath::closed(geom::path_to_mm(path), w0, Feature::Skirt));
+                        }
+                    }
+                    own.reverse();
+                    object_skirts[owner].extend(own);
+                }
+                rings.clear();
+            }
+            skirt_layers = if p.draft_shield { layers.len() } else { (p.skirt_height.max(1) as usize).min(layers.len()) };
             // The skirt primes the nozzle before anything that matters.
             rings.extend(adhesion.drain(..));
             adhesion = rings;
@@ -1891,11 +1946,35 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         layers,
         objects,
         adhesion,
+        skirt_up,
+        skirt_layers,
+        object_skirts,
         raft,
         z_shift,
         warnings,
         spiral_from,
     })
+}
+
+/// The brim a model gets with "brim where needed": none for a model that stands steady, and
+/// for one that stands tall on a narrow or small foot a brim that grows with how tall it is.
+fn auto_brim(foot: &Region, (lo, hi): (glam::Vec3, glam::Vec3)) -> f64 {
+    let area = geom::region_area(foot);
+    if area <= 0.0 {
+        return 0.0;
+    }
+    let tall = (hi.z - lo.z) as f64;
+    // How tall against the width of the foot, measured both as a square of the same area and
+    // as its narrowest side.
+    let narrow = geom::bbox(foot).map(|(a, b)| (b - a).min_element()).unwrap_or(0.0).max(0.1);
+    let ratio = (tall / area.sqrt()).max(tall / narrow * 0.5);
+    if ratio > 2.5 {
+        (ratio * 1.5).clamp(3.0, 10.0)
+    } else if area < 50.0 {
+        3.0
+    } else {
+        0.0
+    }
 }
 
 /// Everything the print covers seen from above: the outer outlines of every layer of every

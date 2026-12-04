@@ -493,10 +493,25 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
                 next_action += 1;
             }
 
+            // A model's own skirt, printing one model after another.
+            if li == 0 {
+                for oi in objs {
+                    for a in plan.object_skirts.get(*oi).into_iter().flatten() {
+                        w.emit_path(a, z, h, 1.0, None);
+                    }
+                }
+            }
             // Skirt and brim only on the very first layer.
             if li == 0 && !skirt_done {
                 skirt_done = true;
                 for a in &plan.adhesion {
+                    w.emit_path(a, z, h, 1.0, None);
+                }
+            }
+            // A taller skirt or a draft shield carries on above the first layer. Printing one
+            // model after another, it would stand in the way of the nozzle, so it stays one layer.
+            if li > 0 && li < plan.skirt_layers && order.len() == 1 {
+                for a in &plan.skirt_up {
                     w.emit_path(a, z, h, 1.0, None);
                 }
             }

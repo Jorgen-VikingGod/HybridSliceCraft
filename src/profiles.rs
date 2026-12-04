@@ -1028,7 +1028,15 @@ pub struct FdmProcess {
     // Adhesion
     pub skirt_loops: u32,
     pub skirt_distance: f32,
+    /// How many layers tall the skirt is.
+    pub skirt_height: u32,
+    /// The skirt goes all the way up, as a wall that keeps drafts off the print.
+    pub draft_shield: bool,
+    /// A skirt round each model, instead of one round the whole print.
+    pub skirt_per_object: bool,
     pub brim_width: f32,
+    /// Give a brim only to the models that need one (tall and narrow, or with a small foot).
+    pub brim_auto: bool,
     pub brim_type: BrimType,
     /// Mouse ears go on outer corners sharper than this many degrees.
     pub brim_ear_angle: f32,
@@ -1211,7 +1219,11 @@ impl Default for FdmProcess {
             organic_tip: 0.8,
             skirt_loops: 1,
             skirt_distance: 4.0,
+            skirt_height: 1,
+            draft_shield: false,
+            skirt_per_object: false,
             brim_width: 0.0,
+            brim_auto: false,
             brim_type: BrimType::Outer,
             brim_ear_angle: 125.0,
             raft_layers: 0,

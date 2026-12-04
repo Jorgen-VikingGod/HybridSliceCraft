@@ -780,3 +780,11 @@ Settings modifier	Einstellungs-Modifikator	Modificateur de réglages	Modificador
 Box	Quader	Pavé	Caja
 Cylinder	Zylinder	Cylindre	Cilindro
 Sphere	Kugel	Sphère	Esfera
+Skirt height	Schürzenhöhe	Hauteur de la jupe	Altura de la falda
+How many layers tall the skirt is.	Wie viele Schichten hoch die Schürze ist.	Nombre de couches de hauteur de la jupe.	Cuántas capas de alto tiene la falda.
+Draft shield	Windschutz	Écran anti-courants d'air	Escudo contra corrientes
+The skirt goes all the way up, as a thin wall that keeps drafts and cold air off the print.	Die Schürze geht ganz nach oben, als dünne Wand, die Zugluft und kalte Luft vom Druck fernhält.	La jupe monte jusqu'en haut, comme un mur fin qui protège l'impression des courants d'air et de l'air froid.	La falda sube hasta arriba, como una pared fina que protege la impresión de corrientes y aire frío.
+Skirt round each model	Schürze um jedes Modell	Jupe autour de chaque modèle	Falda alrededor de cada modelo
+A skirt round each model instead of one round the whole print. Skirts of models close together join into one.	Eine Schürze um jedes Modell statt einer um den ganzen Druck. Schürzen nah beieinander stehender Modelle werden zu einer.	Une jupe autour de chaque modèle au lieu d'une autour de toute l'impression. Les jupes de modèles proches se rejoignent en une seule.	Una falda alrededor de cada modelo en lugar de una alrededor de toda la impresión. Las faldas de modelos cercanos se unen en una.
+Brim where needed	Rand wo nötig	Bordure si nécessaire	Borde donde haga falta
+Instead of the brim width: a brim only for models that stand tall on a narrow or small foot, wider the taller they are.	Statt der Randbreite: ein Rand nur für Modelle, die hoch auf einem schmalen oder kleinen Fuß stehen, breiter, je höher sie sind.	Au lieu de la largeur de bordure : une bordure seulement pour les modèles hauts sur un pied étroit ou petit, plus large plus ils sont hauts.	En lugar del ancho del borde: un borde solo para modelos altos sobre una base estrecha o pequeña, más ancho cuanto más altos son.

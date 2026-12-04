@@ -2557,3 +2557,117 @@ fn a_support_blocker_part_keeps_support_out_and_an_enforcer_adds_it() {
     assert!(length_in(&r, Feature::Support, left.0, left.1) > before * 0.5);
     assert!(length_in(&r, Feature::Support, Vec3::new(107.0, 85.0, 0.0), Vec3::new(135.0, 135.0, 12.0)) < 1.0);
 }
+
+/// Two 10 mm cubes, 20 mm tall, `gap` mm apart along x, with a skirt.
+fn two_towers(gap: f32, tune: impl Fn(&mut FdmProcess)) -> FdmResult {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 1;
+    p.skirt_distance = 4.0;
+    tune(&mut p);
+    let tower = |x: f32| centered(make_box(Vec3::new(10.0, 10.0, 20.0))).transformed(&Mat4::from_translation(Vec3::new(x, 0.0, 0.0)));
+    let mut j = job(tower(0.0), p);
+    let second = JobObject { name: "second".into(), mesh: tower(10.0 + gap), flow: 1.0, ..Default::default() };
+    j.objects.push(second);
+    j.filaments[0].min_layer_time = 0.0;
+    slice(&j, &Progress::default()).unwrap()
+}
+
+fn skirt_layers(r: &FdmResult) -> std::collections::BTreeSet<u32> {
+    r.segs.iter().filter(|s| s.feature == Feature::Skirt as u32).map(|s| s.layer).collect()
+}
+
+#[test]
+fn a_taller_skirt_reaches_its_height_and_a_draft_shield_the_top() {
+    let plain = two_towers(30.0, |_| {});
+    assert_eq!(skirt_layers(&plain).into_iter().collect::<Vec<_>>(), vec![0]);
+    let tall = two_towers(30.0, |p| p.skirt_height = 3);
+    assert_eq!(skirt_layers(&tall).into_iter().collect::<Vec<_>>(), vec![0, 1, 2]);
+    let shield = two_towers(30.0, |p| p.draft_shield = true);
+    let top = plain.segs.iter().map(|s| s.layer).max().unwrap();
+    let layers = skirt_layers(&shield);
+    assert_eq!(layers.len() as u32, top + 1, "the draft shield goes up every layer");
+    // Upper layers of the skirt are laid at the normal line width, on the same ring.
+    let len_at = |r: &FdmResult, l: u32| -> f32 { r.segs.iter().filter(|s| s.feature == Feature::Skirt as u32 && s.layer == l).map(|s| Vec3::from(s.a).distance(Vec3::from(s.b))).sum() };
+    assert!((len_at(&shield, top) - len_at(&shield, 0)).abs() < 1.0);
+}
+
+#[test]
+fn skirts_round_each_model_keep_apart_or_join() {
+    // Far apart: a skirt round each, none of it in the middle between them.
+    let apart = two_towers(30.0, |p| p.skirt_per_object = true);
+    let skirt: Vec<_> = apart.segs.iter().filter(|s| s.feature == Feature::Skirt as u32).collect();
+    assert!(!skirt.is_empty());
+    let between = |s: &&PreviewSeg| {
+        let m = (Vec3::from(s.a) + Vec3::from(s.b)) * 0.5;
+        m.x > 106.0 && m.x < 124.0
+    };
+    assert!(!skirt.iter().any(between), "a skirt line runs between the two models");
+    // Close together the two skirts would cross: they become one ring that never doubles up.
+    let close = two_towers(5.0, |p| p.skirt_per_object = true);
+    let pts: Vec<Vec3> = close.segs.iter().filter(|s| s.feature == Feature::Skirt as u32).map(|s| (Vec3::from(s.a) + Vec3::from(s.b)) * 0.5).collect();
+    assert!(!pts.is_empty());
+    // No skirt line inside the other model's skirt distance.
+    for m in &pts {
+        let away = |x0: f32| {
+            let dx = (x0 - m.x).max(m.x - (x0 + 10.0)).max(0.0);
+            let dy = (90.0 - m.y).max(m.y - 100.0).max(0.0);
+            (dx * dx + dy * dy).sqrt()
+        };
+        assert!(away(90.0) > 3.5 && away(105.0) > 3.5, "skirt line at {m} cuts into a model's skirt distance");
+    }
+}
+
+#[test]
+fn printing_one_after_another_each_model_gets_its_skirt_just_before_it() {
+    let r = two_towers(40.0, |p| {
+        p.skirt_per_object = true;
+        p.sequence = Sequence::ByObject;
+    });
+    // Walk the G-code in order: (type, x, z) of every extruding move.
+    let mut order: Vec<(String, f32, f32)> = Vec::new();
+    let (mut kind, mut x, mut z) = (String::new(), 0.0f32, 0.0f32);
+    for line in r.gcode.lines() {
+        if let Some(t) = line.strip_prefix(";TYPE:") {
+            kind = t.to_string();
+            continue;
+        }
+        let code = line.split(';').next().unwrap_or("");
+        if !(code.starts_with("G1 ") || code.starts_with("G0 ")) {
+            continue;
+        }
+        let mut extrudes = false;
+        for w in code.split_whitespace() {
+            match w.as_bytes()[0] {
+                b'X' => x = w[1..].parse().unwrap_or(x),
+                b'Z' => z = w[1..].parse().unwrap_or(z),
+                b'E' => extrudes = w[1..].parse::<f32>().map(|e| e > 0.0).unwrap_or(false),
+                _ => {}
+            }
+        }
+        if extrudes {
+            order.push((kind.clone(), x, z));
+        }
+    }
+    let first_top = order.iter().position(|(k, x, z)| k != "Skirt" && *x < 105.0 && *z > 19.0).expect("the first model reaches its top");
+    let second_skirt = order.iter().position(|(k, x, _)| k == "Skirt" && *x > 135.0).expect("the second model has a skirt");
+    let first_skirt = order.iter().position(|(k, x, _)| k == "Skirt" && *x < 100.0).expect("the first model has a skirt");
+    assert!(first_skirt < first_top);
+    assert!(second_skirt > first_top, "second skirt at {second_skirt}, first model's top at {first_top}");
+}
+
+#[test]
+fn an_automatic_brim_goes_only_to_a_model_that_needs_it() {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    p.brim_auto = true;
+    // A wide flat plate, and a thin 4 mm pin 30 mm tall.
+    let mut j = job(centered(make_box(Vec3::new(30.0, 30.0, 3.0))), p);
+    let pin = centered(make_box(Vec3::new(4.0, 4.0, 30.0))).transformed(&Mat4::from_translation(Vec3::new(50.0, 0.0, 0.0)));
+    j.objects.push(JobObject { name: "pin".into(), mesh: pin, flow: 1.0, ..Default::default() });
+    let r = slice(&j, &Progress::default()).unwrap();
+    let brim: Vec<Vec3> = r.segs.iter().filter(|s| s.feature == Feature::Brim as u32).map(|s| Vec3::from(s.a)).collect();
+    assert!(!brim.is_empty(), "the pin gets a brim");
+    assert!(brim.iter().all(|a| a.x > 125.0), "the plate gets none");
+    // At least 3 mm out from the pin.
+    assert!(brim.iter().any(|a| a.x < 137.5));
+}
