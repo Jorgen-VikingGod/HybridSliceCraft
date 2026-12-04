@@ -845,6 +845,18 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
                 r.num(ui, "Width change length", "With variable width: how gently a line gets wider or narrower. In percent of the nozzle.", &mut p.wall_transition_length, b.wall_transition_length, 0.0..=500.0, "%", 0, true);
                 r.num(ui, "Width change angle", "With variable width: corners blunter than this get no line of their own.", &mut p.wall_transition_angle, b.wall_transition_angle, 1.0..=60.0, "°", 0, true);
             }
+            group(ui, r, "OVERHANGS");
+            r.flag(ui, "Make overhangs printable", "Fills steep overhangs from below with a slope, so they print without support. This changes the shape of the part.", &mut p.make_printable, b.make_printable, true);
+            if p.make_printable || !r.filter.is_empty() {
+                r.num(ui, "Steepest overhang", "The overhang left after filling, in degrees from upright. 90 changes nothing.", &mut p.printable_angle, b.printable_angle, 0.0..=90.0, "°", 0, true);
+                r.num(ui, "Largest hole to fill", "Holes larger than this stay open; smaller ones are filled from below too.", &mut p.printable_hole, b.printable_hole, 0.0..=10000.0, "mm²", 0, true);
+            }
+            r.flag(ui, "Reverse on overhangs", "On every other layer, wall loops that hang print the other way round, which pulls a curling edge back down.", &mut p.reverse_overhangs, b.reverse_overhangs, true);
+            if p.reverse_overhangs || !r.filter.is_empty() {
+                r.num(ui, "Reverse from", "How much of a line must hang before its loop turns round.", &mut p.reverse_threshold, b.reverse_threshold, 0.0..=100.0, "%", 0, true);
+            }
+            r.flag(ui, "Slow down for curled edges", "Walls printed on top of the layer below's overhang slow down to the overhang speed, in case its edge curled up.", &mut p.slow_curled, b.slow_curled, true);
+            r.num(ui, "Overhang fan from", "The overhang fan comes on where at least this much of a line hangs. 100 is only for lines that hang entirely.", &mut p.overhang_fan_from, b.overhang_fan_from, 0.0..=100.0, "%", 0, true);
             group(ui, r, "TOP AND BOTTOM");
             r.int(ui, "Top layers", "", &mut p.top_layers, b.top_layers, 0..=50, false);
             r.int(ui, "Bottom layers", "", &mut p.bottom_layers, b.bottom_layers, 0..=50, false);

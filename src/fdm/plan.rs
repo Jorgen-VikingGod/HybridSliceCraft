@@ -271,28 +271,34 @@ impl Tiers {
 struct Below {
     hang: EdgeIndex,
     tiers: Option<Tiers>,
+    /// Where the layer below hung over air itself, grown by half a line: its edge may curl.
+    curl: Option<EdgeIndex>,
 }
 
 /// Mark which parts of a wall loop hang over air, subdividing only where the
 /// answer changes along an edge. Also gives the tier of each piece when asked.
-fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<u8>) {
-    // The class of a point: whether it hangs, and its tier.
+fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<u8>, Vec<bool>) {
+    // The class of a point: whether it hangs, its tier, and whether it is over a curl.
     let class = |p: DVec2| -> u8 {
         let hang = !below.hang.inside(p) as u8;
-        match &below.tiers {
-            Some(t) => hang | (t.of(p) << 1),
-            None => hang,
-        }
+        let tier = below.tiers.as_ref().map_or(0, |t| t.of(p) << 1);
+        let curl = below.curl.as_ref().map_or(0, |c| (c.inside(p) as u8) << 4);
+        hang | tier | curl
     };
     let n = pts.len();
     let mut out = Vec::with_capacity(n);
     let mut flags = Vec::with_capacity(n);
     let mut tiers = Vec::new();
+    let mut curls = Vec::new();
     let with_tiers = below.tiers.is_some();
-    let push = |flags: &mut Vec<bool>, tiers: &mut Vec<u8>, c: u8| {
+    let with_curl = below.curl.is_some();
+    let push = |flags: &mut Vec<bool>, (tiers, curls): (&mut Vec<u8>, &mut Vec<bool>), c: u8| {
         flags.push(c & 1 == 1);
         if with_tiers {
-            tiers.push(c >> 1);
+            tiers.push((c >> 1) & 7);
+        }
+        if with_curl {
+            curls.push(c & 16 != 0);
         }
     };
     for i in 0..n {
@@ -303,24 +309,79 @@ fn mark_overhang(pts: Vec<DVec2>, below: &Below) -> (Vec<DVec2>, Vec<bool>, Vec<
         let im = class(a.lerp(b, 0.5));
         out.push(a);
         if ia == ib && ib == im {
-            push(&mut flags, &mut tiers, im);
+            push(&mut flags, (&mut tiers, &mut curls), im);
             continue;
         }
         let len = a.distance(b);
         let steps = ((len / 0.5).ceil() as usize).clamp(2, 400);
         let mut prev = class(a.lerp(b, 0.5 / steps as f64));
-        push(&mut flags, &mut tiers, prev);
+        push(&mut flags, (&mut tiers, &mut curls), prev);
         for k in 1..steps {
             let t = (k as f64 + 0.5) / steps as f64;
             let cur = class(a.lerp(b, t));
             if cur != prev {
                 out.push(a.lerp(b, k as f64 / steps as f64));
-                push(&mut flags, &mut tiers, cur);
+                push(&mut flags, (&mut tiers, &mut curls), cur);
                 prev = cur;
             }
         }
     }
-    (out, flags, tiers)
+    (out, flags, tiers, curls)
+}
+
+/// The overhang tier (quarters of a line hanging) that a percentage reaches; 5 for 100 %
+/// and more, which only a line that hangs over air entirely reaches.
+pub(super) fn tier_from(percent: f32) -> u8 {
+    if percent >= 100.0 {
+        5
+    } else {
+        ((percent.max(0.0) / 25.0).floor() as u8 + 1).min(4)
+    }
+}
+
+/// A wall loop the other way round, with its marks per segment and per point.
+fn reverse_loop(ex: &mut ExPath) {
+    let n = ex.pts.len();
+    if n < 2 {
+        return;
+    }
+    ex.pts.reverse();
+    // Segment k of the reversed loop is segment n - 2 - k of the old one (wrapping round).
+    fn per_segment<T: Copy>(v: &mut Vec<T>, n: usize) {
+        if v.len() == n {
+            let old = v.clone();
+            for (k, slot) in v.iter_mut().enumerate() {
+                *slot = old[(2 * n - 2 - k) % n];
+            }
+        }
+    }
+    per_segment(&mut ex.overhang, n);
+    per_segment(&mut ex.tier, n);
+    per_segment(&mut ex.curl, n);
+    ex.seam.reverse();
+    ex.dz.reverse();
+}
+
+/// Fills steep overhangs from below, top to bottom: each layer reaches out at least as far as
+/// the one above, less what the steepest allowed slope gives up in one layer. Holes larger
+/// than `hole` mm² stay open.
+pub(super) fn make_printable(slices: &mut [Region], heights: &[f64], angle: f64, hole: f64) {
+    let slope = angle.clamp(1.0, 89.0).to_radians().tan();
+    for i in (0..slices.len().saturating_sub(1)).rev() {
+        let reach = geom::offset(&slices[i + 1], -heights[i + 1] * slope);
+        let added = geom::remove_small(&geom::diff(&reach, &slices[i]), 0.01);
+        if added.is_empty() {
+            continue;
+        }
+        // Large holes of this layer stay open, whatever hangs above them.
+        let outers: Region = slices[i].iter().filter(|p| geom::path_area_mm2(p) > 0.0).cloned().collect();
+        let holes = geom::islands(&geom::diff(&outers, &slices[i]));
+        let big: Region = holes.iter().map(|h| h.region()).filter(|r| r.iter().map(geom::path_area_mm2).sum::<f64>() > hole).flatten().collect();
+        let added = if big.is_empty() { added } else { geom::diff(&added, &big) };
+        if !added.is_empty() {
+            slices[i] = geom::union(&[slices[i].clone(), added].concat());
+        }
+    }
 }
 
 /// Variable-width centre lines for narrow slivers walls can't reach.
@@ -559,10 +620,18 @@ fn build_walls(
             }
             let mut ex = ExPath::closed(Vec::new(), width, feature);
             if let Some(b) = below {
-                let (q, flags, tiers) = mark_overhang(pts, b);
+                let (q, flags, tiers, curls) = mark_overhang(pts, b);
                 ex.pts = q;
                 ex.overhang = flags;
                 ex.tier = tiers;
+                ex.curl = curls;
+                // Every other layer, a loop that hangs enough runs the other way round,
+                // so its curl is pulled back down instead of further up.
+                let need = tier_from(p.reverse_threshold);
+                let hangs = ex.overhang.iter().any(|&h| h) || ex.tier.iter().any(|&t| t >= need);
+                if p.reverse_overhangs && g.index % 2 == 1 && hangs {
+                    reverse_loop(&mut ex);
+                }
             } else {
                 ex.pts = pts;
             }
@@ -827,7 +896,11 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
             all_slices.push(ready.as_ref().clone());
             continue;
         }
-        let (slices, forced) = object_slices(&o.mesh, &zs_cut, p, job.printer.nozzle_for(o.extruder) as f64);
+        let (mut slices, forced) = object_slices(&o.mesh, &zs_cut, p, job.printer.nozzle_for(o.extruder) as f64);
+        if p.make_printable {
+            let heights: Vec<f64> = layers.iter().map(|l| l.height).collect();
+            make_printable(&mut slices, &heights, p.printable_angle as f64, p.printable_hole as f64);
+        }
         stitched += forced;
         all_slices.push(slices);
     }
@@ -943,9 +1016,17 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                 let _t = super::span("stage1 total (islands, walls)");
                 let below = if i > 0 {
                     let _t = super::span("stage1 below edge index");
+                    let tiers = p.overhang_tiers || p.reverse_overhangs || p.overhang_fan_from < 100.0;
+                    // The part of the layer below that hung over air itself: a wall on top of it
+                    // may meet an edge that curled up.
+                    let curl = (p.slow_curled && i > 1)
+                        .then(|| geom::remove_small(&geom::diff(&cover[i - 1], &geom::offset(&cover[i - 2], g.w_out * 0.45)), 0.01))
+                        .filter(|band| !band.is_empty())
+                        .map(|band| EdgeIndex::new(&geom::offset(&band, g.w_out * 0.5)));
                     Some(Below {
                         hang: EdgeIndex::new(&geom::offset(&cover[i - 1], g.w_out * 0.45)),
-                        tiers: p.overhang_tiers.then(|| Tiers::new(&cover[i - 1], g.w_out)),
+                        tiers: tiers.then(|| Tiers::new(&cover[i - 1], g.w_out)),
+                        curl,
                     })
                 } else {
                     None
@@ -1374,6 +1455,56 @@ fn print_shadow(all_slices: &[Vec<Region>], all_support: &[Vec<SupportLayer>]) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    fn area(r: &Region) -> f64 {
+        r.iter().map(geom::path_area_mm2).sum()
+    }
+
+    #[test]
+    fn printable_overhangs_slope_down_to_the_stem() {
+        // A 20 mm plate on a 4 mm stem, 1 mm layers, filled at 45°: each layer down is 1 mm smaller each side.
+        let square = |half: f64| vec![geom::rect(DVec2::splat(-half), DVec2::splat(half))];
+        let mut slices: Vec<Region> = (0..12).map(|i| if i >= 10 { square(10.0) } else { square(2.0) }).collect();
+        make_printable(&mut slices, &[1.0; 12], 45.0, 0.0);
+        for (i, want) in [(9, 18.0), (8, 16.0), (5, 10.0), (2, 4.0), (0, 4.0)] {
+            assert!((area(&slices[i]) - want * want).abs() < 0.5, "layer {i}: {} against {}", area(&slices[i]), want * want);
+        }
+        // At 90° nothing changes.
+        let mut same: Vec<Region> = (0..12).map(|i| if i >= 10 { square(10.0) } else { square(2.0) }).collect();
+        make_printable(&mut same, &[1.0; 12], 90.0, 0.0);
+        assert!((area(&same[9]) - 16.0).abs() < 0.1);
+    }
+
+    #[test]
+    fn printable_overhangs_leave_large_holes_open() {
+        // A box with a closed lid: the inside is a hole of 16 x 16 mm under the lid.
+        let outer = geom::rect(DVec2::splat(-10.0), DVec2::splat(10.0));
+        let mut inner = geom::rect(DVec2::splat(-8.0), DVec2::splat(8.0));
+        inner.reverse();
+        let walls = vec![outer.clone(), inner];
+        let lid = vec![outer];
+        let fresh = || -> Vec<Region> { (0..8).map(|i| if i >= 6 { lid.clone() } else { walls.clone() }).collect() };
+        let mut open = fresh();
+        make_printable(&mut open, &[1.0; 8], 30.0, 100.0);
+        assert!((area(&open[5]) - area(&walls)).abs() < 0.1, "a 256 mm² hole stays open");
+        let mut filled = fresh();
+        make_printable(&mut filled, &[1.0; 8], 30.0, 300.0);
+        assert!(area(&filled[5]) > area(&walls) + 50.0, "a hole under the limit fills from below");
+    }
+
+    #[test]
+    fn a_reversed_loop_keeps_its_marks_on_the_same_edges() {
+        let mut ex = ExPath::closed(vec![DVec2::new(0.0, 0.0), DVec2::new(1.0, 0.0), DVec2::new(1.0, 1.0), DVec2::new(0.0, 1.0)], 0.4, Feature::OuterWall);
+        ex.overhang = vec![true, false, false, false];
+        ex.tier = vec![4, 1, 2, 3];
+        reverse_loop(&mut ex);
+        // The edge from (0,0) to (1,0) now runs from (1,0) to (0,0).
+        let k = (0..4).find(|&k| ex.pts[k] == DVec2::new(1.0, 0.0) && ex.pts[(k + 1) % 4] == DVec2::new(0.0, 0.0)).unwrap();
+        assert!(ex.overhang[k]);
+        assert_eq!(ex.tier[k], 4);
+        assert_eq!(ex.overhang.iter().filter(|&&h| h).count(), 1);
+    }
 
     fn square_with_hole(hole_d: f64) -> Region {
         let outer = geom::rect(DVec2::new(0.0, 0.0), DVec2::new(30.0, 30.0));

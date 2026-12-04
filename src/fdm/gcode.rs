@@ -340,6 +340,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
         seam_loop_counter: 88172645463393265,
         last_written: None,
         tier_speed: None,
+        curled: false,
         // Z contouring moves the nozzle up and down inside a layer by up to this much.
         layer_top: None,
         contour_slack: if job.process.zaa_enabled { job.process.layer_height as f64 + 0.1 } else { 0.0 },

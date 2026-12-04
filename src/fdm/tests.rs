@@ -2040,3 +2040,85 @@ fn short_infill_lines_get_less_plastic_in_small_areas() {
     assert!((walls(&ra) - walls(&rb)).abs() < 1e-3);
     assert!(vb < va * 0.97 && vb > va * 0.75, "{va:.1} then {vb:.1}");
 }
+
+/// An upside-down cone: every layer reaches out past the one below by `spread` mm per mm of height.
+fn overhang_job(spread: f32) -> FdmJob {
+    let h = 8.0;
+    let mesh = make_frustum(Vec3::ZERO, Vec3::new(0.0, 0.0, h), 4.0, 4.0 + spread * h, 64);
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    let mut j = job(centered(mesh), p);
+    j.filaments[0].min_layer_time = 0.0;
+    j
+}
+
+/// Which way the outer wall of each layer runs: +1 counter-clockwise, -1 clockwise.
+fn outer_turns(r: &FdmResult) -> Vec<i32> {
+    let mut area = vec![0f64; r.layers.len()];
+    for s in r.segs.iter().filter(|s| s.feature == Feature::OuterWall as u32 || s.feature == Feature::OverhangWall as u32) {
+        let (a, b) = ((s.a[0] - 90.0) as f64, (s.a[1] - 90.0) as f64);
+        let (c, d) = ((s.b[0] - 90.0) as f64, (s.b[1] - 90.0) as f64);
+        area[s.layer as usize] += a * d - c * b;
+    }
+    area.iter().map(|a| if *a > 1.0 { 1 } else if *a < -1.0 { -1 } else { 0 }).collect()
+}
+
+#[test]
+fn walls_over_overhangs_turn_round_every_other_layer() {
+    let mut j = overhang_job(1.5);
+    let plain = outer_turns(&slice(&j, &Progress::default()).unwrap());
+    assert!(plain[5..30].windows(2).all(|w| w[0] == w[1]), "{plain:?}");
+    j.process.reverse_overhangs = true;
+    let turned = outer_turns(&slice(&j, &Progress::default()).unwrap());
+    assert!(turned[5..30].windows(2).all(|w| w[0] == -w[1] && w[0] != 0), "{turned:?}");
+}
+
+#[test]
+fn walls_slow_down_over_an_edge_that_may_have_curled() {
+    let mut j = overhang_job(1.5);
+    j.process.speed_overhang = 11.0;
+    let slow = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::OuterWall as u32 || s.feature == Feature::InnerWall as u32).filter(|s| (s.speed - 11.0).abs() < 0.01).count();
+    let plain = slice(&j, &Progress::default()).unwrap();
+    assert_eq!(slow(&plain), 0);
+    j.process.slow_curled = true;
+    let careful = slice(&j, &Progress::default()).unwrap();
+    assert!(slow(&careful) > 100, "{}", slow(&careful));
+    assert!(careful.total_time > plain.total_time);
+}
+
+#[test]
+fn the_overhang_fan_can_start_before_a_line_hangs_entirely() {
+    // A gentle slope: lines hang part of their width, never all of it.
+    let mut j = overhang_job(0.9);
+    j.filaments[0].fan_max = 60.0;
+    j.filaments[0].fan_min = 60.0;
+    j.filaments[0].fan_bridge = 100.0;
+    let boosts = |g: &str| g.lines().filter(|l| l.starts_with("M106 S255")).count();
+    let plain = slice(&j, &Progress::default()).unwrap();
+    assert_eq!(boosts(&plain.gcode), 0);
+    j.process.overhang_fan_from = 25.0;
+    let fanned = slice(&j, &Progress::default()).unwrap();
+    assert!(boosts(&fanned.gcode) > 10, "{}", boosts(&fanned.gcode));
+    // The fan goes back to the layer's speed after each overhang.
+    assert!(fanned.gcode.matches("M106 S153").count() >= boosts(&fanned.gcode) - 1);
+}
+
+#[test]
+fn printable_overhangs_need_no_support() {
+    // A plate on a thin stem: filled from below, the steepest slope is left.
+    let mut mesh = make_box(Vec3::new(20.0, 20.0, 2.0)).transformed(&Mat4::from_translation(Vec3::new(0.0, 0.0, 10.0)));
+    mesh.append(&make_box(Vec3::new(4.0, 4.0, 10.0)).transformed(&Mat4::from_translation(Vec3::new(8.0, 8.0, 0.0))));
+    let mut j = job(centered(mesh), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    let width_at = |r: &FdmResult, z: f32| {
+        let v: Vec<f32> = r.segs.iter().filter(|s| s.feature != Feature::Travel as u32 && (s.a[2] - z).abs() < 0.05).map(|s| s.a[0]).collect();
+        v.iter().cloned().fold(f32::MIN, f32::max) - v.iter().cloned().fold(f32::MAX, f32::min)
+    };
+    let plain = slice(&j, &Progress::default()).unwrap();
+    j.process.make_printable = true;
+    j.process.printable_angle = 45.0;
+    let filled = slice(&j, &Progress::default()).unwrap();
+    // 4 mm below the plate, a 45° slope reaches 6 mm further out on each side than the stem.
+    let (a, b) = (width_at(&plain, 6.0), width_at(&filled, 6.0));
+    assert!(a < 4.5 && (b - 12.0).abs() < 1.0, "stem {a}, filled {b}");
+}

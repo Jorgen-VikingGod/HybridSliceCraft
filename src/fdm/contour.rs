@@ -167,6 +167,9 @@ fn contour_path(path: &mut ExPath, ctx: &Ctx) -> bool {
     if !path.tier.is_empty() {
         path.tier = (0..new_segs).map(|j| path.tier.get(seg_of[j]).copied().unwrap_or(0)).collect();
     }
+    if !path.curl.is_empty() {
+        path.curl = (0..new_segs).map(|j| path.curl.get(seg_of[j]).copied().unwrap_or(false)).collect();
+    }
     if !path.seam.is_empty() {
         path.seam = orig.iter().map(|o| o.and_then(|i| path.seam.get(i).copied()).unwrap_or(0)).collect();
     }

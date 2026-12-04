@@ -280,6 +280,10 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 
 - **Speeds** for every kind of line: first layer, outer and inner walls, sparse and solid infill, top surface, gap fill, support, bridge, overhang, ironing, travel.
 - **Slow down by overhang**: walls slow down in four steps by how much of the line hangs in the air (up to 25%, 50%, 75%, 100%).
+- **Make overhangs printable** fills steep overhangs from below with a slope, so they print without support. **Steepest overhang** is the slope left, in degrees from upright (90 changes nothing). Holes larger than **Largest hole to fill** stay open, so a box with a lid stays hollow. This changes the shape of the part: check the preview.
+- **Reverse on overhangs** prints wall loops that hang the other way round on every other layer, which pulls an edge that wants to curl back down. **Reverse from** says how much of a line must hang first.
+- **Slow down for curled edges** slows walls to the overhang speed where they print on top of the layer below's own overhang, whose edge may have curled up.
+- **Overhang fan from** turns the overhang fan (*Fan, bridges and overhangs* in the filament) on where at least this much of a line hangs. At 100 it comes on only for lines that hang entirely, as before.
 - **Acceleration** for outer walls, inner walls, infill, top surface, bridges, first layer and travel (zero follows the default). The preview's time estimate accounts for acceleration.
 - **Flow ratios** for each kind of line (*Print settings → Other*), on top of the filament's flow.
 - **Fan** (filament window): *Fan, slow layers* and *Fan, fast layers*, *Fan off for layers* at the start, and extra for *bridges and overhangs*, *support interface* and *ironing*. Cooling slows small layers (*Shortest layer time*, *Slowest speed*).

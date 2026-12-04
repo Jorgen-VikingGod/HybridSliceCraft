@@ -753,6 +753,17 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     }
     set!(r, p.one_wall_on_top, "only_one_wall_top", flag);
     set!(r, p.extra_wall_on_overhang, "extra_perimeters_on_overhangs", flag);
+    set!(r, p.make_printable, "make_overhang_printable", flag);
+    set!(r, p.printable_angle, "make_overhang_printable_angle", num);
+    set!(r, p.printable_hole, "make_overhang_printable_hole_size", num);
+    set!(r, p.reverse_overhangs, "overhang_reverse", flag);
+    if let Some(t) = r.text("overhang_reverse_threshold") {
+        // A percentage of the line, or millimetres against the usual 0.4 mm line.
+        if let Some(n) = parse_num(&t) {
+            p.reverse_threshold = if t.trim().ends_with('%') { n } else { n / 0.4 * 100.0 }.clamp(0.0, 100.0);
+        }
+    }
+    set!(r, p.slow_curled, "slowdown_for_curled_perimeters", flag);
     set!(r, p.thin_walls, "detect_thin_wall", flag);
     if let Some(g) = r.text("wall_generator") {
         p.wall_generator = if g.trim() == "arachne" { WallGenerator::Variable } else { WallGenerator::Classic };

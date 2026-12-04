@@ -344,6 +344,8 @@ pub struct ExPath {
     /// then 1 to 4 for up to a quarter, half, three quarters and all of the line
     /// hanging in the air. Empty when that is off.
     pub tier: Vec<u8>,
+    /// Per segment, when slowing for curled edges: true over the layer below's overhang.
+    pub curl: Vec<bool>,
     /// Per point of a wall loop, when the user painted the seam: 1 where the
     /// seam should go, -1 where it should not, 0 elsewhere. Empty without paint.
     pub seam: Vec<i8>,
@@ -362,6 +364,7 @@ impl ExPath {
             flow_mult: 1.0,
             overhang: Vec::new(),
             tier: Vec::new(),
+            curl: Vec::new(),
             seam: Vec::new(),
             dz: Vec::new(),
         }
@@ -375,6 +378,7 @@ impl ExPath {
             flow_mult: 1.0,
             overhang: Vec::new(),
             tier: Vec::new(),
+            curl: Vec::new(),
             seam: Vec::new(),
             dz: Vec::new(),
         }
