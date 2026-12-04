@@ -1053,6 +1053,29 @@ pub enum LayerEngine {
     Processor,
 }
 
+/// What the bottom of a resin raft looks like.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum RaftType {
+    /// One slab, with vent holes if they are on.
+    #[default]
+    Solid,
+    /// Bars with gaps between them, a solid rim and solid discs under the feet.
+    Lines,
+    /// A slab with a low wall on its rim, broken by gaps for the resin to drain.
+    Wall,
+}
+
+impl RaftType {
+    pub const ALL: [RaftType; 3] = [RaftType::Solid, RaftType::Lines, RaftType::Wall];
+    pub fn label(self) -> &'static str {
+        match self {
+            RaftType::Solid => "Solid",
+            RaftType::Lines => "Lines",
+            RaftType::Wall => "Wall with gaps",
+        }
+    }
+}
+
 /// How tall resin support pillars are tied together.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Default)]
 pub enum Bracing {
@@ -1176,6 +1199,11 @@ pub struct ResinProcess {
     #[serde(alias = "brace")]
     pub bracing: Bracing,
     pub raft: bool,
+    pub raft_type: RaftType,
+    /// Height of the wall on a raft of type wall, above the raft.
+    pub raft_wall_height: f32,
+    /// Lift each model to a height that suits its size when supports are added.
+    pub auto_lift: bool,
     pub raft_height: f32,
     pub raft_margin: f32,
     /// Slope on the raft's outer edge: how much wider the foot is than the top.
@@ -1305,6 +1333,9 @@ impl Default for ResinProcess {
             supports_on_model: true,
             bracing: Bracing::Light,
             raft: true,
+            raft_type: RaftType::Solid,
+            raft_wall_height: 2.0,
+            auto_lift: false,
             raft_height: 1.0,
             raft_margin: 2.5,
             raft_chamfer: 0.0,

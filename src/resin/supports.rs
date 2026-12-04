@@ -3,7 +3,7 @@
 
 use crate::geom;
 use crate::mesh::{make_frustum, make_sphere, Bvh, Mesh};
-use crate::profiles::{Bracing, ResinProcess};
+use crate::profiles::{Bracing, RaftType, ResinProcess};
 use glam::{DVec2, Vec2, Vec3};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -1391,16 +1391,84 @@ pub fn build_raft(feet: &[(DVec2, f64)], base_r: f64, keep_clear: &geom::Region,
     // narrow and tall on top. They overlap, which the slicer reads as one solid.
     let chamfer = (p.raft_chamfer as f64).clamp(0.0, 3.0);
     let steps = if chamfer > 0.05 { ((chamfer / 0.25).ceil() as usize).clamp(2, 6) } else { 1 };
+    // A raft of lines: bars across, tied together by a solid rim and a solid
+    // disc under every foot. Resin flows between the bars.
+    let lines: Option<geom::Region> = (p.raft_type == RaftType::Lines).then(|| {
+        let gap = (p.raft_vent_width as f64).max(0.5);
+        let bars = geom::stroke(&geom::hatch(&geom::offset(&hull_region, chamfer + 1.0), 0.0, gap + RAFT_LINE, 0.0), RAFT_LINE * 0.5);
+        let rim = geom::diff(&geom::offset(&hull_region, chamfer + 1.0), &geom::offset(&hull_region, -RAFT_RIM));
+        let discs: geom::Region = feet.iter().map(|(c, r)| geom::circle(*c, *r, 16)).collect();
+        geom::union(&[bars, rim, discs].concat())
+    });
     let mut mesh = Mesh::default();
     for k in 0..steps {
         let grow = if steps > 1 { chamfer * (1.0 - k as f64 / (steps - 1) as f64) } else { 0.0 };
         let top = h * (k + 1) as f32 / steps as f32;
         let outline = geom::offset(&hull_region, grow);
-        let region = if vents.is_empty() { outline } else { geom::diff(&outline, &vents) };
+        let region = match &lines {
+            Some(l) => geom::inter(&outline, l),
+            None if vents.is_empty() => outline,
+            None => geom::diff(&outline, &vents),
+        };
         let region = if keep_clear.is_empty() { region } else { geom::diff(&region, keep_clear) };
         mesh.append(&extrude_region(&region, 0.0, top));
     }
+    // A low wall standing on the raft's rim stiffens it against bending in the
+    // peel; gaps in it every few millimetres let the resin drain out.
+    if p.raft_type == RaftType::Wall && p.raft_wall_height > 0.0 {
+        let ring = geom::diff(&hull_region, &geom::offset(&hull_region, -RAFT_WALL));
+        let gaps = wall_gaps(&hull, (p.raft_vent_width as f64).max(0.5));
+        let wall = geom::diff(&ring, &gaps);
+        let wall = if keep_clear.is_empty() { wall } else { geom::diff(&wall, keep_clear) };
+        mesh.append(&extrude_region(&wall, h - 0.01, h + p.raft_wall_height));
+    }
     mesh
+}
+
+/// Width of one bar in a raft of lines, of its solid rim, and of a raft's wall, in mm.
+const RAFT_LINE: f64 = 1.5;
+const RAFT_RIM: f64 = 1.5;
+const RAFT_WALL: f64 = 1.2;
+/// How far apart, along the rim, the gaps in a raft's wall are.
+pub const RAFT_WALL_GAP_EVERY: f64 = 10.0;
+
+/// Squares of side `width` centred on the outline every `RAFT_WALL_GAP_EVERY`
+/// mm along it, big enough to cut through the wall.
+fn wall_gaps(outline: &[DVec2], width: f64) -> geom::Region {
+    let n = outline.len();
+    let length: f64 = (0..n).map(|i| outline[i].distance(outline[(i + 1) % n])).sum();
+    let count = ((length / RAFT_WALL_GAP_EVERY).round() as usize).max(3);
+    let step = length / count as f64;
+    let (mut out, mut walked, mut next) = (Vec::new(), 0.0, step * 0.5);
+    for i in 0..n {
+        let (a, b) = (outline[i], outline[(i + 1) % n]);
+        let len = a.distance(b);
+        while next <= walked + len && out.len() < count {
+            let c = a.lerp(b, (next - walked) / len.max(1e-9));
+            let half = DVec2::splat(width * 0.5).max(DVec2::splat(RAFT_WALL));
+            let along = (b - a).normalize_or_zero();
+            // A slot across the wall: `width` along the rim, wider than the wall across it.
+            let across = along.perp();
+            let corners = [c - along * width * 0.5 - across * half.y * 2.0, c + along * width * 0.5 - across * half.y * 2.0, c + along * width * 0.5 + across * half.y * 2.0, c - along * width * 0.5 + across * half.y * 2.0];
+            out.push(geom::path_from(&corners));
+            next += step;
+        }
+        walked += len;
+    }
+    out
+}
+
+/// A good height to lift a model to for its supports: more room under a model
+/// with a large footprint, so its supports can branch, join and be braced.
+/// Never below the lift set, and at most 15 mm unless more is set.
+pub fn auto_lift(model: &Mesh, p: &ResinProcess) -> f32 {
+    let least = p.lift_from_plate.max(0.0);
+    if model.is_empty() {
+        return least;
+    }
+    let (mn, mx) = model.bounds();
+    let footprint = (mx - mn).truncate().length();
+    (3.0 + footprint * 0.1).clamp(least, least.max(15.0))
 }
 
 /// Stand a flat region (with any holes) up into a solid between two heights.
@@ -1888,6 +1956,47 @@ mod tests {
         let a = find_points(&small, &ResinProcess { support_flat_extra: 0.0, ..proc() }).len();
         let b = find_points(&small, &ResinProcess { support_flat_extra: 100.0, ..proc() }).len();
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn each_raft_type_has_its_own_shape() {
+        let keep = Vec::new();
+        let at = |p: &ResinProcess| build_raft(&feet(), 2.5, &keep, p);
+        let solid = ResinProcess { raft_vents: false, raft_chamfer: 0.0, ..proc() };
+        let lines = ResinProcess { raft_type: RaftType::Lines, ..solid.clone() };
+        let wall = ResinProcess { raft_type: RaftType::Wall, ..solid.clone() };
+        let (vs, vl, vw) = (at(&solid).volume(), at(&lines).volume(), at(&wall).volume());
+        // Feet from (6.5, 6.5) to (49.5, 49.5): a 43 mm square with rounded corners.
+        let slab = (43.0 * 43.0 - (4.0 - std::f32::consts::PI) * 3.5 * 3.5) * solid.raft_height;
+        assert!((vs - slab).abs() < slab * 0.01, "solid {vs}, about {slab}");
+        assert!(vl < vs * 0.8 && vl > vs * 0.4, "lines {vl}, solid {vs}");
+        assert!(vw > vs, "wall {vw}, solid {vs}");
+        // The wall stands above the raft, broken into one piece per gap.
+        let m = at(&wall);
+        let mid = solid.raft_height + wall.raft_wall_height * 0.5;
+        let (loops, _) = crate::slicing::slice_mesh(&m, &[mid as f64]);
+        let region: geom::Region = loops[0].iter().filter(|l| l.len() >= 3).map(|l| geom::path_from(l)).collect();
+        let pieces = geom::islands(&geom::union(&region)).len();
+        // The raft's outline runs around the feet; one gap every 10 mm along it.
+        let circles: geom::Region = feet().iter().map(|(c, r)| geom::circle(*c, *r, 16)).collect();
+        let hull = convex_hull(&circles);
+        let perimeter: f64 = (0..hull.len()).map(|i| hull[i].distance(hull[(i + 1) % hull.len()])).sum();
+        assert!(perimeter > 160.0 && perimeter < 180.0, "{perimeter}");
+        assert_eq!(pieces, (perimeter / RAFT_WALL_GAP_EVERY).round() as usize);
+        let (_, mx) = m.bounds();
+        assert!((mx.z - (solid.raft_height + wall.raft_wall_height)).abs() < 1e-3);
+    }
+
+    #[test]
+    fn automatic_lift_grows_with_the_footprint_and_never_goes_below_the_setting() {
+        let p = proc();
+        let small = make_box(Vec3::splat(5.0));
+        let big = make_box(Vec3::new(100.0, 60.0, 10.0));
+        assert_eq!(auto_lift(&small, &p), p.lift_from_plate);
+        let l = auto_lift(&big, &p);
+        assert!(l > p.lift_from_plate && l <= 15.0, "{l}");
+        let high = ResinProcess { lift_from_plate: 20.0, ..p };
+        assert_eq!(auto_lift(&big, &high), 20.0);
     }
 
     #[test]
