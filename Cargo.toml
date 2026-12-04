@@ -72,6 +72,8 @@ cbc = "0.1"
 sha2 = "0.10"
 # The MD5 check at the end of Elegoo GOO 5.1 files (RustCrypto, MIT OR Apache-2.0).
 md-5 = "0.10"
+# LUMEN print files: the Open Resin Alliance's reference encoder (MIT OR Apache-2.0).
+lumen-format = "1.0"
 
 # Shared Craft libraries (MIT OR Apache-2.0), pinned to one commit of
 # https://github.com/storytold/craft-libs. Update every pin together, and keep the

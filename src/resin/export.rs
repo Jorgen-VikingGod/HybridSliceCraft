@@ -24,10 +24,12 @@ pub enum ResinFormat {
     /// NanoDLP plate (`.nanodlp`): a zip of numbered layer pictures. Exposure and
     /// movement come from the printer's own profile in NanoDLP.
     NanoDlp,
+    /// LUMEN (`.lumen`), the Open Resin Alliance's open format.
+    Lumen,
 }
 
 impl ResinFormat {
-    pub const ALL: [ResinFormat; 6] = [ResinFormat::Sl1, ResinFormat::PngZip, ResinFormat::Ctb, ResinFormat::Goo, ResinFormat::Anycubic, ResinFormat::NanoDlp];
+    pub const ALL: [ResinFormat; 7] = [ResinFormat::Sl1, ResinFormat::PngZip, ResinFormat::Ctb, ResinFormat::Goo, ResinFormat::Anycubic, ResinFormat::NanoDlp, ResinFormat::Lumen];
     pub fn label(self) -> &'static str {
         match self {
             ResinFormat::Sl1 => "SL1 (zip of layers + settings)",
@@ -36,6 +38,7 @@ impl ResinFormat {
             ResinFormat::Goo => "GOO (kind set on the printer, test print first)",
             ResinFormat::Anycubic => "Anycubic Photon Workshop (.pwmx and kin, test print first)",
             ResinFormat::NanoDlp => "NanoDLP plate (settings from the printer, test print first)",
+            ResinFormat::Lumen => "LUMEN (open format, test print first)",
         }
     }
     /// The format for a file extension like `goo`, if we can write it.
@@ -54,6 +57,7 @@ impl ResinFormat {
             ResinFormat::Goo => "goo",
             ResinFormat::Anycubic => super::anycubic::DEFAULT_EXT,
             ResinFormat::NanoDlp => "nanodlp",
+            ResinFormat::Lumen => "lumen",
         }
     }
     /// The extension to save with, which for Anycubic depends on the machine.
@@ -221,6 +225,7 @@ pub fn export(
         ResinFormat::Ctb => write_ctb(path, job, res, thumb, progress),
         ResinFormat::Goo => super::goo::write(path, job, res, thumb, progress),
         ResinFormat::Anycubic => super::anycubic::write(path, job, res, thumb, progress),
+        ResinFormat::Lumen => super::lumen::write(path, job, res, thumb, progress),
         ResinFormat::NanoDlp => {
             let mut extras = vec![("meta.json".to_string(), nanodlp_meta().into_bytes()), ("info.json".to_string(), nanodlp_info(res).into_bytes())];
             if let Some(t) = thumb {
@@ -280,7 +285,7 @@ fn nanodlp_info(res: &ResinResult) -> String {
 }
 
 /// A thumbnail fitted into `w` x `h`, keeping its shape, on black.
-fn fit_rgb((tw, th, rgb): &Thumbnail, w: u32, h: u32) -> Vec<u8> {
+pub(super) fn fit_rgb((tw, th, rgb): &Thumbnail, w: u32, h: u32) -> Vec<u8> {
     let mut out = vec![0u8; (w * h * 3) as usize];
     if *tw == 0 || *th == 0 {
         return out;

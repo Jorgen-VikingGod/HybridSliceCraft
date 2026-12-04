@@ -825,3 +825,4 @@ CTB (kind set on the printer, test print first)	CTB (Art beim Drucker eingestell
 GOO file	GOO-Datei	Fichier GOO	Archivo GOO
 Which kind of .goo file the printer reads. The Jupiter 2 reads version 5.	Welche Art von .goo-Datei der Drucker liest. Der Jupiter 2 liest Version 5.	Le type de fichier .goo que lit l'imprimante. La Jupiter 2 lit la version 5.	Qué tipo de archivo .goo lee la impresora. La Jupiter 2 lee la versión 5.
 GOO (kind set on the printer, test print first)	GOO (Art beim Drucker eingestellt, erst Testdruck)	GOO (type réglé sur l'imprimante, faire d'abord un essai)	GOO (tipo según la impresora, haz antes una prueba)
+LUMEN (open format, test print first)	LUMEN (offenes Format, erst Testdruck)	LUMEN (format ouvert, faire d'abord un essai)	LUMEN (formato abierto, haz antes una prueba)

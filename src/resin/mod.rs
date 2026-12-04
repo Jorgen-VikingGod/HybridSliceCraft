@@ -8,6 +8,7 @@ pub mod ctb;
 pub mod goo;
 pub mod gpu;
 pub mod hollow;
+pub mod lumen;
 pub mod raster;
 pub mod supports;
 
