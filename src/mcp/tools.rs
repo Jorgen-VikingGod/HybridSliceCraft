@@ -537,7 +537,7 @@ pub fn slice_filament(state: &mut State, args: &Value) -> Result<Output, String>
         process: process.clone(),
         z_changes,
         layer_actions: Vec::new(),
-        thumbnail: None,
+        thumbnails: Vec::new(),
     };
     let res = fdm::slice(&job, &Progress::default())?;
     let path = match text(args, "output_path") {

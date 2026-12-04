@@ -1209,6 +1209,10 @@ fn fdm_printer_editor(ui: &mut egui::Ui, p: &mut FdmPrinter) {
         line(ui, "Label objects", |ui| {
             ui.checkbox(&mut p.label_objects, "");
         });
+        line(ui, "Thumbnails", |ui| {
+            ui.add(egui::TextEdit::singleline(&mut p.thumbnails).hint_text("48x48/PNG, 300x300/PNG").desired_width(220.0))
+                .on_hover_text(crate::i18n::tr("Pictures of the plate for the printer's screen: width x height / format, separated by commas. Formats: PNG, JPG, QOI and BTT_TFT (BigTreeTech touch screens). Leave empty for none."));
+        });
     });
     ui.add_space(6.0);
     ui.label(RichText::new(crate::i18n::tr("Start script")).strong());

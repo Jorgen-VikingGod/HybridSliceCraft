@@ -366,6 +366,8 @@ Prints wall loops the other way round.	Druckt Wandschleifen in die andere Richtu
 Input shaper X	Input-Shaper X	Input shaper X	Input shaper X
 Input shaper Y	Input-Shaper Y	Input shaper Y	Input shaper Y
 Label objects	Objekte kennzeichnen	Étiqueter les objets	Etiquetar objetos
+Thumbnails	Vorschaubilder	Vignettes	Miniaturas
+Pictures of the plate for the printer's screen: width x height / format, separated by commas. Formats: PNG, JPG, QOI and BTT_TFT (BigTreeTech touch screens). Leave empty for none.	Bilder der Druckplatte für das Display des Druckers: Breite x Höhe / Format, durch Kommas getrennt. Formate: PNG, JPG, QOI und BTT_TFT (Touch-Displays von BigTreeTech). Leer lassen für keine.	Images du plateau pour l'écran de l'imprimante : largeur x hauteur / format, séparées par des virgules. Formats : PNG, JPG, QOI et BTT_TFT (écrans tactiles BigTreeTech). Laisser vide pour aucune.	Imágenes de la placa para la pantalla de la impresora: ancho x alto / formato, separadas por comas. Formatos: PNG, JPG, QOI y BTT_TFT (pantallas táctiles de BigTreeTech). Dejar vacío para ninguna.
 Ironing type	Glättungsart	Type de lissage	Tipo de planchado
 Which surfaces get ironed.	Welche Flächen geglättet werden.	Quelles surfaces sont lissées.	Qué superficies se planchan.
 Max flow tower	Max-Fluss-Turm	Tour de débit maximal	Torre de flujo máximo

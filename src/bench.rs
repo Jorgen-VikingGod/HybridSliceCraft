@@ -216,7 +216,7 @@ pub fn run_fdm(o: &BenchOptions) -> Result<(), String> {
         process,
         z_changes: Vec::new(),
         layer_actions: Vec::new(),
-        thumbnail: None,
+        thumbnails: Vec::new(),
     };
     println!(
         "{}: {} triangles, loaded in {:.2}s, scaled x{:.3} to {:.0}x{:.0}x{:.0} mm, {:.2} mm layers, supports {}, {} threads",

@@ -481,7 +481,7 @@ dependencies = [
  "bitflags 2.13.2",
  "cexpr",
  "clang-sys",
- "itertools 0.10.5",
+ "itertools 0.13.0",
  "proc-macro2",
  "quote",
  "regex",
@@ -1114,6 +1114,14 @@ dependencies = [
  "unicode-bidi",
  "windows-registry",
  "writeable",
+]
+
+[[package]]
+name = "craft-jpeg"
+version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=dd63284c27a3d4592c2f6f7ad2c5c841a018004f#dd63284c27a3d4592c2f6f7ad2c5c841a018004f"
+dependencies = [
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2532,6 +2540,7 @@ dependencies = [
  "craft-dialogs",
  "craft-host",
  "craft-i18n",
+ "craft-jpeg",
  "craft-keymap",
  "craft-mcp-server",
  "craft-menu",

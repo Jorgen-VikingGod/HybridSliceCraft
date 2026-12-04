@@ -8,6 +8,7 @@ pub mod marks;
 pub mod painting;
 pub mod plan;
 pub mod support;
+pub mod thumbnails;
 #[cfg(test)]
 mod tests;
 mod writer;
@@ -213,7 +214,8 @@ pub struct FdmJob {
     pub process: FdmProcess,
     pub z_changes: Vec<(f32, ZChange)>,
     pub layer_actions: Vec<LayerAction>,
-    pub thumbnail: Option<(u32, u32, Vec<u8>)>,
+    /// Pictures of the plate for the printer's screen, at the sizes and formats it asks for.
+    pub thumbnails: Vec<thumbnails::Thumbnail>,
 }
 
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
