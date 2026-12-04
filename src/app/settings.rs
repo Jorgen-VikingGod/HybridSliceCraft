@@ -1099,8 +1099,11 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Wall thickness", "Thicker is stronger, thinner saves more resin.", &mut p.hollow_wall, b.hollow_wall, 0.5..=10.0, "mm", 1, false);
             r.num(ui, "Detail", "Smaller follows the shape more closely but takes longer.", &mut p.hollow_voxel, b.hollow_voxel, 0.2..=3.0, "mm", 2, true);
             r.flag(ui, "Inner lattice", "Thin bars inside the hollow for strength.", &mut p.hollow_infill, b.hollow_infill, false);
+            r.pick(ui, "Fill with", "A lattice of bars in every direction, or upright pillars from the floor of the hollow to its ceiling, which leave more room for resin to drain.", &mut p.hollow_fill, b.hollow_fill, &HollowFill::ALL, HollowFill::label, true);
             r.num(ui, "Lattice spacing", "", &mut p.hollow_infill_spacing, b.hollow_infill_spacing, 3.0..=30.0, "mm", 1, true);
+            r.pick(ui, "Open face", "Leave the hollow open at the bottom or the top, as the model stands when hollowed. A figure on a flat base drains through its open bottom and needs no holes.", &mut p.hollow_open, b.hollow_open, &HollowOpen::ALL, HollowOpen::label, false);
             r.num(ui, "Drain hole size", "Hollow prints need holes for resin to escape.", &mut p.drain_diameter, b.drain_diameter, 0.5..=15.0, "mm", 1, false);
+            r.num(ui, "Drain hole length", "Makes new holes oval: this long up the slope of the surface, and as wide as the hole size. 0 keeps them round.", &mut p.drain_length, b.drain_length, 0.0..=30.0, "mm", 1, true);
         }
     }
 }

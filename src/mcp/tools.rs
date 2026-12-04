@@ -629,8 +629,13 @@ pub fn slice_resin(state: &mut State, args: &Value) -> Result<Output, String> {
                 voxel: process.hollow_voxel,
                 infill: process.hollow_infill,
                 infill_spacing: process.hollow_infill_spacing,
+                fill: process.hollow_fill,
+                open: process.hollow_open,
+                up: o.rot.inverse() * glam::Vec3::Z,
             };
-            o.cavity = Some(Arc::new(hollow::hollow_cavity(&scaled, opts, &progress)?));
+            let h = hollow::hollow(&scaled, opts, &progress)?;
+            o.cavity = Some(Arc::new(h.cavity));
+            o.opening = h.opening.map(Arc::new);
             o.cavity_scale = o.scale;
             if want_drain {
                 let world = o.world_mesh();
@@ -641,6 +646,7 @@ pub fn slice_resin(state: &mut State, args: &Value) -> Result<Output, String> {
                         pos: o.matrix().inverse().transform_point3(p).to_array(),
                         normal: o.matrix().transpose().transform_vector3(n).normalize_or_zero().to_array(),
                         diameter: process.drain_diameter,
+                        length: process.drain_length,
                     });
                 } else {
                     notes.push(format!("no low point found on {} for a drain hole", o.name));

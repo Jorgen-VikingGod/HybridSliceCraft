@@ -1109,7 +1109,7 @@ mod tests {
         let (a, b) = o.world_bounds();
         let front = Vec3::new((a.x + b.x) * 0.5, a.y, 10.0);
         let inv = o.matrix().inverse();
-        o.holes.push(crate::scene::DrainHole { pos: inv.transform_point3(front).to_array(), normal: [0.0, -1.0, 0.0], diameter: 4.0 });
+        o.holes.push(crate::scene::DrainHole { pos: inv.transform_point3(front).to_array(), normal: [0.0, -1.0, 0.0], diameter: 4.0, length: 0.0 });
         let r = slice(&job(o.world_mesh(), o.world_holes()), None, &Progress::default()).unwrap();
         let spec = r.spec.clone().unwrap();
         let layer = r.stats.iter().position(|s| (s.z - 10.0).abs() < 0.06).unwrap();
@@ -1130,7 +1130,7 @@ mod tests {
         let outer = make_box(Vec3::splat(30.0)).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, 0.0)));
         let cavity = hollow::hollow_cavity(
             &outer,
-            hollow::HollowOptions { wall: 2.0, voxel: 0.6, infill: false, infill_spacing: 8.0 },
+            hollow::HollowOptions::default(),
             &Progress::default(),
         )
         .unwrap();
@@ -1143,5 +1143,55 @@ mod tests {
         let hole = crate::mesh::make_cylinder(2.0, 5.0, 16).transformed(&Mat4::from_translation(Vec3::new(45.0, 45.0, -0.5)));
         let open = slice(&job(solid, hole), None, &Progress::default()).unwrap();
         assert!(open.trapped_ml < 0.05, "{}", open.trapped_ml);
+    }
+
+    #[test]
+    fn an_open_bottom_drains_the_hollow() {
+        let outer = make_box(Vec3::splat(30.0)).transformed(&Mat4::from_translation(Vec3::new(30.0, 30.0, 0.0)));
+        let h = hollow::hollow(&outer, hollow::HollowOptions { open: crate::profiles::HollowOpen::Bottom, ..Default::default() }, &Progress::default()).unwrap();
+        let mut solid = outer.clone();
+        solid.append(&h.cavity);
+        let r = slice(&job(solid, h.opening.unwrap()), None, &Progress::default()).unwrap();
+        assert!(r.trapped_ml < 0.05, "{}", r.trapped_ml);
+        // The first layer is a ring: only the walls touch the plate.
+        let spec = r.spec.unwrap();
+        let area = r.layers[0].lit * spec.pixel_area_mm2();
+        assert!(area > 150.0 && area < 400.0, "first layer {area} mm²");
+        // Nothing printed outside the model.
+        let (a, b) = r.layers.iter().fold((u32::MAX, 0), |(a, b), l| if l.lit > 0.0 { (a.min(l.bbox[0]), b.max(l.bbox[2])) } else { (a, b) });
+        let (x0, _) = spec.from_px(a as f32, 0.0);
+        let (x1, _) = spec.from_px(b as f32, 0.0);
+        assert!(x0 > 29.0 && x1 < 61.0, "{x0}..{x1}");
+    }
+
+    #[test]
+    fn an_oval_drain_hole_has_its_width_and_length() {
+        let mut o = crate::scene::PlateObject::new("box", make_box(Vec3::splat(20.0)));
+        o.pos = Vec3::new(40.0, 40.0, 10.0);
+        let inv = o.matrix().inverse();
+        // On the front face, 3 mm wide and 7 mm long: long up the wall.
+        o.holes.push(crate::scene::DrainHole { pos: inv.transform_point3(Vec3::new(40.0, 30.0, 10.0)).to_array(), normal: [0.0, -1.0, 0.0], diameter: 3.0, length: 7.0 });
+        let (lo, hi) = o.world_holes().bounds();
+        assert!(((hi.x - lo.x) - 3.0).abs() < 0.1, "width {}", hi.x - lo.x);
+        assert!(((hi.z - lo.z) - 7.0).abs() < 0.1, "length {}", hi.z - lo.z);
+        // In a layer through its middle, the wall is open about 3 mm wide.
+        let r = slice(&job(o.world_mesh(), o.world_holes()), None, &Progress::default()).unwrap();
+        let spec = r.spec.unwrap();
+        let k = r.stats.iter().position(|s| s.z >= 10.0).unwrap();
+        let mut px = vec![0u8; (spec.width * spec.height) as usize];
+        r.layers[k].decode(&mut px);
+        let (_, row) = spec.to_px(40.0, 30.5);
+        let row = row as usize * spec.width as usize;
+        let (a, _) = spec.to_px(35.0, 0.0);
+        let (b, _) = spec.to_px(45.0, 0.0);
+        let gap = (a as usize..b as usize).filter(|x| px[row + x] < 128).count() as f32 * spec.size_x / spec.width as f32;
+        assert!((gap - 3.0).abs() < 0.3, "gap {gap} mm");
+        // At 3 mm above the middle the hole is still open; at 4 mm it is closed.
+        let mut at = |z: f32| {
+            let k = r.stats.iter().position(|s| s.z >= z).unwrap();
+            r.layers[k].decode(&mut px);
+            (a as usize..b as usize).filter(|x| px[row + x] < 128).count()
+        };
+        assert!(at(13.0) > 0 && at(14.5) == 0);
     }
 }
