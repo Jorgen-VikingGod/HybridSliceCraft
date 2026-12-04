@@ -1658,3 +1658,19 @@ fn skirt_goes_round_a_part_that_leans_out_over_its_base() {
     assert!(nearest > want - 0.5, "skirt comes within {nearest:.1} mm of the middle, wanted {want:.1}");
     assert!(nearest < want + 1.0, "skirt is {nearest:.1} mm out, wanted {want:.1}");
 }
+
+#[test]
+fn every_brand_printer_slices_the_starter_model_on_its_bed() {
+    for printer in crate::profiles::brand_fdm_printers() {
+        let bear = crate::shapes::starter_bear(0.5);
+        let (lo, hi) = bear.bounds();
+        let centre = Vec3::new(printer.bed_x / 2.0, printer.bed_y / 2.0, 0.0) - Vec3::new((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0, lo.z);
+        let mut j = job(bear.transformed(&Mat4::from_translation(centre)), FdmProcess::default());
+        j.printer = printer.clone();
+        let r = slice(&j, &Progress::default()).unwrap();
+        assert!(r.warnings.is_empty(), "{}: {:?}", printer.name, r.warnings);
+        let (e_mm, mn, mx, _) = replay(&r.gcode);
+        assert!(e_mm > 100.0, "{}: {e_mm} mm of filament", printer.name);
+        assert!(mn.x >= -2.5 && mn.y >= -2.5 && mx.x <= printer.bed_x + 0.5 && mx.y <= printer.bed_y + 0.5, "{}: moves from {mn:?} to {mx:?}", printer.name);
+    }
+}

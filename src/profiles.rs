@@ -1404,7 +1404,10 @@ impl Catalogue {
             u1("Snapmaker U1 (0.6 nozzle)", [0.6; 4]),
             u1("Snapmaker U1 (0.8 nozzle)", [0.8; 4]),
             u1("Snapmaker U1 (0.4 + 0.6 nozzle)", [0.4, 0.4, 0.6, 0.6]),
-        ];
+        ]
+        .into_iter()
+        .chain(brand_fdm_printers())
+        .collect::<Vec<_>>();
 
         let fl = |name: &str, kind: &str, n1: f32, n: f32, b1: f32, b: f32, fmin: f32, fmax: f32, d: f32, c: [u8; 3], vol: f32| Filament {
             name: name.into(),
@@ -1429,6 +1432,14 @@ impl Catalogue {
             fl("TPU Flexible Red", "TPU", 230.0, 225.0, 40.0, 35.0, 50.0, 80.0, 1.21, [204, 62, 64], 4.0),
             fl("Nylon Natural", "PA", 275.0, 270.0, 90.0, 85.0, 0.0, 30.0, 1.14, [228, 220, 200], 12.0),
             fl("PC Black", "PC", 275.0, 270.0, 110.0, 110.0, 0.0, 20.0, 1.2, [42, 44, 48], 12.0),
+            // Filled and special types. Carbon-filled ones wear brass nozzles: use a hardened one.
+            fl("PLA-CF Black", "PLA-CF", 225.0, 220.0, 60.0, 55.0, 60.0, 100.0, 1.29, [48, 50, 54], 15.0),
+            fl("PETG-CF Black", "PETG-CF", 250.0, 245.0, 80.0, 75.0, 10.0, 40.0, 1.3, [52, 54, 58], 10.0),
+            fl("PA-CF Black", "PA-CF", 290.0, 285.0, 90.0, 90.0, 0.0, 30.0, 1.2, [40, 42, 46], 10.0),
+            fl("PC-ABS Grey", "PC-ABS", 270.0, 265.0, 105.0, 100.0, 0.0, 20.0, 1.15, [150, 152, 156], 12.0),
+            fl("HIPS White", "HIPS", 240.0, 235.0, 100.0, 100.0, 0.0, 30.0, 1.04, [236, 236, 232], 12.0),
+            fl("PVA Natural", "PVA", 215.0, 210.0, 60.0, 55.0, 50.0, 100.0, 1.23, [232, 228, 210], 8.0),
+            fl("PP Natural", "PP", 240.0, 235.0, 85.0, 80.0, 20.0, 50.0, 0.9, [230, 230, 224], 10.0),
         ];
 
         let pr = |name: &str, lh: f32, mult: f32, walls: u32, top: u32, bottom: u32| {
@@ -1625,6 +1636,85 @@ pub fn config_dir() -> PathBuf {
 /// reads and which way the screen is mirrored. Numbers come from the Open Resin Alliance's
 /// printer profiles for DragonFruit (MIT); the screen size is resolution times pixel size. `format` is a file extension: `goo`, `ctb`,
 /// or an Anycubic extension such as `pwmx` or, for the newer zip-based type, `pm7m`.
+/// The start script for printers that take plain G-code: heat, home, a prime line.
+/// `{nozzle_temp-90}` warms the nozzle without oozing while the bed heats.
+const PLAIN_START: &str = "G90 ; absolute positions
+M82 ; absolute extruder for the prime line
+M140 S{bed_temp}
+M104 S{nozzle_temp-90}
+G28 ; home all axes
+M190 S{bed_temp}
+M109 S{nozzle_temp}
+G92 E0
+G1 Z0.3 F600
+G1 X5 Y5 F6000
+G1 X100 E12 F1200 ; prime line
+G92 E0
+G1 Z0.6 F600";
+
+/// The same for Prusa printers, which also measure the bed after homing.
+const PRUSA_START: &str = "G90 ; absolute positions
+M82 ; absolute extruder for the prime line
+M140 S{bed_temp}
+M104 S{nozzle_temp-90}
+G28 ; home all axes
+M190 S{bed_temp}
+G29 ; measure the bed
+M109 S{nozzle_temp}
+G92 E0
+G1 Z0.3 F600
+G1 X5 Y-2 F6000
+G1 X100 E12 F1200 ; prime line
+G92 E0
+G1 Z0.6 F600";
+
+/// Voron printers run a PRINT_START macro of their own (from the build's Klipper config).
+const VORON_START: &str = "PRINT_START EXTRUDER={nozzle_temp} BED={bed_temp}";
+
+/// Printers people often own, from the makers' published specifications: bed, height and
+/// what the motion system can do. The scripts are short and our own; a maker's own start
+/// script (bed meshing, purge routines) can be pasted in under Edit.
+pub(crate) fn brand_fdm_printers() -> Vec<FdmPrinter> {
+    // (name, bed x, bed y, height, firmware, top speed mm/s, acceleration mm/s², retraction mm)
+    const TABLE: &[(&str, f32, f32, f32, Firmware, f32, f32, f32)] = &[
+        ("Prusa MK4S", 250.0, 210.0, 220.0, Firmware::Marlin, 300.0, 4000.0, 0.7),
+        ("Prusa Core One", 250.0, 220.0, 270.0, Firmware::Marlin, 400.0, 6000.0, 0.7),
+        ("Prusa MINI+", 180.0, 180.0, 180.0, Firmware::Marlin, 180.0, 1250.0, 3.2),
+        ("Bambu Lab A1", 256.0, 256.0, 256.0, Firmware::Marlin, 500.0, 10000.0, 0.8),
+        ("Bambu Lab A1 mini", 180.0, 180.0, 180.0, Firmware::Marlin, 500.0, 10000.0, 0.8),
+        ("Bambu Lab P1S", 256.0, 256.0, 256.0, Firmware::Marlin, 500.0, 20000.0, 0.8),
+        ("Bambu Lab X1 Carbon", 256.0, 256.0, 256.0, Firmware::Marlin, 500.0, 20000.0, 0.8),
+        ("Creality K1", 220.0, 220.0, 250.0, Firmware::Klipper, 600.0, 20000.0, 0.8),
+        ("Creality K2 Plus", 350.0, 350.0, 350.0, Firmware::Klipper, 600.0, 30000.0, 0.8),
+        ("Creality Ender-3 V3", 220.0, 220.0, 250.0, Firmware::Klipper, 600.0, 20000.0, 0.8),
+        ("Elegoo Neptune 4", 225.0, 225.0, 265.0, Firmware::Klipper, 500.0, 12000.0, 0.8),
+        ("Anycubic Kobra 3", 250.0, 250.0, 260.0, Firmware::Klipper, 600.0, 20000.0, 0.8),
+        ("Qidi Q1 Pro", 245.0, 245.0, 240.0, Firmware::Klipper, 600.0, 20000.0, 0.8),
+        ("Qidi Plus4", 305.0, 305.0, 280.0, Firmware::Klipper, 600.0, 20000.0, 0.8),
+        ("Sovol SV08", 350.0, 350.0, 345.0, Firmware::Klipper, 700.0, 20000.0, 0.8),
+        ("Voron 2.4 350", 350.0, 350.0, 340.0, Firmware::Klipper, 500.0, 10000.0, 0.5),
+        ("Voron Trident 300", 300.0, 300.0, 250.0, Firmware::Klipper, 500.0, 10000.0, 0.5),
+    ];
+    TABLE
+        .iter()
+        .map(|&(name, x, y, z, firmware, speed, accel, retract)| {
+            let mut p = FdmPrinter { name: name.into(), bed_x: x, bed_y: y, height: z, firmware, max_speed: speed, max_accel: accel, retract_length: retract, ..Default::default() };
+            p.start_gcode = PLAIN_START.into();
+            if name.starts_with("Prusa") {
+                p.start_gcode = PRUSA_START.into();
+            }
+            if name.starts_with("Voron") {
+                p.start_gcode = VORON_START.into();
+                p.end_gcode = "PRINT_END".into();
+            }
+            if firmware == Firmware::Klipper {
+                p.label_objects = true;
+            }
+            p
+        })
+        .collect()
+}
+
 fn brand_resin_printers() -> Vec<ResinPrinter> {
     // (maker, name, res_x, res_y, size_x, size_y, height, format, mirror_x, mirror_y)
     const TABLE: &[(&str, &str, u32, u32, f32, f32, f32, &str, bool, bool)] = &[
@@ -1714,6 +1804,43 @@ mod brand_tests {
             assert!(crate::resin::export::ResinFormat::from_extension(&p.format).is_some(), "{}", p.name);
             let (px, py) = (p.size_x / p.res_x as f32, p.size_y / p.res_y as f32);
             assert!((0.005..0.15).contains(&px) && (0.005..0.15).contains(&py), "{} pixel {px}x{py}", p.name);
+        }
+    }
+
+    #[test]
+    fn the_brand_filament_printers_match_their_specifications() {
+        // (name, bed x, bed y, height, firmware), as the makers publish them.
+        let spec = [
+            ("Prusa MK4S", 250.0, 210.0, 220.0, Firmware::Marlin),
+            ("Prusa Core One", 250.0, 220.0, 270.0, Firmware::Marlin),
+            ("Prusa MINI+", 180.0, 180.0, 180.0, Firmware::Marlin),
+            ("Bambu Lab A1", 256.0, 256.0, 256.0, Firmware::Marlin),
+            ("Bambu Lab A1 mini", 180.0, 180.0, 180.0, Firmware::Marlin),
+            ("Bambu Lab P1S", 256.0, 256.0, 256.0, Firmware::Marlin),
+            ("Bambu Lab X1 Carbon", 256.0, 256.0, 256.0, Firmware::Marlin),
+            ("Creality K1", 220.0, 220.0, 250.0, Firmware::Klipper),
+            ("Creality K2 Plus", 350.0, 350.0, 350.0, Firmware::Klipper),
+            ("Creality Ender-3 V3", 220.0, 220.0, 250.0, Firmware::Klipper),
+            ("Elegoo Neptune 4", 225.0, 225.0, 265.0, Firmware::Klipper),
+            ("Anycubic Kobra 3", 250.0, 250.0, 260.0, Firmware::Klipper),
+            ("Qidi Q1 Pro", 245.0, 245.0, 240.0, Firmware::Klipper),
+            ("Qidi Plus4", 305.0, 305.0, 280.0, Firmware::Klipper),
+            ("Sovol SV08", 350.0, 350.0, 345.0, Firmware::Klipper),
+            ("Voron 2.4 350", 350.0, 350.0, 340.0, Firmware::Klipper),
+            ("Voron Trident 300", 300.0, 300.0, 250.0, Firmware::Klipper),
+        ];
+        let list = brand_fdm_printers();
+        assert_eq!(list.len(), spec.len());
+        let cat = Catalogue::builtin();
+        for (name, x, y, z, fw) in spec {
+            let p = list.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("{name} missing"));
+            assert_eq!((p.bed_x, p.bed_y, p.height, p.firmware), (x, y, z, fw), "{name}");
+            assert!(!p.start_gcode.is_empty() && p.nozzle == 0.4, "{name}");
+            assert_eq!(cat.fdm_printers.iter().filter(|q| q.name == name).count(), 1, "{name} once in the list");
+        }
+        for kind in ["PLA-CF", "PETG-CF", "PA-CF", "PC-ABS", "HIPS", "PVA", "PP"] {
+            let f = cat.filaments.iter().find(|f| f.kind == kind).unwrap_or_else(|| panic!("no {kind}"));
+            assert!((180.0..=300.0).contains(&f.nozzle) && f.density > 0.8 && f.density < 1.5 && f.max_volumetric > 0.0, "{}", f.name);
         }
     }
 
