@@ -682,6 +682,14 @@ pub struct FdmProcess {
     pub extra_wall_on_overhang: bool,
     pub thin_walls: bool,
     pub gap_fill: bool,
+    /// How walls are made: loops of one width, or lines that follow the part's real width.
+    pub wall_generator: WallGenerator,
+    /// With variable walls: the narrowest line printed, in percent of the nozzle.
+    pub min_wall_width: f32,
+    /// With variable walls: widths even out over this length, in percent of the nozzle.
+    pub wall_transition_length: f32,
+    /// With variable walls: a corner blunter than this gets no line of its own, in degrees.
+    pub wall_transition_angle: f32,
     pub infill_density: f32,
     pub infill_pattern: InfillPattern,
     pub infill_angle: f32,
@@ -839,6 +847,10 @@ impl Default for FdmProcess {
             extra_wall_on_overhang: false,
             thin_walls: true,
             gap_fill: true,
+            wall_generator: WallGenerator::Classic,
+            min_wall_width: 50.0,
+            wall_transition_length: 100.0,
+            wall_transition_angle: 10.0,
             infill_density: 15.0,
             infill_pattern: InfillPattern::Gyroid,
             infill_angle: 45.0,
@@ -1051,6 +1063,26 @@ pub enum LayerEngine {
     Fastest,
     GraphicsCard,
     Processor,
+}
+
+/// How filament walls are made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum WallGenerator {
+    /// Loops of one width, inset one after the other.
+    #[default]
+    Classic,
+    /// Loops where there is room, and lines as wide as the part where it is narrow.
+    Variable,
+}
+
+impl WallGenerator {
+    pub const ALL: [WallGenerator; 2] = [WallGenerator::Classic, WallGenerator::Variable];
+    pub fn label(self) -> &'static str {
+        match self {
+            WallGenerator::Classic => "Classic",
+            WallGenerator::Variable => "Variable width",
+        }
+    }
 }
 
 /// What the bottom of a resin raft looks like.

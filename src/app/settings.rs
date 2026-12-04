@@ -825,6 +825,12 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.flag(ui, "Reverse wall direction", "Prints wall loops the other way round.", &mut p.reverse_walls, b.reverse_walls, true);
             r.flag(ui, "Detect thin walls", "Print features too narrow for a full loop.", &mut p.thin_walls, b.thin_walls, true);
             r.flag(ui, "Fill gaps", "Fill narrow spaces between walls.", &mut p.gap_fill, b.gap_fill, true);
+            r.pick(ui, "Wall generator", "Classic prints every wall at one width. Variable width prints narrow parts and gaps with lines as wide as the space, so thin ribs and lettering come out solid.", &mut p.wall_generator, b.wall_generator, &crate::profiles::WallGenerator::ALL, crate::profiles::WallGenerator::label, true);
+            if p.wall_generator == crate::profiles::WallGenerator::Variable {
+                r.num(ui, "Narrowest line", "With variable width: a part narrower than this is left out. In percent of the nozzle.", &mut p.min_wall_width, b.min_wall_width, 10.0..=100.0, "%", 0, true);
+                r.num(ui, "Width change length", "With variable width: how gently a line gets wider or narrower. In percent of the nozzle.", &mut p.wall_transition_length, b.wall_transition_length, 0.0..=500.0, "%", 0, true);
+                r.num(ui, "Width change angle", "With variable width: corners blunter than this get no line of their own.", &mut p.wall_transition_angle, b.wall_transition_angle, 1.0..=60.0, "°", 0, true);
+            }
             group(ui, r, "TOP AND BOTTOM");
             r.int(ui, "Top layers", "", &mut p.top_layers, b.top_layers, 0..=50, false);
             r.int(ui, "Bottom layers", "", &mut p.bottom_layers, b.bottom_layers, 0..=50, false);

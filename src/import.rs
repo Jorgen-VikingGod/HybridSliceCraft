@@ -745,6 +745,19 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     set!(r, p.one_wall_on_top, "only_one_wall_top", flag);
     set!(r, p.extra_wall_on_overhang, "extra_perimeters_on_overhangs", flag);
     set!(r, p.thin_walls, "detect_thin_wall", flag);
+    if let Some(g) = r.text("wall_generator") {
+        p.wall_generator = if g.trim() == "arachne" { WallGenerator::Variable } else { WallGenerator::Classic };
+    }
+    // These may come as a percentage of the nozzle or in millimetres; a process has no
+    // nozzle of its own, so millimetres are taken against the common 0.4 mm one.
+    for (key, dst) in [("min_bead_width", &mut p.min_wall_width), ("wall_transition_length", &mut p.wall_transition_length)] {
+        if let Some(t) = r.text(key) {
+            if let Some(n) = parse_num(&t) {
+                *dst = if t.trim().ends_with('%') { n } else { n / 0.4 * 100.0 };
+            }
+        }
+    }
+    set!(r, p.wall_transition_angle, "wall_transition_angle", num);
     set!(r, p.infill_density, "sparse_infill_density", num);
     if let Some(s) = r.text("sparse_infill_pattern") {
         if let Some(i) = infill(&s) {

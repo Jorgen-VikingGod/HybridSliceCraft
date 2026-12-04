@@ -3,9 +3,9 @@
 
 use super::infill;
 use super::support::{self, SupportLayer};
-use super::{bead_spacing, ExPath, Feature, FdmJob};
+use super::{bead_spacing, skeleton, ExPath, Feature, FdmJob};
 use crate::geom::{self, EdgeIndex, Polyline, Region};
-use crate::profiles::{BrimType, FdmProcess, FuzzyMode, InfillPattern, IroningType, SurfacePattern};
+use crate::profiles::{BrimType, FdmProcess, FuzzyMode, InfillPattern, IroningType, SurfacePattern, WallGenerator};
 use crate::slicing::{slice_mesh, Progress};
 use glam::DVec2;
 use rayon::prelude::*;
@@ -463,6 +463,14 @@ fn build_walls(
     };
     let mut prev_ring: Region = Vec::new();
     let tol = 0.008;
+    // Variable walls: lines as wide as the part where loops don't fit.
+    let variable = p.wall_generator == WallGenerator::Variable;
+    let widths = |max: f64, nozzle: f64| skeleton::Widths {
+        min: p.min_wall_width as f64 / 100.0 * nozzle,
+        max,
+        transition: p.wall_transition_length as f64 / 100.0 * nozzle,
+        angle: p.wall_transition_angle as f64,
+    };
     for k in 0..wall_count {
         let ring = if k == 0 {
             geom::offset(island, -w_out * 0.5)
@@ -471,11 +479,36 @@ fn build_walls(
         } else {
             geom::offset(&prev_ring, -s)
         };
-        let ring = geom::remove_small(&ring, 0.0004);
+        let mut ring = geom::remove_small(&ring, 0.0004);
+        if variable {
+            // A loop only where its two sides don't run into each other: where the space is
+            // narrower than a line, centre lines as wide as the space take over below.
+            let line = if k == 0 { s_out } else { s };
+            ring = geom::remove_small(&geom::offset(&geom::offset(&ring, -line * 0.5), line * 0.5), 0.0004);
+            if k == 0 {
+                let reached = geom::offset(&ring, w_out * 0.5 + 0.005);
+                let thin = geom::remove_small(&geom::diff(island, &reached), 0.01);
+                if !thin.is_empty() {
+                    result.thin.extend(skeleton::centre_lines(&thin, Feature::OuterWall, widths(w_out * 1.6, g.nozzle)));
+                }
+            } else {
+                let free = geom::offset(&prev_ring, -(if k == 1 { s_out } else { s }) * 0.5);
+                let reached = geom::offset(&ring, s * 0.5 + 0.01);
+                let gap = geom::remove_small(&geom::diff(&free, &reached), 0.02);
+                if !gap.is_empty() {
+                    result.thin.extend(skeleton::centre_lines(&gap, Feature::GapFill, widths(w * 1.5, g.nozzle_in)));
+                }
+            }
+            if ring.is_empty() {
+                // The centre lines filled what was left: nothing for the infill.
+                return result;
+            }
+        }
         if ring.is_empty() {
             break;
         }
-        if k == 0 && p.thin_walls {
+        if variable {
+        } else if k == 0 && p.thin_walls {
             let reached = geom::offset(&ring, w_out * 0.5 + 0.005);
             let thin = geom::remove_small(&geom::diff(island, &reached), 0.01);
             if !thin.is_empty() {
