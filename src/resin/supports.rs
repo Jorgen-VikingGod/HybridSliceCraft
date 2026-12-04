@@ -418,6 +418,36 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     out
 }
 
+/// The widest a tip may be, as a share of the part's width where it touches.
+pub const TIP_OF_WIDTH: f32 = 0.8;
+
+/// How wide the part is around a point on its surface: measured through the
+/// middle of the part behind the point, in the narrowest direction along the
+/// surface. Large for anything wider than a few millimetres.
+pub fn free_width(bvh: &Bvh, point: Vec3, normal: Vec3) -> f32 {
+    const FAR: f32 = 10.0;
+    let n = normal.normalize_or_zero();
+    if n == Vec3::ZERO {
+        return FAR * 2.0;
+    }
+    let helper = if n.z.abs() < 0.9 { Vec3::Z } else { Vec3::X };
+    let u = n.cross(helper).normalize();
+    let w = n.cross(u);
+    // Rays starting exactly on a round coordinate, along an edge between two
+    // faces, can slip through; from a hair to the side they can't.
+    let hair = (u * 0.7 + w * 0.3) * 0.0031;
+    let thickness = bvh.cast(point + hair - n * 0.01, -n, FAR * 2.0).map(|h| (h.point - point).dot(-n)).unwrap_or(FAR * 2.0);
+    let middle = point + hair - n * (thickness * 0.5).min(FAR) + n.cross(hair) * 0.5;
+    let reach = |d: Vec3| bvh.cast(middle, d, FAR).map(|h| h.point.distance(middle)).unwrap_or(FAR);
+    (0..4)
+        .map(|k| {
+            let a = k as f32 / 8.0 * std::f32::consts::TAU;
+            let d = u * a.cos() + w * a.sin();
+            reach(d) + reach(-d)
+        })
+        .fold(FAR * 2.0, f32::min)
+}
+
 /// How much thicker a tooth's tip and pillar are than the settings give.
 pub const TOOTH_THICKER: f32 = 1.5;
 /// A part's lowest band counts as standing on an edge or a corner when its
@@ -855,9 +885,13 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     let sizes = |t: &Target| {
         let s = t.size.unwrap_or_else(|| SupportSize::of(p));
         let thick = if t.tooth { TOOTH_THICKER } else { 1.0 };
-        let tip_r = (s.tip_diameter * 0.5 * thick).max(0.05);
+        // Under a finger, a sword or an antenna the tip is no wider than the
+        // part, so its scar is no bigger than the detail it holds.
+        let width = free_width(&bvh, t.pos, t.normal);
+        let tip_r = (s.tip_diameter * 0.5 * thick).min(width * TIP_OF_WIDTH * 0.5).max(0.05);
+        let depth = s.contact_depth.clamp(0.0, 1.0).min(width * 0.25);
         let shaft_r = (s.pillar_diameter * 0.5 * thick).max(tip_r);
-        (tip_r, s.contact_depth.clamp(0.0, 1.0), shaft_r, (shaft_r * 0.6).max(tip_r * 1.4), s.base_diameter * 0.5)
+        (tip_r, depth, shaft_r, (shaft_r * 0.6).max(tip_r * 1.4), s.base_diameter * 0.5)
     };
     let sides = 10;
     let base_z = if p.raft { p.raft_height * 0.5 } else { 0.0 };
@@ -1775,6 +1809,32 @@ mod tests {
         assert!(find_points(&flat, &p).iter().all(|t| !t.tooth));
         let ball = make_sphere(Vec3::new(30.0, 30.0, 16.0), 10.0, 64, 32);
         assert!(find_points(&ball, &p).iter().all(|t| !t.tooth));
+    }
+
+    #[test]
+    fn tips_on_a_thin_rod_are_no_wider_than_the_rod() {
+        let p = ResinProcess { tip_diameter: 1.5, ..proc() };
+        // A 1 mm rod lying along x, 8 mm off the plate, and a 20 mm block.
+        let rod = make_frustum(Vec3::new(20.0, 30.0, 8.5), Vec3::new(50.0, 30.0, 8.5), 0.5, 0.5, 24);
+        let block = make_box(Vec3::splat(20.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
+        let (rb, bb) = (Bvh::new(&rod), Bvh::new(&block));
+        let under = Target { pos: Vec3::new(35.0, 30.0, 8.0), normal: -Vec3::Z, critical: false, size: None, tooth: false };
+        let w = free_width(&rb, under.pos, under.normal);
+        assert!((w - 1.0).abs() < 0.05, "the rod measures {w} mm across");
+        assert!(free_width(&bb, Vec3::new(50.0, 50.0, 6.0), -Vec3::Z) > 15.0);
+        // The supports built under the rod are no wider than it where they meet it.
+        let points = find_points(&rod, &p);
+        assert!(!points.is_empty());
+        let s = build_structure(&points, &rod, &p);
+        for t in &points {
+            let widest = s.mesh.v.iter().filter(|v| v.z > t.pos.z - 0.01 && v.truncate().distance(t.pos.truncate()) < 1.5).map(|v| (v.y - t.pos.y).abs() * 2.0).fold(0.0f32, f32::max);
+            assert!(widest > 0.2 && widest <= 1.0, "a tip {widest} mm wide at {:?}", t.pos);
+        }
+        // Under the block, the tip is as set.
+        let b = build_structure(&[Target { pos: Vec3::new(50.0, 50.0, 6.0), ..under }], &block, &p);
+        // The tip ends in a disc sunk the contact depth into the model.
+        let widest = b.mesh.v.iter().filter(|v| v.z > 6.0).map(|v| v.truncate().distance(Vec2::new(50.0, 50.0)) * 2.0).fold(0.0f32, f32::max);
+        assert!((widest - 1.5).abs() < 0.1, "{widest}");
     }
 
     #[test]
