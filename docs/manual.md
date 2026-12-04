@@ -29,6 +29,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
   - [Mixed filaments (colour mixing)](#mixed-filaments-colour-mixing)
   - [Painting supports, seams and fuzzy skin](#painting-supports-seams-and-fuzzy-skin)
   - [Height ranges](#height-ranges)
+  - [Added parts: cut-outs, modifiers, support blockers](#added-parts-cut-outs-modifiers-support-blockers)
   - [Pause, filament change and G-code at a layer](#pause-filament-change-and-g-code-at-a-layer)
   - [No-go areas on the bed](#no-go-areas-on-the-bed)
   - [The preview](#the-preview)
@@ -404,6 +405,19 @@ Marks are shown in green, red, blue, orange and violet, and are saved with the p
 In the **This model only** card press **Add a height range** and give a model its own **wall loops**, **infill density** or **infill pattern** between two heights.
 
 **Example:** a tall bracket with 4 walls and 40% infill only in the bottom 20 mm where the bolts go, and 15% above.
+
+## Added parts: cut-outs, modifiers, support blockers
+
+In the **This model only** card press **Add a part** to put a box, a cylinder or a ball on the model. It moves, turns and scales with the model, and its outline shows in the 3D view while the model is chosen. Give it its **Middle** and **Size** in millimetres, measured in the model's own coordinates, and pick what it does:
+
+- **Cut-out** (red): nothing is printed where it is. The cut gets walls and skins of its own, like any hole.
+- **Settings modifier** (yellow): inside it the model gets its own **infill density** or **infill pattern**. **Wall loops** change for each piece of a layer that lies mostly inside it. Where two modifiers overlap, the one added later counts.
+- **Support blocker** (purple): no support where it is, as if it were painted with the support blocker.
+- **Support enforcer** (green): support where it is, even with supports turned off.
+
+**Example:** a modifier box round the holes of a bracket with 60% infill makes the bolts sit in strong material, while the rest stays at 15%.
+
+Added parts work for filament prints. Joining models leaves them behind. A part from a model file is not possible yet: only the three shapes.
 
 ## Pause, filament change and G-code at a layer
 

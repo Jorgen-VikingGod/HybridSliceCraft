@@ -426,6 +426,7 @@ impl App {
         merged.walls = first.walls;
         merged.brim = first.brim;
         merged.ranges = first.ranges.clone();
+        // Added parts are left behind: they sit in each model's own coordinates, which the joined model no longer has.
         merged.paint_depth = first.paint_depth;
         if painted {
             merged.paint = Some(Arc::new(paint));
@@ -747,7 +748,7 @@ impl App {
         for o in &self.plate().objects {
             h = hash_text(
                 &format!(
-                    "{} {:?} {:?} {:?} {} {:?} {} {:?} {:?} {:?} {} {} {} {} {:?}",
+                    "{} {:?} {:?} {:?} {} {:?} {} {:?} {:?} {:?} {} {} {} {} {:?} {:?}",
                     o.mesh_id,
                     o.pos,
                     o.rot,
@@ -771,7 +772,8 @@ impl App {
                     o.holes.len(),
                     o.cavity_id,
                     o.paint_id,
-                    o.ranges
+                    o.ranges,
+                    o.parts
                 ),
                 h,
             );
@@ -848,6 +850,7 @@ impl App {
                     pressure_advance: o.pressure_advance,
                     brim: o.brim,
                     ranges: o.ranges.clone(),
+                    parts: o.part_meshes(),
                     paint: o.paint.clone().filter(|p| p.len() == o.mesh.t.len()),
                     paint_depth: o.paint_depth,
                     marks: o.marks.clone().filter(|p| p.len() == o.mesh.t.len()),

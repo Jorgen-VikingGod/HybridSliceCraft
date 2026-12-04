@@ -75,6 +75,8 @@ pub struct PlateObject {
     pub brim: Option<f32>,
     /// Settings that change between two heights of this model.
     pub ranges: Vec<crate::profiles::LayerRange>,
+    /// Shapes added to the model: cut-outs, settings modifiers, support blockers and enforcers.
+    pub parts: Vec<crate::profiles::ModifierPart>,
     /// Filament painted on the surface: one number per triangle of `mesh`.
     /// 0 is unpainted, `k` is filament slot `k - 1`. Dropped if it stops matching the mesh.
     pub paint: Option<Arc<Vec<u8>>>,
@@ -125,6 +127,7 @@ impl PlateObject {
             pressure_advance: None,
             brim: None,
             ranges: Vec::new(),
+            parts: Vec::new(),
             paint: None,
             paint_id: 0,
             paint_depth: 2.4,
@@ -227,6 +230,12 @@ impl PlateObject {
 
     pub fn world_mesh(&self) -> Mesh {
         self.mesh.transformed(&self.matrix())
+    }
+
+    /// The added parts with their shapes moved, turned and scaled like the model.
+    pub fn part_meshes(&self) -> Vec<(crate::profiles::ModifierPart, Mesh)> {
+        let m = self.matrix();
+        self.parts.iter().map(|p| (p.clone(), p.mesh().transformed(&m))).collect()
     }
 
     /// The triangles painted with the support blocker, one flag per triangle;

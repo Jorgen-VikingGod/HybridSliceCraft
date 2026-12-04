@@ -161,6 +161,7 @@ impl App {
 
         if self.stage == Stage::Prepare {
             self.draw_marquee(ui, rect);
+            self.draw_parts(ui, rect);
             self.draw_handles(ui, rect);
             self.draw_markers(ui, rect);
             self.tool_buttons(ui, rect);
@@ -670,6 +671,59 @@ impl App {
                         o.scale = start_scale;
                         o.scale[idx] = start_scale[idx] * f;
                     }
+                }
+            }
+        }
+    }
+
+    /// Outlines of the parts added to the chosen model, in a colour for each kind.
+    fn draw_parts(&self, ui: &mut egui::Ui, rect: Rect) {
+        use crate::profiles::{PartKind, PartShape};
+        if self.resin() {
+            return;
+        }
+        let Some(o) = self.selected() else { return };
+        if o.parts.is_empty() {
+            return;
+        }
+        let painter = ui.painter_at(rect);
+        let m = o.matrix();
+        let ring = |c: Vec3, a: Vec3, b: Vec3| -> Vec<Vec3> { (0..=40).map(|k| k as f32 / 40.0 * std::f32::consts::TAU).map(|t| c + a * t.cos() + b * t.sin()).collect() };
+        for part in &o.parts {
+            let c = Vec3::from(part.centre);
+            let h = Vec3::from(part.size) * 0.5;
+            let lines: Vec<Vec<Vec3>> = match part.shape {
+                PartShape::Box => {
+                    let corner = |x: f32, y: f32, z: f32| c + h * Vec3::new(x, y, z);
+                    let mut l = Vec::new();
+                    for z in [-1.0, 1.0] {
+                        l.push(vec![corner(-1.0, -1.0, z), corner(1.0, -1.0, z), corner(1.0, 1.0, z), corner(-1.0, 1.0, z), corner(-1.0, -1.0, z)]);
+                    }
+                    for (x, y) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+                        l.push(vec![corner(x, y, -1.0), corner(x, y, 1.0)]);
+                    }
+                    l
+                }
+                PartShape::Cylinder => {
+                    let mut l: Vec<Vec<Vec3>> = [-1.0, 1.0].iter().map(|z| ring(c + Vec3::Z * h.z * *z, Vec3::X * h.x, Vec3::Y * h.y)).collect();
+                    for (x, y) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
+                        let p = c + Vec3::new(h.x * x, h.y * y, 0.0);
+                        l.push(vec![p - Vec3::Z * h.z, p + Vec3::Z * h.z]);
+                    }
+                    l
+                }
+                PartShape::Sphere => vec![ring(c, Vec3::X * h.x, Vec3::Y * h.y), ring(c, Vec3::X * h.x, Vec3::Z * h.z), ring(c, Vec3::Y * h.y, Vec3::Z * h.z)],
+            };
+            let col = match part.kind {
+                PartKind::Negative => Color32::from_rgb(230, 90, 90),
+                PartKind::Modifier => Color32::from_rgb(240, 200, 80),
+                PartKind::SupportBlocker => Color32::from_rgb(200, 110, 230),
+                PartKind::SupportEnforcer => Color32::from_rgb(90, 200, 90),
+            };
+            for l in lines {
+                let pts: Option<Vec<Pos2>> = l.iter().map(|p| self.to_screen(rect, m.transform_point3(*p))).collect();
+                if let Some(pts) = pts {
+                    painter.add(egui::Shape::line(pts, Stroke::new(1.5, col)));
                 }
             }
         }

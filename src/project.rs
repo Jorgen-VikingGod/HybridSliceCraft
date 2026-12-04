@@ -38,6 +38,8 @@ struct SavedObject {
     brim: Option<f32>,
     #[serde(default)]
     ranges: Vec<crate::profiles::LayerRange>,
+    #[serde(default)]
+    parts: Vec<crate::profiles::ModifierPart>,
     visible: bool,
     support_points: Vec<SupportPoint>,
     holes: Vec<DrainHole>,
@@ -124,6 +126,7 @@ fn write_project(file: &mut std::fs::File, plates: &[Plate], s: &ProjectSettings
                 pressure_advance: o.pressure_advance,
                 brim: o.brim,
                 ranges: o.ranges.clone(),
+                parts: o.parts.clone(),
                 visible: o.visible,
                 support_points: o.support_points.clone(),
                 holes: o.holes.clone(),
@@ -209,6 +212,7 @@ pub fn load(path: &Path) -> Result<(Vec<Plate>, ProjectSettings), String> {
             o.pressure_advance = s.pressure_advance;
             o.brim = s.brim;
             o.ranges = s.ranges;
+            o.parts = s.parts;
             o.visible = s.visible;
             o.support_points = s.support_points;
             o.holes = s.holes;
