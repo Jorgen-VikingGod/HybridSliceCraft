@@ -667,6 +667,54 @@ impl SupportKind {
     }
 }
 
+/// The pattern of the dense support layers right under the model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum InterfacePattern {
+    /// Lines that cross the layer below.
+    #[default]
+    Lines,
+    /// Lines both ways on every layer.
+    Grid,
+    /// Loops following the outline.
+    Concentric,
+    /// Lines that turn a right angle every layer and shift half a gap every other.
+    Interlaced,
+}
+
+impl InterfacePattern {
+    pub const ALL: [InterfacePattern; 4] = [InterfacePattern::Lines, InterfacePattern::Grid, InterfacePattern::Concentric, InterfacePattern::Interlaced];
+    pub fn label(self) -> &'static str {
+        match self {
+            InterfacePattern::Lines => "Lines",
+            InterfacePattern::Grid => "Grid",
+            InterfacePattern::Concentric => "Concentric",
+            InterfacePattern::Interlaced => "Interlaced",
+        }
+    }
+}
+
+/// The pattern inside the support body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SupportBase {
+    /// Lines that turn every layer.
+    #[default]
+    Lines,
+    Honeycomb,
+    /// Only what the interface above needs, thinning out toward the plate.
+    Lightning,
+}
+
+impl SupportBase {
+    pub const ALL: [SupportBase; 3] = [SupportBase::Lines, SupportBase::Honeycomb, SupportBase::Lightning];
+    pub fn label(self) -> &'static str {
+        match self {
+            SupportBase::Lines => "Lines",
+            SupportBase::Honeycomb => "Honeycomb",
+            SupportBase::Lightning => "Lightning",
+        }
+    }
+}
+
 /// How the body of normal (grid) supports is shaped.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum SupportStyle {
@@ -878,6 +926,12 @@ pub struct FdmProcess {
     pub support_spacing: f32,
     pub support_interface_layers: u32,
     pub support_interface_spacing: f32,
+    pub support_interface_pattern: InterfacePattern,
+    pub support_base: SupportBase,
+    /// Iron the top of the support, for a smoother underside on the model.
+    pub support_ironing: bool,
+    /// Support body printed in layers this thick (a whole number of model layers); 0 for the model's.
+    pub support_layer_height: f32,
     pub tree_branch_angle: f32,
     pub tree_tip_radius: f32,
     /// Organic trees: steepest lean of a branch, in degrees from upright.
@@ -1061,6 +1115,10 @@ impl Default for FdmProcess {
             support_spacing: 2.5,
             support_interface_layers: 2,
             support_interface_spacing: 0.5,
+            support_interface_pattern: InterfacePattern::Lines,
+            support_base: SupportBase::Lines,
+            support_ironing: false,
+            support_layer_height: 0.0,
             tree_branch_angle: 40.0,
             tree_tip_radius: 0.8,
             organic_angle: 40.0,

@@ -851,34 +851,102 @@ fn best_bridge_angle(region: &Region) -> f64 {
     best
 }
 
-fn support_paths(sup: &SupportLayer, job: &FdmJob, g: LayerGeom) -> Vec<ExPath> {
+/// What a support layer needs from the layers round it.
+#[derive(Default)]
+struct SupportAround<'a> {
+    /// The support layer above, to find the top of the interface for ironing.
+    above: Option<&'a SupportLayer>,
+    /// With the lightning base: what the interface above needs held up.
+    need: Option<&'a Region>,
+    /// With thicker support layers: the body this group of layers shares, and whether this
+    /// layer prints it (as tall as the group) or leaves it to the group's top layer.
+    shared: Option<(Region, Option<usize>)>,
+}
+
+fn support_paths(sup: &SupportLayer, job: &FdmJob, g: LayerGeom, around: &SupportAround) -> Vec<ExPath> {
     let p = &job.process;
     let mut out = Vec::new();
     let w = g.w_support;
-    let body = geom::offset(&sup.body, -w * 0.5);
-    let bound = EdgeIndex::new(&body);
-    if !body.is_empty() {
-        let angle = if g.index % 2 == 0 { 0.0 } else { PI / 2.0 };
-        let spacing = if g.index == 0 {
-            (p.support_spacing as f64 * 0.5).max(w)
-        } else {
-            p.support_spacing as f64
-        };
-        let rows = infill::lines(&body, angle, spacing.max(w), 0.0);
-        let chains = infill::zigzag(rows, &bound, spacing.max(w) * 2.5, DVec2::ZERO);
-        for l in chains {
-            out.push(ExPath::open(l, w, Feature::Support));
+    let spacing = if g.index == 0 { (p.support_spacing as f64 * 0.5).max(w) } else { p.support_spacing as f64 };
+    let body_lines = |area: &Region, flow: f64, out: &mut Vec<ExPath>| {
+        let body = geom::offset(area, -w * 0.5);
+        if body.is_empty() {
+            return;
         }
+        let base = if g.index == 0 { crate::profiles::SupportBase::Lines } else { p.support_base };
+        let lines: Vec<Polyline> = match base {
+            crate::profiles::SupportBase::Honeycomb => infill::sparse(InfillPattern::Honeycomb, &body, (w / spacing.max(w)).clamp(0.05, 1.0), w, g.z, g.index, 0.0, 0.0),
+            _ => {
+                // Lightning keeps only what the interface above needs.
+                let body = match (base, around.need) {
+                    (crate::profiles::SupportBase::Lightning, Some(need)) => geom::inter(&body, &geom::offset(need, w)),
+                    _ => body,
+                };
+                let bound = EdgeIndex::new(&body);
+                let angle = if g.index % 2 == 0 { 0.0 } else { PI / 2.0 };
+                let rows = infill::lines(&body, angle, spacing.max(w), 0.0);
+                infill::zigzag(rows, &bound, spacing.max(w) * 2.5, DVec2::ZERO)
+            }
+        };
+        for l in lines {
+            let mut ex = ExPath::open(l, w, Feature::Support);
+            ex.flow_mult = flow;
+            out.push(ex);
+        }
+    };
+    match &around.shared {
+        Some((shared, tall)) => {
+            // The shared body goes down once, at the top of its group, as tall as the group.
+            if let Some(n) = tall {
+                body_lines(shared, *n as f64, &mut out);
+            }
+            body_lines(&geom::diff(&sup.body, shared), 1.0, &mut out);
+        }
+        None => body_lines(&sup.body, 1.0, &mut out),
     }
     let iface = geom::offset(&sup.interface, -g.w_iface * 0.5);
     if !iface.is_empty() {
         let bound = EdgeIndex::new(&iface);
-        let angle = if g.index % 2 == 0 { PI / 4.0 } else { -PI / 4.0 };
         let wi = g.w_iface;
         let spacing = (p.support_interface_spacing as f64).max(wi);
-        let rows = infill::lines(&iface, angle, spacing, 0.0);
-        for l in infill::zigzag(rows, &bound, spacing * 2.5, DVec2::ZERO) {
-            out.push(ExPath::open(l, wi, Feature::SupportInterface));
+        let mut lay = |angle: f64, gap: f64, phase: f64| {
+            let rows = infill::lines(&iface, angle, gap, phase);
+            for l in infill::zigzag(rows, &bound, gap * 2.5, DVec2::ZERO) {
+                out.push(ExPath::open(l, wi, Feature::SupportInterface));
+            }
+        };
+        match p.support_interface_pattern {
+            crate::profiles::InterfacePattern::Lines => lay(if g.index % 2 == 0 { PI / 4.0 } else { -PI / 4.0 }, spacing, 0.0),
+            crate::profiles::InterfacePattern::Grid => {
+                // Both ways, each half as dense, so the layer holds as much.
+                lay(PI / 4.0, spacing * 2.0, 0.0);
+                lay(-PI / 4.0, spacing * 2.0, 0.0);
+            }
+            crate::profiles::InterfacePattern::Interlaced => {
+                let shift = if (g.index / 2) % 2 == 0 { 0.0 } else { spacing * 0.5 };
+                lay(if g.index % 2 == 0 { 0.0 } else { PI / 2.0 }, spacing, shift);
+            }
+            crate::profiles::InterfacePattern::Concentric => {
+                for l in infill::sparse(InfillPattern::Concentric, &iface, (wi / spacing).clamp(0.05, 1.0), wi, g.z, g.index, 0.0, 0.0) {
+                    out.push(ExPath::open(l, wi, Feature::SupportInterface));
+                }
+            }
+        }
+        if p.support_ironing {
+            // The top of the support: interface with no support above it.
+            let covered: Region = around.above.map(|a| a.body.iter().chain(a.interface.iter()).cloned().collect()).unwrap_or_default();
+            let top = if covered.is_empty() { iface.clone() } else { geom::diff(&iface, &geom::union(&covered)) };
+            let top = geom::remove_small(&geom::offset(&top, -wi * 0.25), 0.5);
+            if !top.is_empty() {
+                let gap = (p.ironing_spacing as f64).max(0.05);
+                let bound = EdgeIndex::new(&geom::offset(&top, 0.02));
+                let angle = if g.index % 2 == 0 { -PI / 4.0 } else { PI / 4.0 };
+                for l in infill::zigzag(infill::lines(&top, angle, gap, 0.0), &bound, gap * 3.0, DVec2::ZERO) {
+                    let mut ex = ExPath::open(l, gap, Feature::Ironing);
+                    ex.flow_mult = p.ironing_flow as f64 / 100.0;
+                    out.push(ex);
+                }
+            }
         }
     }
     out
@@ -1558,8 +1626,43 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         };
         lap("supports planned");
         let mut layer_plans = layer_plans;
+        // The lightning base: what each interface needs held up, carried down and narrowing.
+        let need: Vec<Region> = if p.support_base == crate::profiles::SupportBase::Lightning {
+            let mut need = vec![Vec::new(); n];
+            let mut acc: Region = Vec::new();
+            for i in (0..n).rev() {
+                let s = &support_layers[i];
+                if !s.interface.is_empty() {
+                    acc = geom::union2(&acc, &s.interface);
+                }
+                acc = geom::remove_small(&geom::inter(&geom::offset(&acc, -0.05), &s.body.iter().chain(s.interface.iter()).cloned().collect::<Region>()), 0.5);
+                need[i] = acc.clone();
+            }
+            need
+        } else {
+            Vec::new()
+        };
+        // Thicker support layers: a whole number of model layers, no taller than the nozzle is wide.
+        let support_every = if p.support_layer_height > 0.0 {
+            ((p.support_layer_height / p.layer_height.max(0.01)).round() as usize).clamp(1, (job.printer.nozzle as f64 / p.layer_height.max(0.01) as f64 + 1e-6).floor().max(1.0) as usize)
+        } else {
+            1
+        };
         layer_plans.par_iter_mut().enumerate().for_each(|(i, ol)| {
-            ol.support = support_paths(&support_layers[i], job, geom_of(i));
+            let shared = (support_every > 1 && i > 0).then(|| {
+                let top = i + (support_every - 1 - i % support_every);
+                let first = top + 1 - support_every;
+                let mut common = if top < n && first >= 1 { support_layers[top].body.clone() } else { Vec::new() };
+                for k in first..top {
+                    if common.is_empty() {
+                        break;
+                    }
+                    common = geom::inter(&common, &support_layers[k].body);
+                }
+                (geom::remove_small(&common, 0.5), (i == top).then_some(support_every))
+            });
+            let around = SupportAround { above: support_layers.get(i + 1), need: need.get(i), shared };
+            ol.support = support_paths(&support_layers[i], job, geom_of(i), &around);
         });
         lap("skins, infill and supports pathed");
         objects.push(layer_plans);
