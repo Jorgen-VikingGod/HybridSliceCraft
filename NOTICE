@@ -14,3 +14,13 @@ The Open Resin Alliance's Anycubic and Elegoo plugins for DragonFruit
 served as the description of the Anycubic file formats (the binary Photon Workshop types and the
 newer zip-based types) and as the source of the screen sizes, resolutions and file types of the
 built-in Elegoo and Anycubic resin printers. The code that writes those files is our own.
+
+The Open Resin Alliance's UniFormation plugin for DragonFruit
+(https://github.com/Open-Resin-Alliance/df-plugin-uniformation, MIT License, Copyright (c) 2026
+Open Resin Alliance) is the source of the screens and file type of the built-in UniFormation
+printers.
+
+The tested resin settings in assets/resins/siraya-tech.tsv are Siraya Tech's published print
+settings as gathered in the Open Resin Alliance's Siraya Tech plugin for DragonFruit
+(https://github.com/Open-Resin-Alliance/df-plugin-sirayatech, MIT License, Copyright (c) 2026
+Open Resin Alliance), converted by scripts/siraya-resins.py.

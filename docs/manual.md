@@ -422,6 +422,9 @@ Everything in [Preparing the plate](#preparing-the-plate) (move, turn, resize, l
 
 - **Printer**: choose your machine. **Edit** shows the screen resolution and size, build height and file type.
 - **Material**: a resin with its **Exposure**, **Bottom exposure**, **Density**, **Cost per litre** and display colour, for example *Standard grey* or *ABS-like black*. Edit it to match your bottle.
+  - **Tested resins**: for 44 Anycubic, Elegoo and UniFormation printers the list also holds Siraya Tech's own tested exposure times, about three dozen resins per printer (*Siraya Tech Fast (Navy Grey)*, *Siraya Tech Tenacious (Clear)* and so on). The list shows the ones tested on the chosen printer; tick **Show resins tested on other printers** at the top of the list to see the rest. When you change printer, the same resin tested on the new printer is chosen, if there is one.
+  - The times were tested with 0.05 mm layers. With thicker layers give the resin more time, and check it with an exposure test. Some resins carry a remark (for example to set the printer's light to 80 %); it shows when you point at the list and under **Edit**.
+  - These presets only fill in the exposure times and the cost. Lift, waits and bottom layers stay as your **Print settings** have them.
 - **Print quality** presets: *0.025 mm Ultra detail*, *0.035 mm Miniature*, *0.05 mm Standard*, *0.10 mm Fast draft*. Save your own.
 - **Print settings** tabs: **Layers**, **Light**, **Supports**, **Hollow**. Layer height, exposure, lift height and speed, *Light-off delay*, and *Lift off the plate* (room under the model for supports).
 - **Rests and two-part moves** (advanced rows under *Movement between layers*): the plate can rest before each exposure (*Light-off delay*, with its own value for bottom layers), after each exposure (*Wait after exposure*) and at the top of the lift (*Wait after lift*). Newer printers peel in two parts: set *Fast lift height* and *Fast lift speed* to lift slowly off the film by the lift height, then quickly the rest of the way. *Slow return height* and *Slow return speed* make the last stretch down, close to the film, gentle. At 0, the plate lifts and returns in one go, as before. The time estimate counts every rest and move. CTB, GOO and the Anycubic files carry these values where the format has a place for them; SL1 leaves the moves to the printer.
@@ -537,7 +540,7 @@ For Claude Code: `claude mcp add hybridslicecraft -- hybridslicecraft --mcp`. If
 
 | Tool | What it does |
 | --- | --- |
-| `list_catalog` | Lists the printers, filaments, resins and print profiles, including your own and imported ones. |
+| `list_catalog` | Lists the printers, filaments, resins and print profiles, including your own and imported ones. Give `printer` to list the resins tested on that resin printer. |
 | `describe_settings` | Lists every setting of a group (print profile, printer, filament, resin profile, resin printer, resin material) with its default and the allowed values of choice settings. |
 | `inspect_model` | Reads a model file: size, volume, triangles, and whether it is solid and watertight. |
 | `slice_filament` | Slices models (or a calibration model) for a filament printer and writes the G-code. Returns print time, filament use, cost, warnings and a `slice_id`. |

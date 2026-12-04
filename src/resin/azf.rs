@@ -117,7 +117,10 @@ fn per_s(v: f32) -> f32 {
 
 /// The resin's full name as Photon Workshop builds it: brand, resin, film, setting.
 fn resin_key(job: &ResinJob) -> String {
-    let name: String = job.material.name.chars().map(|c| if c == '@' { ' ' } else { c }).collect();
+    // A tested resin's name carries its printer to keep it apart in the list; the file needs only the resin.
+    let m = &job.material;
+    let short = m.printers.first().map_or(m.name.as_str(), |p| m.short_name(p));
+    let name: String = short.chars().map(|c| if c == '@' { ' ' } else { c }).collect();
     format!("Generic@{name}@ACF@default")
 }
 

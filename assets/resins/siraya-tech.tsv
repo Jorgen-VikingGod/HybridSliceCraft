@@ -1,0 +1,1575 @@
+# Siraya Tech's tested settings, from the Open Resin Alliance's df-plugin-sirayatech (MIT).
+# Made by scripts/siraya-resins.py; don't edit by hand.
+# printer	resin	layer height mm	exposure s	bottom exposure s	cost per litre	colour	note
+Anycubic Photon D2	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	
+Anycubic Photon D2	Siraya Tech Blu (Lava Black)	0.05	5.5	40	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Blu (Lava Grey)	0.05	3.8	35	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Blu Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Blu Nylon Black	0.05	3.5	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Blu Nylon Mecha	0.05	2.7	50	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	3	35	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Cast (Purple)	0.05	5.65	45	30	120,70,150	
+Anycubic Photon D2	Siraya Tech Cast (Royal Blu)	0.05	6	50	30	40,70,170	
+Anycubic Photon D2	Siraya Tech Cast (True Blue)	0.05	6.5	50	30	50,90,190	
+Anycubic Photon D2	Siraya Tech Craft (Glow-in-Dark)	0.05	2.8	30	30	196,226,170	
+Anycubic Photon D2	Siraya Tech Craft (High Clear)	0.05	3.75	32	30	178,200,214	
+Anycubic Photon D2	Siraya Tech Easy (Grey)	0.05	3.15	30	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Easy (Obsidian Black)	0.05	2.75	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.5	30	30	230,220,196	
+Anycubic Photon D2	Siraya Tech Fast (Mecha White)	0.05	3.75	40	30	226,226,222	
+Anycubic Photon D2	Siraya Tech Fast (Navy Grey)	0.05	2.9	45	30	70,80,100	
+Anycubic Photon D2	Siraya Tech Fast Tough (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Fast Tough (Navy Grey)	0.05	2.9	45	30	70,80,100	
+Anycubic Photon D2	Siraya Tech Magna Durable Black	0.05	5.7	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Magna Durable Clear	0.05	6	25	30	178,200,214	
+Anycubic Photon D2	Siraya Tech Magna Durable Grey	0.05	4.3	35	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Rebound 55A Black	0.05	6.3	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Sculpt (Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon D2	Siraya Tech Sculpt (Dark Grey)	0.05	5	45	30	80,84,90	
+Anycubic Photon D2	Siraya Tech Sculpt (Ultra White)	0.05	3	40	30	236,236,232	
+Anycubic Photon D2	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.4	25	30	178,200,214	
+Anycubic Photon D2	Siraya Tech Simple V2 (Aqua Grey)	0.05	3.1	35	30	120,160,165	
+Anycubic Photon D2	Siraya Tech Simple V2 (Grey)	0.05	3.1	25	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Tenacious (Clear)	0.05	4	30	30	178,200,214	
+Anycubic Photon D2	Siraya Tech Tenacious (Lava Black)	0.05	5.5	30	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Tenacious (Obsidian Black)	0.05	3.2	28	30	50,52,58	
+Anycubic Photon D2	Siraya Tech Tenacious Easy (Grey)	0.05	2.8	30	30	140,148,160	
+Anycubic Photon D2	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.2	30	30	70,80,100	
+Anycubic Photon D2	Siraya Tech Tenacious Flex Black	0.05	3	25	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon M3	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Blu (Obsidian Black/V3)	0.05	5	25	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Blu Easy (Grey)	0.05	5	30	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Blu Nylon Black	0.05	3	30	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon M3	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon M3	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon M3	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Anycubic Photon M3	Siraya Tech Craft (High Clear)	0.05	3	30	30	178,200,214	
+Anycubic Photon M3	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Easy (Obsidian Black)	0.05	2.2	20	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon M3	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon M3	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon M3	Siraya Tech Fast Tough (Grey)	0.05	5	25	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon M3	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon M3	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon M3	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon M3	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Anycubic Photon M3	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon M3	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon M3	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Tenacious (Clear)	0.05	3	25	30	178,200,214	
+Anycubic Photon M3	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	25	30	50,52,58	
+Anycubic Photon M3	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Anycubic Photon M3	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon M3	Siraya Tech Tenacious Flex Black	0.05	2.5	20	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	
+Anycubic Photon M3 Max	Siraya Tech Blu (Lava Black)	0.05	5	70	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Blu (Lava Grey)	0.05	3.3	50	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Blu Nylon Black	0.05	3.1	30	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	35	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Anycubic Photon M3 Max	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Anycubic Photon M3 Max	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Anycubic Photon M3 Max	Siraya Tech Craft (Glow-in-Dark)	0.05	2.4	30	30	196,226,170	
+Anycubic Photon M3 Max	Siraya Tech Craft (High Clear)	0.05	3.3	35	30	178,200,214	
+Anycubic Photon M3 Max	Siraya Tech Easy (Grey)	0.05	2.75	30	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Easy (Obsidian Black)	0.05	2.4	28	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	30	30	230,220,196	
+Anycubic Photon M3 Max	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Anycubic Photon M3 Max	Siraya Tech Fast (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Anycubic Photon M3 Max	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Fast Tough (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Anycubic Photon M3 Max	Siraya Tech Magna Durable Black	0.05	5.2	40	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Magna Durable Clear	0.05	5.5	25	30	178,200,214	
+Anycubic Photon M3 Max	Siraya Tech Magna Durable Grey	0.05	4	40	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Sculpt (Clear)	0.05	2.65	30	30	178,200,214	
+Anycubic Photon M3 Max	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Anycubic Photon M3 Max	Siraya Tech Sculpt (Ultra White)	0.05	2.65	30	30	236,236,232	
+Anycubic Photon M3 Max	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.1	25	30	178,200,214	
+Anycubic Photon M3 Max	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.75	35	30	120,160,165	
+Anycubic Photon M3 Max	Siraya Tech Simple V2 (Grey)	0.05	2.75	25	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Tenacious (Clear)	0.05	3.5	30	30	178,200,214	
+Anycubic Photon M3 Max	Siraya Tech Tenacious (Lava Black)	0.05	5	40	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	30	30	50,52,58	
+Anycubic Photon M3 Max	Siraya Tech Tenacious Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon M3 Max	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	30	30	70,80,100	
+Anycubic Photon M3 Max	Siraya Tech Tenacious Flex Black	0.05	3.3	25	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon M3 Premium	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Cast (Purple)	0.05	5.5	25	30	120,70,150	
+Anycubic Photon M3 Premium	Siraya Tech Cast (Royal Blu)	0.05	2	60	30	40,70,170	
+Anycubic Photon M3 Premium	Siraya Tech Cast (True Blue)	0.05	6.5	60	30	50,90,190	
+Anycubic Photon M3 Premium	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon M3 Premium	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon M3 Premium	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon M3 Premium	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon M3 Premium	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon M3 Premium	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon M3 Premium	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon M3 Premium	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Sculpt (Clear)	0.05	2.4	35	30	178,200,214	
+Anycubic Photon M3 Premium	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon M3 Premium	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon M3 Premium	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon M3 Premium	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon M3 Premium	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon M3 Premium	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Blu (Obsidian Black/V3)	0.05	4.7	25	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Blu Easy (Grey)	0.05	4.7	25	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Anycubic Photon Mono	Siraya Tech Craft (High Clear)	0.05	3	30	30	178,200,214	
+Anycubic Photon Mono	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Easy (Obsidian Black)	0.05	2.2	20	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono	Siraya Tech Fast (Navy Grey)	0.05	2.3	25	30	70,80,100	
+Anycubic Photon Mono	Siraya Tech Fast Tough (Grey)	0.05	4.7	25	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	25	30	70,80,100	
+Anycubic Photon Mono	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Anycubic Photon Mono	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Anycubic Photon Mono	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Mono	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Tenacious (Clear)	0.05	3	25	30	178,200,214	
+Anycubic Photon Mono	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Anycubic Photon Mono	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Anycubic Photon Mono	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	25	30	70,80,100	
+Anycubic Photon Mono	Siraya Tech Tenacious Flex Black	0.05	2.5	20	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono 2	Siraya Tech Blu (Lava Black)	0.05	4.5	35	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	28	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono 2	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono 2	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono 2	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon Mono 2	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono 2	Siraya Tech Easy (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono 2	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono 2	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono 2	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono 2	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono 2	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Sculpt (Clear)	0.05	2.4	35	30	178,200,214	
+Anycubic Photon Mono 2	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon Mono 2	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon Mono 2	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono 2	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Anycubic Photon Mono 2	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon Mono 2	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Tenacious (Obsidian Black)	0.05	2	30	30	50,52,58	
+Anycubic Photon Mono 2	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Anycubic Photon Mono 2	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	30	30	70,80,100	
+Anycubic Photon Mono 2	Siraya Tech Tenacious Flex Black	0.05	2	20	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Cast (Royal Blu)	0.05	7.2	60	30	40,70,170	
+Anycubic Photon Mono 4	Siraya Tech Blu Nylon Black	0.05	3.8	30	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.6	25	30	230,220,196	
+Anycubic Photon Mono 4	Siraya Tech Fast (Navy Grey)	0.05	3	40	30	70,80,100	
+Anycubic Photon Mono 4	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.6	25	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Blu Nylon Mecha	0.05	2.6	60	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Tenacious Easy (Grey)	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Sculpt (Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono 4	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.5	20	30	178,200,214	
+Anycubic Photon Mono 4	Siraya Tech Craft (High Clear)	0.05	4	35	30	178,200,214	
+Anycubic Photon Mono 4	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.6	25	30	60,150,150	
+Anycubic Photon Mono 4	Siraya Tech Easy (Grey)	0.05	3.2	30	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Fast (Mecha White)	0.05	3.9	40	30	226,226,222	
+Anycubic Photon Mono 4	Siraya Tech Blu (Lava Black)	0.05	5.8	45	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Blu (Lava Grey)	0.05	3.9	40	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Rebound 55A Black	0.05	6.5	25	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Fast Tough (Grey)	0.05	2.6	25	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Fast Tough (Navy Grey)	0.05	3	40	30	70,80,100	
+Anycubic Photon Mono 4	Siraya Tech Simple V2 (Aqua Grey)	0.05	3	35	30	120,160,165	
+Anycubic Photon Mono 4	Siraya Tech Cast (Purple)	0.05	6.5	50	30	120,70,150	
+Anycubic Photon Mono 4	Siraya Tech Simple V2 (Grey)	0.05	3	20	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Tenacious (Obsidian Black)	0.05	3.2	30	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Cast (True Blue)	0.05	7.8	60	30	50,90,190	
+Anycubic Photon Mono 4	Siraya Tech Sculpt (Dark Grey)	0.05	5.2	50	30	80,84,90	
+Anycubic Photon Mono 4	Siraya Tech Tenacious Flex Black	0.05	3.6	20	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Magna Durable Grey	0.05	4.6	35	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Magna Durable Black	0.05	6	30	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Magna Durable Clear	0.05	6.25	20	30	178,200,214	
+Anycubic Photon Mono 4	Siraya Tech Craft (Glow-in-Dark)	0.05	2.9	30	30	196,226,170	
+Anycubic Photon Mono 4	Siraya Tech Tenacious (Clear)	0.05	4	30	30	178,200,214	
+Anycubic Photon Mono 4	Siraya Tech Tenacious (Lava Black)	0.05	5.8	30	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	3.2	35	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.2	30	30	70,80,100	
+Anycubic Photon Mono 4	Siraya Tech Blu Easy (Grey)	0.05	2.6	25	30	140,148,160	
+Anycubic Photon Mono 4	Siraya Tech Easy (Obsidian Black)	0.05	2.9	30	30	50,52,58	
+Anycubic Photon Mono 4	Siraya Tech Sculpt (Ultra White)	0.05	3	40	30	236,236,232	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Craft (High Clear)	0.05	3	30	30	178,200,214	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Rebound 55A Black	0.05	5	25	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	25	30	70,80,100	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Mono 4 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Anycubic Photon Mono 4K	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.6	25	30	60,150,150	
+Anycubic Photon Mono 4K	Siraya Tech Blu (Lava Black)	0.05	3.6	35	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Blu (Lava Grey)	0.05	2.4	30	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Blu Nylon Mecha	0.05	1.6	50	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	20	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Blu Easy (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Blu Nylon Black	0.05	2.3	25	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.2	23	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono 4K	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono 4K	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono 4K	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	25	30	196,226,170	
+Anycubic Photon Mono 4K	Siraya Tech Craft (High Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono 4K	Siraya Tech Easy (Grey)	0.05	1.6	25	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Easy (Obsidian Black)	0.05	1.8	20	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	20	30	230,220,196	
+Anycubic Photon Mono 4K	Siraya Tech Fast (Mecha White)	0.05	2.4	30	30	226,226,222	
+Anycubic Photon Mono 4K	Siraya Tech Fast (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono 4K	Siraya Tech Fast Tough (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Fast Tough (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono 4K	Siraya Tech Magna Durable Black	0.05	3.6	25	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Magna Durable Clear	0.05	3.8	20	30	178,200,214	
+Anycubic Photon Mono 4K	Siraya Tech Magna Durable Grey	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Sculpt (Clear)	0.05	1.6	35	30	178,200,214	
+Anycubic Photon Mono 4K	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	25	30	80,84,90	
+Anycubic Photon Mono 4K	Siraya Tech Sculpt (Ultra White)	0.05	1.6	35	30	236,236,232	
+Anycubic Photon Mono 4K	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	
+Anycubic Photon Mono 4K	Siraya Tech Simple V2 (Aqua Grey)	0.05	1.6	30	30	120,160,165	
+Anycubic Photon Mono 4K	Siraya Tech Simple V2 (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious (Clear)	0.05	2.25	25	30	178,200,214	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious (Lava Black)	0.05	3.6	25	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious (Obsidian Black)	0.05	1.6	20	30	50,52,58	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious Easy (Grey)	0.05	1.6	25	30	140,148,160	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious Easy (Navy Grey)	0.05	1.6	25	30	70,80,100	
+Anycubic Photon Mono 4K	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	
+Anycubic Photon Mono M5	Siraya Tech Blu (Lava Black)	0.05	6	45	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Blu (Lava Grey)	0.05	4.2	40	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Blu Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Blu Nylon Black	0.05	4	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Blu Nylon Mecha	0.05	2.5	60	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	3.4	35	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Cast (Purple)	0.05	7	50	30	120,70,150	
+Anycubic Photon Mono M5	Siraya Tech Cast (Royal Blu)	0.05	7.5	60	30	40,70,170	
+Anycubic Photon Mono M5	Siraya Tech Cast (True Blue)	0.05	8	60	30	50,90,190	
+Anycubic Photon Mono M5	Siraya Tech Craft (Glow-in-Dark)	0.05	3.1	30	30	196,226,170	
+Anycubic Photon Mono M5	Siraya Tech Craft (High Clear)	0.05	4.2	35	30	178,200,214	
+Anycubic Photon Mono M5	Siraya Tech Easy (Grey)	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Easy (Obsidian Black)	0.05	3.1	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.8	25	30	230,220,196	
+Anycubic Photon Mono M5	Siraya Tech Fast (Mecha White)	0.05	4.2	40	30	226,226,222	
+Anycubic Photon Mono M5	Siraya Tech Fast (Navy Grey)	0.05	3.2	40	30	70,80,100	
+Anycubic Photon Mono M5	Siraya Tech Fast Tough (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Fast Tough (Navy Grey)	0.05	3.2	40	30	70,80,100	
+Anycubic Photon Mono M5	Siraya Tech Magna Durable Black	0.05	6.5	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Magna Durable Clear	0.05	7	25	30	178,200,214	
+Anycubic Photon Mono M5	Siraya Tech Magna Durable Grey	0.05	4.9	35	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Rebound 55A Black	0.05	7	35	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Sculpt (Clear)	0.05	3.4	40	30	178,200,214	
+Anycubic Photon Mono M5	Siraya Tech Sculpt (Dark Grey)	0.05	5.6	50	30	80,84,90	
+Anycubic Photon Mono M5	Siraya Tech Sculpt (Ultra White)	0.05	3.4	40	30	236,236,232	
+Anycubic Photon Mono M5	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.7	20	30	178,200,214	
+Anycubic Photon Mono M5	Siraya Tech Simple V2 (Aqua Grey)	0.05	3.2	35	30	120,160,165	
+Anycubic Photon Mono M5	Siraya Tech Simple V2 (Grey)	0.05	3.2	20	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Tenacious (Clear)	0.05	4.4	30	30	178,200,214	
+Anycubic Photon Mono M5	Siraya Tech Tenacious (Lava Black)	0.05	6	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Tenacious (Obsidian Black)	0.05	3.5	30	30	50,52,58	
+Anycubic Photon Mono M5	Siraya Tech Tenacious Easy (Grey)	0.05	3	30	30	140,148,160	
+Anycubic Photon Mono M5	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.5	30	30	70,80,100	
+Anycubic Photon Mono M5	Siraya Tech Tenacious Flex Black	0.05	3.5	20	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	
+Anycubic Photon Mono M5s	Siraya Tech Blu (Lava Black)	0.05	6	45	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Blu (Lava Grey)	0.05	4.2	40	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.8	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Blu Easy (Grey)	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Blu Nylon Black	0.05	4	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Blu Nylon Mecha	0.05	2.8	60	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	3.4	35	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Cast (Purple)	0.05	7	40	30	120,70,150	
+Anycubic Photon Mono M5s	Siraya Tech Cast (Royal Blu)	0.05	7.5	45	30	40,70,170	
+Anycubic Photon Mono M5s	Siraya Tech Cast (True Blue)	0.05	8	45	30	50,90,190	
+Anycubic Photon Mono M5s	Siraya Tech Craft (Glow-in-Dark)	0.05	3.1	30	30	196,226,170	
+Anycubic Photon Mono M5s	Siraya Tech Craft (High Clear)	0.05	4.2	35	30	178,200,214	
+Anycubic Photon Mono M5s	Siraya Tech Easy (Grey)	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Easy (Obsidian Black)	0.05	3.1	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.8	25	30	230,220,196	
+Anycubic Photon Mono M5s	Siraya Tech Fast (Mecha White)	0.05	4.2	40	30	226,226,222	
+Anycubic Photon Mono M5s	Siraya Tech Fast (Navy Grey)	0.05	2.5	40	30	70,80,100	
+Anycubic Photon Mono M5s	Siraya Tech Fast Tough (Grey)	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Fast Tough (Navy Grey)	0.05	2.5	40	30	70,80,100	
+Anycubic Photon Mono M5s	Siraya Tech Magna Durable Black	0.05	6.5	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Magna Durable Clear	0.05	7	25	30	178,200,214	
+Anycubic Photon Mono M5s	Siraya Tech Magna Durable Grey	0.05	4.9	35	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Rebound 55A Black	0.05	7	35	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Sculpt (Clear)	0.05	3.4	40	30	178,200,214	
+Anycubic Photon Mono M5s	Siraya Tech Sculpt (Dark Grey)	0.05	5.6	50	30	80,84,90	
+Anycubic Photon Mono M5s	Siraya Tech Sculpt (Ultra White)	0.05	3.4	40	30	236,236,232	
+Anycubic Photon Mono M5s	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.7	20	30	178,200,214	
+Anycubic Photon Mono M5s	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	35	30	120,160,165	
+Anycubic Photon Mono M5s	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious (Clear)	0.05	4.4	30	30	178,200,214	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious (Lava Black)	0.05	6	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious (Obsidian Black)	0.05	3.5	30	30	50,52,58	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious Easy (Grey)	0.05	3	30	30	140,148,160	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.5	30	30	70,80,100	
+Anycubic Photon Mono M5s	Siraya Tech Tenacious Flex Black	0.05	3.5	20	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Sculpt (Ultra White)	0.05	4.3	50	30	236,236,232	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu Nylon Mecha	0.05	3.6	70	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious Easy (Grey)	0.05	4.15	30	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu (Obsidian Black/V3)	0.05	3.6	30	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious Flex Black	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Magna Durable Grey	0.05	6.3	45	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Magna Durable Clear	0.05	8.6	28	30	178,200,214	
+Anycubic Photon Mono M5s Pro	Siraya Tech Magna Durable Black	0.05	8.2	35	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Sculpt (Dark Grey)	0.05	7.2	55	30	80,84,90	
+Anycubic Photon Mono M5s Pro	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	3.4	28	30	178,200,214	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu Easy (Grey)	0.05	3.6	30	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	3.6	30	30	60,150,150	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu (Lava Black)	0.05	8	50	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu (Lava Grey)	0.05	5.4	50	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Rebound 55A Black	0.05	9	35	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Blu Nylon Black	0.05	5.4	35	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	3.6	30	30	230,220,196	
+Anycubic Photon Mono M5s Pro	Siraya Tech Fast (Navy Grey)	0.05	4	45	30	70,80,100	
+Anycubic Photon Mono M5s Pro	Siraya Tech Fast Tough (Navy Grey)	0.05	4	45	30	70,80,100	
+Anycubic Photon Mono M5s Pro	Siraya Tech Fast Tough (Grey)	0.05	3.6	30	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious (Obsidian Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious Easy (Navy Grey)	0.05	4.5	30	30	70,80,100	
+Anycubic Photon Mono M5s Pro	Siraya Tech Simple V2 (Grey)	0.05	4	28	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Simple V2 (Aqua Grey)	0.05	4	35	30	120,160,165	
+Anycubic Photon Mono M5s Pro	Siraya Tech Cast (Purple)	0.05	9	60	30	120,70,150	
+Anycubic Photon Mono M5s Pro	Siraya Tech Easy (Grey)	0.05	4.5	30	30	140,148,160	
+Anycubic Photon Mono M5s Pro	Siraya Tech Fast (Mecha White)	0.05	5.4	45	30	226,226,222	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious (Clear)	0.05	5.4	35	30	178,200,214	
+Anycubic Photon Mono M5s Pro	Siraya Tech Tenacious (Lava Black)	0.05	8	35	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Cast (True Blue)	0.05	10.5	70	30	50,90,190	
+Anycubic Photon Mono M5s Pro	Siraya Tech Cast (Royal Blu)	0.05	10	70	30	40,70,170	
+Anycubic Photon Mono M5s Pro	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	4.5	35	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Craft (High Clear)	0.05	5.4	35	30	178,200,214	
+Anycubic Photon Mono M5s Pro	Siraya Tech Craft (Glow-in-Dark)	0.05	4	35	30	196,226,170	
+Anycubic Photon Mono M5s Pro	Siraya Tech Easy (Obsidian Black)	0.05	4	30	30	50,52,58	
+Anycubic Photon Mono M5s Pro	Siraya Tech Sculpt (Clear)	0.05	4.3	50	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon Mono M7	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono M7	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono M7	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono M7	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon Mono M7	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon Mono M7	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Mono M7	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono M7	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono M7	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono M7	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono M7	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono M7	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Tenacious Flex Black	0.05	3.2	20	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Anycubic Photon Mono M7	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon Mono M7	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+Anycubic Photon Mono M7	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono M7	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	35	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu Nylon Black	0.05	2.7	35	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu (Lava Black)	0.05	4.5	70	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu (Lava Grey)	0.05	3	60	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono M7 Max	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono M7 Max	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Fast (Mecha White)	0.05	3	40	30	226,226,222	
+Anycubic Photon Mono M7 Max	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	25	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon Mono M7 Max	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon Mono M7 Max	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Mono M7 Max	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono M7 Max	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono M7 Max	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono M7 Max	Siraya Tech Fast (Navy Grey)	0.05	2.3	45	30	70,80,100	
+Anycubic Photon Mono M7 Max	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	45	30	70,80,100	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious Flex Black	0.05	3	23	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Magna Durable Grey	0.05	3.5	40	30	140,148,160	
+Anycubic Photon Mono M7 Max	Siraya Tech Magna Durable Black	0.05	4.7	40	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Magna Durable Clear	0.05	5	25	30	178,200,214	
+Anycubic Photon Mono M7 Max	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Anycubic Photon Mono M7 Max	Siraya Tech Tenacious (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	35	30	50,52,58	
+Anycubic Photon Mono M7 Max	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono M7 Max	Siraya Tech Easy (Obsidian Black)	0.05	2.2	28	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono M7 Pro	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono M7 Pro	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon Mono M7 Pro	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon Mono M7 Pro	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Mono M7 Pro	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono M7 Pro	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono M7 Pro	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono M7 Pro	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono M7 Pro	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono M7 Pro	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious Flex Black	0.05	3.2	20	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Anycubic Photon Mono M7 Pro	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono M7 Pro	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon Mono M7 Pro	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+Anycubic Photon Mono M7 Pro	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Mono M7 Pro	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono SE	Siraya Tech Blu (Lava Black)	0.05	3.6	35	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Blu (Lava Grey)	0.05	2.4	30	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Blu Nylon Mecha	0.05	2	50	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	20	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Blu Easy (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Blu Nylon Black	0.05	2.3	20	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	1.8	23	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Mono SE	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Mono SE	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Mono SE	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	25	30	196,226,170	
+Anycubic Photon Mono SE	Siraya Tech Craft (High Clear)	0.05	2.4	25	30	178,200,214	
+Anycubic Photon Mono SE	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Easy (Obsidian Black)	0.05	1.8	20	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	20	30	230,220,196	
+Anycubic Photon Mono SE	Siraya Tech Fast (Mecha White)	0.05	2.4	25	30	226,226,222	
+Anycubic Photon Mono SE	Siraya Tech Fast (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono SE	Siraya Tech Fast Tough (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Fast Tough (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono SE	Siraya Tech Magna Durable Black	0.05	3.8	25	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Magna Durable Clear	0.05	4	20	30	178,200,214	
+Anycubic Photon Mono SE	Siraya Tech Magna Durable Grey	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Sculpt (Clear)	0.05	2	25	30	178,200,214	
+Anycubic Photon Mono SE	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	35	30	80,84,90	
+Anycubic Photon Mono SE	Siraya Tech Sculpt (Ultra White)	0.05	2	25	30	236,236,232	
+Anycubic Photon Mono SE	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	
+Anycubic Photon Mono SE	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Anycubic Photon Mono SE	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Tenacious (Clear)	0.05	2.25	25	30	178,200,214	
+Anycubic Photon Mono SE	Siraya Tech Tenacious (Lava Black)	0.05	3.6	25	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Tenacious (Obsidian Black)	0.05	2	20	30	50,52,58	
+Anycubic Photon Mono SE	Siraya Tech Tenacious Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono SE	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Anycubic Photon Mono SE	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+Anycubic Photon Mono X	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.6	20	30	60,150,150	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu (Lava Black)	0.05	3.6	35	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu (Lava Grey)	0.05	2.4	30	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu Nylon Black	0.05	2.3	25	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu Nylon Mecha	0.05	1.6	60	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	20	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Blu Easy (Grey)	0.05	1.6	20	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	1.8	23	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Cast (Purple)	0.05	4.5	45	30	120,70,150	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Cast (Royal Blu)	0.05	4.8	50	30	40,70,170	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Cast (True Blue)	0.05	5	50	30	50,90,190	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	25	30	196,226,170	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Craft (High Clear)	0.05	2.4	30	30	178,200,214	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Easy (Grey)	0.05	1.6	25	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Easy (Obsidian Black)	0.05	1.8	20	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	20	30	230,220,196	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Fast (Mecha White)	0.05	2.4	30	30	226,226,222	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Fast (Navy Grey)	0.05	1.85	30	30	70,80,100	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Fast Tough (Grey)	0.05	1.6	20	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Fast Tough (Navy Grey)	0.05	1.85	30	30	70,80,100	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Magna Durable Black	0.05	3.6	25	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Magna Durable Clear	0.05	3.8	20	30	178,200,214	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Magna Durable Grey	0.05	2.8	25	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Sculpt (Clear)	0.05	1.6	35	30	178,200,214	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	40	30	80,84,90	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Sculpt (Ultra White)	0.05	1.6	35	30	236,236,232	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Simple V2 (Aqua Grey)	0.05	1.6	25	30	120,160,165	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Simple V2 (Grey)	0.05	1.6	20	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious (Clear)	0.05	2.25	25	30	178,200,214	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious (Lava Black)	0.05	3.6	25	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious (Obsidian Black)	0.05	1.6	25	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious Easy (Grey)	0.05	1.6	25	30	140,148,160	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious Easy (Navy Grey)	0.05	1.6	25	30	70,80,100	Set the printer's light to 80 %.
+Anycubic Photon Mono X	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	Set the printer's light to 80 %.
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.6	25	30	60,150,150	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu (Lava Black)	0.05	3.6	35	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu (Lava Grey)	0.05	2.4	30	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu Nylon Mecha	0.05	1.6	60	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	20	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu Easy (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Blu Nylon Black	0.05	2.3	25	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	1.9	25	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Cast (Purple)	0.05	4.5	45	30	120,70,150	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Cast (Royal Blu)	0.05	4.8	50	30	40,70,170	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Cast (True Blue)	0.05	5	50	30	50,90,190	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	25	30	196,226,170	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Craft (High Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Easy (Grey)	0.05	1.6	25	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Easy (Obsidian Black)	0.05	1.8	20	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	20	30	230,220,196	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Fast (Mecha White)	0.05	2.4	30	30	226,226,222	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Fast (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Fast Tough (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Fast Tough (Navy Grey)	0.05	1.8	25	30	70,80,100	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Magna Durable Black	0.05	3.8	25	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Magna Durable Clear	0.05	4	20	30	178,200,214	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Magna Durable Grey	0.05	2.8	25	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Sculpt (Clear)	0.05	1.6	35	30	178,200,214	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	40	30	80,84,90	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Sculpt (Ultra White)	0.05	1.6	35	30	236,236,232	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Simple V2 (Aqua Grey)	0.05	1.6	25	30	120,160,165	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Simple V2 (Grey)	0.05	1.6	20	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious (Clear)	0.05	2.25	25	30	178,200,214	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious (Lava Black)	0.05	3.6	25	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious (Obsidian Black)	0.05	1.6	20	30	50,52,58	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious Easy (Grey)	0.05	1.6	25	30	140,148,160	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious Easy (Navy Grey)	0.05	1.6	25	30	70,80,100	
+Anycubic Photon Mono X 6K / M3 Plus	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	30	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	28	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Cast (Purple)	0.05	5.5	50	30	120,70,150	
+Anycubic Photon Mono X 6Ks	Siraya Tech Cast (Royal Blu)	0.05	6	55	30	40,70,170	
+Anycubic Photon Mono X 6Ks	Siraya Tech Cast (True Blue)	0.05	6.5	55	30	50,90,190	
+Anycubic Photon Mono X 6Ks	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon Mono X 6Ks	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono X 6Ks	Siraya Tech Easy (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon Mono X 6Ks	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon Mono X 6Ks	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono X 6Ks	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon Mono X 6Ks	Siraya Tech Magna Durable Black	0.05	4.8	30	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Mono X 6Ks	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Sculpt (Clear)	0.05	2.4	35	30	178,200,214	
+Anycubic Photon Mono X 6Ks	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon Mono X 6Ks	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon Mono X 6Ks	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	25	30	178,200,214	
+Anycubic Photon Mono X 6Ks	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Anycubic Photon Mono X 6Ks	Siraya Tech Simple V2 (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious (Obsidian Black)	0.05	2	30	30	50,52,58	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	30	30	70,80,100	
+Anycubic Photon Mono X 6Ks	Siraya Tech Tenacious Flex Black	0.05	3	25	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	
+Anycubic Photon Mono X2	Siraya Tech Blu (Lava Black)	0.05	5.5	40	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Blu (Lava Grey)	0.05	3.8	35	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Blu Nylon Mecha	0.05	2.7	60	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Blu (Obsidian Black/V3)	0.05	6.2	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Blu Easy (Grey)	0.05	6.2	30	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Blu Nylon Black	0.05	3.5	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	3	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Cast (Purple)	0.05	6.2	50	30	120,70,150	
+Anycubic Photon Mono X2	Siraya Tech Cast (Royal Blu)	0.05	7	55	30	40,70,170	
+Anycubic Photon Mono X2	Siraya Tech Cast (True Blue)	0.05	7.5	55	30	50,90,190	
+Anycubic Photon Mono X2	Siraya Tech Craft (Glow-in-Dark)	0.05	2.75	30	30	196,226,170	
+Anycubic Photon Mono X2	Siraya Tech Craft (High Clear)	0.05	3.75	35	30	178,200,214	
+Anycubic Photon Mono X2	Siraya Tech Easy (Grey)	0.05	3	30	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Easy (Obsidian Black)	0.05	2.75	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.5	25	30	230,220,196	
+Anycubic Photon Mono X2	Siraya Tech Fast (Mecha White)	0.05	3.75	35	30	226,226,222	
+Anycubic Photon Mono X2	Siraya Tech Fast (Navy Grey)	0.05	2.9	35	30	70,80,100	
+Anycubic Photon Mono X2	Siraya Tech Fast Tough (Grey)	0.05	6.2	30	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Fast Tough (Navy Grey)	0.05	2.9	35	30	70,80,100	
+Anycubic Photon Mono X2	Siraya Tech Magna Durable Black	0.05	5.8	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Magna Durable Clear	0.05	6.2	20	30	178,200,214	
+Anycubic Photon Mono X2	Siraya Tech Magna Durable Grey	0.05	4.4	30	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Rebound 55A Black	0.05	6.3	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Sculpt (Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon Mono X2	Siraya Tech Sculpt (Dark Grey)	0.05	5	40	30	80,84,90	
+Anycubic Photon Mono X2	Siraya Tech Sculpt (Ultra White)	0.05	3	35	30	236,236,232	
+Anycubic Photon Mono X2	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.4	20	30	178,200,214	
+Anycubic Photon Mono X2	Siraya Tech Simple V2 (Aqua Grey)	0.05	3	30	30	120,160,165	
+Anycubic Photon Mono X2	Siraya Tech Simple V2 (Grey)	0.05	3	20	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Tenacious (Clear)	0.05	4	30	30	178,200,214	
+Anycubic Photon Mono X2	Siraya Tech Tenacious (Lava Black)	0.05	5.5	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Tenacious (Obsidian Black)	0.05	3.1	30	30	50,52,58	
+Anycubic Photon Mono X2	Siraya Tech Tenacious Easy (Grey)	0.05	2.8	30	30	140,148,160	
+Anycubic Photon Mono X2	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.1	30	30	70,80,100	
+Anycubic Photon Mono X2	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+Anycubic Photon P1	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Anycubic Photon P1	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon P1	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Anycubic Photon P1	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+Anycubic Photon P1	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Anycubic Photon P1	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon P1	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+Anycubic Photon P1	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon P1	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon P1	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon P1	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon P1	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon P1	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Anycubic Photon P1	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Tenacious Flex Black	0.05	3.2	20	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Anycubic Photon P1	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon P1	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+Anycubic Photon P1	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+Anycubic Photon P1	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+Anycubic Photon P1	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon P1	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Anycubic Photon Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	25	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Anycubic Photon Ultra	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Anycubic Photon Ultra	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Anycubic Photon Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Anycubic Photon Ultra	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Anycubic Photon Ultra	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Anycubic Photon Ultra	Siraya Tech Fast (Mecha White)	0.05	3	40	30	226,226,222	
+Anycubic Photon Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon Ultra	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Anycubic Photon Ultra	Siraya Tech Magna Durable Black	0.05	4.8	30	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Anycubic Photon Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Sculpt (Clear)	0.05	2.4	40	30	178,200,214	
+Anycubic Photon Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Anycubic Photon Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.4	40	30	236,236,232	
+Anycubic Photon Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Anycubic Photon Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Anycubic Photon Ultra	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Tenacious (Clear)	0.05	3.2	42	30	178,200,214	
+Anycubic Photon Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Anycubic Photon Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Anycubic Photon Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+Anycubic Photon Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.5	30	30	60,150,150	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Blu (Lava Black)	0.05	5	70	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Blu (Lava Grey)	0.05	3.8	50	30	140,148,160	
+Elegoo Jupiter	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.3	40	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Blu Easy (Grey)	0.05	2.3	40	30	140,148,160	
+Elegoo Jupiter	Siraya Tech Blu Nylon Black	0.05	3.2	40	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Blu Nylon Mecha	0.05	5.3	70	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.7	45	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Craft (Glow-in-Dark)	0.05	5.3	40	30	196,226,170	
+Elegoo Jupiter	Siraya Tech Craft (High Clear)	0.05	3.5	45	30	178,200,214	
+Elegoo Jupiter	Siraya Tech Easy (Grey)	0.05	2.8	40	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Easy (Obsidian Black)	0.05	5.3	40	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.3	30	30	230,220,196	
+Elegoo Jupiter	Siraya Tech Fast (Mecha White)	0.05	3	50	30	226,226,222	
+Elegoo Jupiter	Siraya Tech Fast (Navy Grey)	0.05	2.6	50	30	70,80,100	
+Elegoo Jupiter	Siraya Tech Fast Tough (Grey)	0.05	2.3	40	30	140,148,160	
+Elegoo Jupiter	Siraya Tech Fast Tough (Navy Grey)	0.05	2.6	50	30	70,80,100	
+Elegoo Jupiter	Siraya Tech Magna Durable Black	0.05	5.3	40	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Magna Durable Clear	0.05	5.7	25	30	178,200,214	
+Elegoo Jupiter	Siraya Tech Magna Durable Grey	0.05	4	50	30	140,148,160	
+Elegoo Jupiter	Siraya Tech Sculpt (Clear)	0.05	2.7	40	30	178,200,214	
+Elegoo Jupiter	Siraya Tech Sculpt (Dark Grey)	0.05	4.6	50	30	80,84,90	
+Elegoo Jupiter	Siraya Tech Sculpt (Ultra White)	0.05	2.7	45	30	236,236,232	
+Elegoo Jupiter	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.1	25	30	178,200,214	
+Elegoo Jupiter	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.7	35	30	120,160,165	
+Elegoo Jupiter	Siraya Tech Simple V2 (Grey)	0.05	2.7	25	30	140,148,160	
+Elegoo Jupiter	Siraya Tech Tenacious (Clear)	0.05	3	35	30	178,200,214	
+Elegoo Jupiter	Siraya Tech Tenacious (Lava Black)	0.05	5	40	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Tenacious (Obsidian Black)	0.05	2.8	35	30	50,52,58	
+Elegoo Jupiter	Siraya Tech Tenacious Easy (Grey)	0.05	2.6	35	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.8	35	30	70,80,100	
+Elegoo Jupiter	Siraya Tech Tenacious Flex Black	0.05	3	35	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Sculpt (Ultra White)	0.05	2.7	45	30	236,236,232	
+Elegoo Jupiter SE	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.7	45	30	50,52,58	
+Elegoo Jupiter SE	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.3	30	30	60,150,150	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Sculpt (Dark Grey)	0.05	4.6	50	30	80,84,90	
+Elegoo Jupiter SE	Siraya Tech Sculpt (Clear)	0.05	2.7	40	30	178,200,214	
+Elegoo Jupiter SE	Siraya Tech Blu Nylon Black	0.05	3.2	40	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Blu Nylon Mecha	0.05	2.5	70	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Tenacious Easy (Grey)	0.05	2.6	35	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.3	30	30	230,220,196	
+Elegoo Jupiter SE	Siraya Tech Craft (High Clear)	0.05	3.5	45	30	178,200,214	
+Elegoo Jupiter SE	Siraya Tech Fast (Navy Grey)	0.05	2.6	50	30	70,80,100	
+Elegoo Jupiter SE	Siraya Tech Fast (Mecha White)	0.05	3	50	30	226,226,222	
+Elegoo Jupiter SE	Siraya Tech Easy (Grey)	0.05	2.8	30	30	140,148,160	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Fast Tough (Navy Grey)	0.05	2.6	50	30	70,80,100	
+Elegoo Jupiter SE	Siraya Tech Blu (Lava Black)	0.05	5	70	30	50,52,58	
+Elegoo Jupiter SE	Siraya Tech Blu (Lava Grey)	0.05	3.8	60	30	140,148,160	
+Elegoo Jupiter SE	Siraya Tech Fast Tough (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Jupiter SE	Siraya Tech Tenacious (Obsidian Black)	0.05	2.8	35	30	50,52,58	
+Elegoo Jupiter SE	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.8	35	30	70,80,100	
+Elegoo Jupiter SE	Siraya Tech Simple V2 (Grey)	0.05	2.7	35	30	140,148,160	
+Elegoo Jupiter SE	Siraya Tech Craft (Glow-in-Dark)	0.05	2.5	40	30	196,226,170	
+Elegoo Jupiter SE	Siraya Tech Tenacious (Clear)	0.05	3	35	30	178,200,214	
+Elegoo Jupiter SE	Siraya Tech Tenacious (Lava Black)	0.05	5	40	30	50,52,58	
+Elegoo Jupiter SE	Siraya Tech Magna Durable Grey	0.05	4	50	30	140,148,160	
+Elegoo Jupiter SE	Siraya Tech Magna Durable Black	0.05	5.2	40	30	50,52,58	
+Elegoo Jupiter SE	Siraya Tech Magna Durable Clear	0.05	5.5	25	30	178,200,214	
+Elegoo Jupiter SE	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.3	30	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Easy (Obsidian Black)	0.05	2.5	30	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Jupiter SE	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.7	35	30	120,160,165	
+Elegoo Jupiter SE	Siraya Tech Blu Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Jupiter SE	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2.1	25	30	178,200,214	
+Elegoo Jupiter SE	Siraya Tech Tenacious Flex Black	0.05	3	35	30	50,52,58	Siraya Tech suggests extra heavy supports.
+Elegoo Mars 2	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 2	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Blu Nylon Black	0.05	2.8	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 2	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 2	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 2	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 2	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 2	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 2	Siraya Tech Fast (Mecha White)	0.05	3	25	30	226,226,222	
+Elegoo Mars 2	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 2	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 2	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 2	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Sculpt (Clear)	0.05	2.4	25	30	178,200,214	
+Elegoo Mars 2	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 2	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 2	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 2	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Elegoo Mars 2	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 2	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 2	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Elegoo Mars 2	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 2	Siraya Tech Tenacious Flex Black	0.05	2	20	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	30	30	60,150,150	
+Elegoo Mars 2 Pro	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Blu (Lava Grey)	0.05	3	30	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	30	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 2 Pro	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 2 Pro	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 2 Pro	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 2 Pro	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 2 Pro	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 2 Pro	Siraya Tech Fast (Mecha White)	0.05	3	25	30	226,226,222	
+Elegoo Mars 2 Pro	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 2 Pro	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 2 Pro	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 2 Pro	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 2 Pro	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 2 Pro	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 2 Pro	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 2 Pro	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Elegoo Mars 2 Pro	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 2 Pro	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 3	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 3	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 3	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 3	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 3	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 3	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Elegoo Mars 3	Siraya Tech Fast (Mecha White)	0.05	3	25	30	226,226,222	
+Elegoo Mars 3	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 3	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 3	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 3	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Sculpt (Clear)	0.05	2.4	25	30	178,200,214	
+Elegoo Mars 3	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 3	Siraya Tech Sculpt (Ultra White)	0.05	2.4	25	30	236,236,232	
+Elegoo Mars 3	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 3	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Mars 3	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Tenacious (Clear)	0.05	3	25	30	178,200,214	
+Elegoo Mars 3	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 3	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Elegoo Mars 3	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 3	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 3 Pro	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	25	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 3 Pro	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 3 Pro	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 3 Pro	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 3 Pro	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 3 Pro	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Elegoo Mars 3 Pro	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Elegoo Mars 3 Pro	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 3 Pro	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 3 Pro	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 3 Pro	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 3 Pro	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 3 Pro	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 3 Pro	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 3 Pro	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Mars 3 Pro	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious (Clear)	0.05	3	25	30	178,200,214	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 3 Pro	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 4	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	30	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 4	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 4	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 4	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 4	Siraya Tech Craft (High Clear)	0.05	3	25	30	178,200,214	
+Elegoo Mars 4	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 4	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Elegoo Mars 4	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 4	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 4	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 4	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 4	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 4	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 4	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 4	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Elegoo Mars 4	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 4	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 4	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Mars 4	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 4	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 4 DLP	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Blu (Lava Grey)	0.05	3	25	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 4 DLP	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 4 DLP	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 4 DLP	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 4 DLP	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 4 DLP	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 4 DLP	Siraya Tech Fast (Mecha White)	0.05	3	25	30	226,226,222	
+Elegoo Mars 4 DLP	Siraya Tech Fast (Navy Grey)	0.05	2	40	30	70,80,100	
+Elegoo Mars 4 DLP	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Fast Tough (Navy Grey)	0.05	2	40	30	70,80,100	
+Elegoo Mars 4 DLP	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 4 DLP	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 4 DLP	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 4 DLP	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 4 DLP	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 4 DLP	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Elegoo Mars 4 DLP	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	25	30	70,80,100	
+Elegoo Mars 4 DLP	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2.2	25	30	60,150,150	
+Elegoo Mars 4 Max	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Blu (Obsidian Black/V3)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Blu Nylon Mecha	0.05	2.4	55	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	25	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Mars 4 Max	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Mars 4 Max	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Mars 4 Max	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Mars 4 Max	Siraya Tech Craft (High Clear)	0.05	3.3	25	30	178,200,214	
+Elegoo Mars 4 Max	Siraya Tech Easy (Grey)	0.05	2.75	30	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	30	30	230,220,196	
+Elegoo Mars 4 Max	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Mars 4 Max	Siraya Tech Fast (Navy Grey)	0.05	2.2	45	30	70,80,100	
+Elegoo Mars 4 Max	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Fast Tough (Navy Grey)	0.05	2.2	45	30	70,80,100	
+Elegoo Mars 4 Max	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 4 Max	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Sculpt (Clear)	0.05	2.65	40	30	178,200,214	
+Elegoo Mars 4 Max	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Elegoo Mars 4 Max	Siraya Tech Sculpt (Ultra White)	0.05	2.65	45	30	236,236,232	
+Elegoo Mars 4 Max	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Mars 4 Max	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.2	30	30	120,160,165	
+Elegoo Mars 4 Max	Siraya Tech Simple V2 (Grey)	0.05	2.2	20	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 4 Max	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Mars 4 Max	Siraya Tech Tenacious Easy (Grey)	0.05	2.2	25	30	140,148,160	
+Elegoo Mars 4 Max	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Mars 4 Max	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 4 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	30	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 4 Ultra	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 4 Ultra	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 4 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 4 Ultra	Siraya Tech Craft (High Clear)	0.05	3	25	30	178,200,214	
+Elegoo Mars 4 Ultra	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 4 Ultra	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Elegoo Mars 4 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 4 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 4 Ultra	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 4 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 4 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 4 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 4 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 4 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	30	30	120,160,165	
+Elegoo Mars 4 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2	23	30	50,52,58	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Mars 4 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Sculpt (Ultra White)	0.05	2.4	30	30	236,236,232	
+Elegoo Mars 5	Siraya Tech Blu Nylon Mecha	0.05	2.2	50	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 5	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Blu (Lava Grey)	0.05	3	35	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Rebound 55A Black	0.05	5.3	25	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Blu Nylon Black	0.05	3	25	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Mars 5	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Mars 5	Siraya Tech Craft (High Clear)	0.05	3	32	30	178,200,214	
+Elegoo Mars 5	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+Elegoo Mars 5	Siraya Tech Fast Tough (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	25	30	70,80,100	
+Elegoo Mars 5	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+Elegoo Mars 5	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 5	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 5	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 5	Siraya Tech Fast (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 5	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	40	30	70,80,100	
+Elegoo Mars 5	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Mars 5	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 5	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Mars 5	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Mars 5	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.5	30	30	50,52,58	
+Elegoo Mars 5	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+Elegoo Mars 5	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Mars 5	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	30	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Blu Nylon Black	0.05	2.8	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+Elegoo Mars 5 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Elegoo Mars 5 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+Elegoo Mars 5 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.2	30	30	178,200,214	
+Elegoo Mars 5 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.8	20	30	178,200,214	
+Elegoo Mars 5 Ultra	Siraya Tech Craft (High Clear)	0.05	3	25	30	178,200,214	
+Elegoo Mars 5 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Mars 5 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	40	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Easy (Grey)	0.05	2.5	25	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Fast (Mecha White)	0.05	2.6	35	30	226,226,222	
+Elegoo Mars 5 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	23	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	25	30	70,80,100	
+Elegoo Mars 5 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	35	30	120,160,165	
+Elegoo Mars 5 Ultra	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+Elegoo Mars 5 Ultra	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+Elegoo Mars 5 Ultra	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+Elegoo Mars 5 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	35	30	80,84,90	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	25	30	196,226,170	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious (Clear)	0.05	2.8	25	30	178,200,214	
+Elegoo Mars 5 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	30	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Magna Durable Black	0.05	4.7	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Magna Durable Clear	0.05	5	23	30	178,200,214	
+Elegoo Mars 5 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Mars 5 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+Elegoo Mars 5 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.2	35	30	236,236,232	
+Elegoo Saturn 2	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Saturn 2	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	25	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Saturn 2	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Saturn 2	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Saturn 2	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Saturn 2	Siraya Tech Craft (High Clear)	0.05	3.3	25	30	178,200,214	
+Elegoo Saturn 2	Siraya Tech Easy (Grey)	0.05	2.75	25	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	30	30	230,220,196	
+Elegoo Saturn 2	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Saturn 2	Siraya Tech Fast (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 2	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Fast Tough (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 2	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Magna Durable Clear	0.05	5	25	30	178,200,214	
+Elegoo Saturn 2	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Sculpt (Clear)	0.05	2.65	40	30	178,200,214	
+Elegoo Saturn 2	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Elegoo Saturn 2	Siraya Tech Sculpt (Ultra White)	0.05	2.65	45	30	236,236,232	
+Elegoo Saturn 2	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Saturn 2	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Saturn 2	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Saturn 2	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Saturn 2	Siraya Tech Tenacious Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Saturn 2	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Saturn 2	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Saturn 3	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	25	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Saturn 3	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Saturn 3	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Saturn 3	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Saturn 3	Siraya Tech Craft (High Clear)	0.05	3.3	25	30	178,200,214	
+Elegoo Saturn 3	Siraya Tech Easy (Grey)	0.05	2.75	25	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	30	30	230,220,196	
+Elegoo Saturn 3	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Saturn 3	Siraya Tech Fast (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 3	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Fast Tough (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 3	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Saturn 3	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Sculpt (Clear)	0.05	2.65	40	30	178,200,214	
+Elegoo Saturn 3	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Elegoo Saturn 3	Siraya Tech Sculpt (Ultra White)	0.05	2.65	45	30	236,236,232	
+Elegoo Saturn 3	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Saturn 3	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Saturn 3	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Saturn 3	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Saturn 3	Siraya Tech Tenacious Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Saturn 3	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Saturn 3	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	30	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Saturn 3 Ultra	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Saturn 3 Ultra	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Saturn 3 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Saturn 3 Ultra	Siraya Tech Craft (High Clear)	0.05	3	25	30	178,200,214	
+Elegoo Saturn 3 Ultra	Siraya Tech Easy (Grey)	0.05	2.75	25	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	30	30	230,220,196	
+Elegoo Saturn 3 Ultra	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Saturn 3 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 3 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2	45	30	70,80,100	
+Elegoo Saturn 3 Ultra	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Magna Durable Clear	0.05	5	20	30	178,200,214	
+Elegoo Saturn 3 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+Elegoo Saturn 3 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+Elegoo Saturn 3 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.4	25	30	236,236,232	
+Elegoo Saturn 3 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Saturn 3 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Saturn 3 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2	30	30	140,148,160	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Saturn 3 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Tenacious Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	35	30	230,220,196	
+Elegoo Saturn 4	Siraya Tech Fast (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Elegoo Saturn 4	Siraya Tech Fast Tough (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Elegoo Saturn 4	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Sculpt (Clear)	0.05	2.65	40	30	178,200,214	
+Elegoo Saturn 4	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Saturn 4	Siraya Tech Craft (High Clear)	0.05	3.3	25	30	178,200,214	
+Elegoo Saturn 4	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Saturn 4	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Easy (Grey)	0.05	2.75	35	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Saturn 4	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Saturn 4	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	35	30	120,160,165	
+Elegoo Saturn 4	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Saturn 4	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Saturn 4	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Saturn 4	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Elegoo Saturn 4	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Saturn 4	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Saturn 4	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Magna Durable Clear	0.05	5	25	30	178,200,214	
+Elegoo Saturn 4	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	35	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 4	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Saturn 4	Siraya Tech Sculpt (Ultra White)	0.05	2.65	45	30	236,236,232	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu Nylon Black	0.05	3.1	25	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.4	70	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.65	35	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Cast (Purple)	0.05	5.5	55	30	120,70,150	
+Elegoo Saturn 4 Ultra	Siraya Tech Cast (Royal Blu)	0.05	6	65	30	40,70,170	
+Elegoo Saturn 4 Ultra	Siraya Tech Cast (True Blue)	0.05	6.5	65	30	50,90,190	
+Elegoo Saturn 4 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.45	25	30	196,226,170	
+Elegoo Saturn 4 Ultra	Siraya Tech Craft (High Clear)	0.05	3.3	25	30	178,200,214	
+Elegoo Saturn 4 Ultra	Siraya Tech Easy (Grey)	0.05	2.75	35	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.4	30	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2.2	30	30	230,220,196	
+Elegoo Saturn 4 Ultra	Siraya Tech Fast (Mecha White)	0.05	3.3	45	30	226,226,222	
+Elegoo Saturn 4 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Elegoo Saturn 4 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2.2	30	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.5	45	30	70,80,100	
+Elegoo Saturn 4 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Magna Durable Clear	0.05	5	25	30	178,200,214	
+Elegoo Saturn 4 Ultra	Siraya Tech Magna Durable Black	0.05	4.7	30	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Rebound 55A Black	0.05	5.3	35	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.65	35	30	178,200,214	
+Elegoo Saturn 4 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.65	35	30	236,236,232	
+Elegoo Saturn 4 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4.4	45	30	80,84,90	
+Elegoo Saturn 4 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	2	20	30	178,200,214	
+Elegoo Saturn 4 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	35	30	120,160,165	
+Elegoo Saturn 4 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.75	23	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.5	30	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.75	25	30	70,80,100	
+Elegoo Saturn 4 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+Elegoo Saturn 4 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	25	30	230,220,196	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Fast (Mecha White)	0.05	2.4	35	30	226,226,222	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Fast (Navy Grey)	0.05	1.9	35	30	70,80,100	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Fast Tough (Grey)	0.05	1.6	25	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Fast Tough (Navy Grey)	0.05	1.9	35	30	70,80,100	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Magna Durable Grey	0.05	2.8	35	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Magna Durable Clear	0.05	3.6	25	30	178,200,214	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Magna Durable Black	0.05	3.5	30	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Sculpt (Clear)	0.05	2	25	30	178,200,214	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	35	30	80,84,90	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Sculpt (Ultra White)	0.05	2	25	30	236,236,232	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Simple V2 (Grey)	0.05	2	15	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious (Clear)	0.05	2.25	20	30	178,200,214	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious (Lava Black)	0.05	3.4	30	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious (Obsidian Black)	0.05	2	20	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious Easy (Grey)	0.05	1.85	25	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	20	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu Easy (Grey)	0.05	1.6	25	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu Nylon Black	0.05	2.3	25	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu Nylon Mecha	0.05	2	60	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2	25	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu (Lava Black)	0.05	3.2	40	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu (Lava Grey)	0.05	2.4	35	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Rebound 55A Black	0.05	4	35	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.6	20	30	60,150,150	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	25	30	70,80,100	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Cast (Purple)	0.05	3.75	45	30	120,70,150	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Cast (Royal Blu)	0.05	4.1	50	30	40,70,170	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Cast (True Blue)	0.05	4.5	50	30	50,90,190	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	25	30	196,226,170	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Craft (High Clear)	0.05	2.4	25	30	178,200,214	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Easy (Grey)	0.05	2	25	30	140,148,160	
+Elegoo Saturn 4 Ultra 16K	Siraya Tech Easy (Obsidian Black)	0.05	1.8	20	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.8	25	30	60,150,150	
+UniFormation GKtwo	Siraya Tech Blu (Lava Black)	0.05	3.6	45	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Blu (Lava Grey)	0.05	2.4	40	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Blu Nylon Black	0.05	2.3	20	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Blu Nylon Mecha	0.05	3.8	60	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.8	25	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Blu Easy (Grey)	0.05	1.6	25	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	1.8	27	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Cast (Purple)	0.05	4.5	45	30	120,70,150	
+UniFormation GKtwo	Siraya Tech Cast (Royal Blu)	0.05	4.8	50	30	40,70,170	
+UniFormation GKtwo	Siraya Tech Cast (True Blue)	0.05	5	50	30	50,90,190	
+UniFormation GKtwo	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	20	30	196,226,170	
+UniFormation GKtwo	Siraya Tech Craft (High Clear)	0.05	2.4	35	30	178,200,214	
+UniFormation GKtwo	Siraya Tech Easy (Grey)	0.05	3.8	20	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Easy (Obsidian Black)	0.05	1.8	25	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	25	30	230,220,196	
+UniFormation GKtwo	Siraya Tech Fast (Mecha White)	0.05	2.4	35	30	226,226,222	
+UniFormation GKtwo	Siraya Tech Fast (Navy Grey)	0.05	1.85	35	30	70,80,100	
+UniFormation GKtwo	Siraya Tech Fast Tough (Grey)	0.05	1.6	25	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Fast Tough (Navy Grey)	0.05	1.85	35	30	70,80,100	
+UniFormation GKtwo	Siraya Tech Magna Durable Black	0.05	3.6	30	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Magna Durable Clear	0.05	3.8	20	30	178,200,214	
+UniFormation GKtwo	Siraya Tech Magna Durable Grey	0.05	3	35	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Sculpt (Clear)	0.05	3.8	35	30	178,200,214	
+UniFormation GKtwo	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	40	30	80,84,90	
+UniFormation GKtwo	Siraya Tech Sculpt (Ultra White)	0.05	3.8	35	30	236,236,232	
+UniFormation GKtwo	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	17	30	178,200,214	
+UniFormation GKtwo	Siraya Tech Simple V2 (Aqua Grey)	0.05	3.8	20	30	120,160,165	
+UniFormation GKtwo	Siraya Tech Simple V2 (Grey)	0.05	3.8	20	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Tenacious (Clear)	0.05	2.25	35	30	178,200,214	
+UniFormation GKtwo	Siraya Tech Tenacious (Lava Black)	0.05	3.6	30	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Tenacious (Obsidian Black)	0.05	3.8	20	30	50,52,58	
+UniFormation GKtwo	Siraya Tech Tenacious Easy (Grey)	0.05	3.8	20	30	140,148,160	
+UniFormation GKtwo	Siraya Tech Tenacious Easy (Navy Grey)	0.05	3.8	20	30	70,80,100	
+UniFormation GKtwo	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+UniFormation GK3	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	25	30	140,148,160	
+UniFormation GK3	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+UniFormation GK3	Siraya Tech Fast (Mecha White)	0.05	3	35	30	226,226,222	
+UniFormation GK3	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+UniFormation GK3	Siraya Tech Blu Nylon Black	0.05	2.8	30	30	50,52,58	
+UniFormation GK3	Siraya Tech Sculpt (Clear)	0.05	2.4	35	30	178,200,214	
+UniFormation GK3	Siraya Tech Cast (Royal Blu)	0.05	6	60	30	40,70,170	
+UniFormation GK3	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+UniFormation GK3	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+UniFormation GK3	Siraya Tech Fast (Navy Grey)	0.05	2.3	35	30	70,80,100	
+UniFormation GK3	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+UniFormation GK3	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	30	30	60,150,150	
+UniFormation GK3	Siraya Tech Blu (Lava Black)	0.05	4.5	45	30	50,52,58	
+UniFormation GK3	Siraya Tech Blu (Lava Grey)	0.05	3	40	30	140,148,160	
+UniFormation GK3	Siraya Tech Rebound 55A Black	0.05	5.3	30	30	50,52,58	
+UniFormation GK3	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+UniFormation GK3	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	30	30	50,52,58	
+UniFormation GK3	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+UniFormation GK3	Siraya Tech Cast (Purple)	0.05	5.5	50	30	120,70,150	
+UniFormation GK3	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	35	30	70,80,100	
+UniFormation GK3	Siraya Tech Cast (True Blue)	0.05	6.5	60	30	50,90,190	
+UniFormation GK3	Siraya Tech Sculpt (Dark Grey)	0.05	4	40	30	80,84,90	
+UniFormation GK3	Siraya Tech Tenacious Flex Black	0.05	3	20	30	50,52,58	
+UniFormation GK3	Siraya Tech Tenacious (Lava Black)	0.05	4.5	30	30	50,52,58	
+UniFormation GK3	Siraya Tech Magna Durable Grey	0.05	3.5	35	30	140,148,160	
+UniFormation GK3	Siraya Tech Magna Durable Clear	0.05	5	25	30	178,200,214	
+UniFormation GK3	Siraya Tech Magna Durable Black	0.05	4.8	35	30	50,52,58	
+UniFormation GK3	Siraya Tech Tenacious (Clear)	0.05	3.2	30	30	178,200,214	
+UniFormation GK3	Siraya Tech Blu Nylon Mecha	0.05	2.2	60	30	140,148,160	
+UniFormation GK3	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	30	30	50,52,58	
+UniFormation GK3	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+UniFormation GK3	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+UniFormation GK3	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+UniFormation GK3	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+UniFormation GK3	Siraya Tech Easy (Obsidian Black)	0.05	2.2	25	30	50,52,58	
+UniFormation GK3	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+UniFormation GK3 Pro	Siraya Tech Tenacious Easy (Grey)	0.05	2	30	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Easy (Grey)	0.05	2	30	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Fast (Mecha White)	0.05	2.4	35	30	226,226,222	
+UniFormation GK3 Pro	Siraya Tech Craft (Glow-in-Dark)	0.05	1.8	30	30	196,226,170	
+UniFormation GK3 Pro	Siraya Tech Blu Nylon Black	0.05	2.3	30	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Sculpt (Clear)	0.05	2	35	30	178,200,214	
+UniFormation GK3 Pro	Siraya Tech Cast (Royal Blu)	0.05	4.4	50	30	40,70,170	
+UniFormation GK3 Pro	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	1.6	20	30	230,220,196	
+UniFormation GK3 Pro	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.5	15	30	178,200,214	
+UniFormation GK3 Pro	Siraya Tech Fast (Navy Grey)	0.05	1.85	35	30	70,80,100	
+UniFormation GK3 Pro	Siraya Tech Craft (High Clear)	0.05	2.4	30	30	178,200,214	
+UniFormation GK3 Pro	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	1.6	25	30	60,150,150	
+UniFormation GK3 Pro	Siraya Tech Blu (Lava Black)	0.05	3.6	45	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Blu (Lava Grey)	0.05	2.4	40	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Rebound 55A Black	0.05	4.5	25	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Fast Tough (Grey)	0.05	1.6	25	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Tenacious (Obsidian Black)	0.05	2	30	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Simple V2 (Grey)	0.05	2	20	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Cast (Purple)	0.05	4	45	30	120,70,150	
+UniFormation GK3 Pro	Siraya Tech Fast Tough (Navy Grey)	0.05	1.85	35	30	70,80,100	
+UniFormation GK3 Pro	Siraya Tech Cast (True Blue)	0.05	4.8	50	30	50,90,190	
+UniFormation GK3 Pro	Siraya Tech Sculpt (Dark Grey)	0.05	3.2	40	30	80,84,90	
+UniFormation GK3 Pro	Siraya Tech Tenacious Flex Black	0.05	2.4	20	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Tenacious (Lava Black)	0.05	3.6	30	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Magna Durable Grey	0.05	3	35	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Magna Durable Black	0.05	3.6	35	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Magna Durable Clear	0.05	4	23	30	178,200,214	
+UniFormation GK3 Pro	Siraya Tech Tenacious (Clear)	0.05	2.25	25	30	178,200,214	
+UniFormation GK3 Pro	Siraya Tech Blu Nylon Mecha	0.05	2	60	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	1.8	27	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Blu (Obsidian Black/V3)	0.05	1.6	25	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2	30	30	70,80,100	
+UniFormation GK3 Pro	Siraya Tech Blu Easy (Grey)	0.05	1.6	25	30	140,148,160	
+UniFormation GK3 Pro	Siraya Tech Simple V2 (Aqua Grey)	0.05	2	25	30	120,160,165	
+UniFormation GK3 Pro	Siraya Tech Easy (Obsidian Black)	0.05	1.8	25	30	50,52,58	
+UniFormation GK3 Pro	Siraya Tech Sculpt (Ultra White)	0.05	2	35	30	236,236,232	
+UniFormation GK3 Ultra	Siraya Tech Sculpt (Ultra White)	0.05	2.4	35	30	236,236,232	
+UniFormation GK3 Ultra	Siraya Tech Tenacious Easy (Grey)	0.05	2.3	35	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Blu (Obsidian Black/V3)	0.05	2	25	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Blu Nylon Black	0.05	2.7	35	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Fast (Grey/White/Green/Smoky Black/Creamy/Metal Grey)	0.05	2	25	30	230,220,196	
+UniFormation GK3 Ultra	Siraya Tech Blu (Clear V2, Emerald Blue)	0.05	2	25	30	60,150,150	
+UniFormation GK3 Ultra	Siraya Tech Blu (Lava Black)	0.05	4.5	70	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Blu (Lava Grey)	0.05	3	65	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Sculpt (Clear)	0.05	2.4	30	30	178,200,214	
+UniFormation GK3 Ultra	Siraya Tech Craft (High Clear)	0.05	3	35	30	178,200,214	
+UniFormation GK3 Ultra	Siraya Tech Easy (Grey)	0.05	2.5	30	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Fast (Mecha White)	0.05	3	40	30	226,226,222	
+UniFormation GK3 Ultra	Siraya Tech Blu Easy (Grey)	0.05	2	30	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Fast Tough (Grey)	0.05	2	25	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Tenacious (Obsidian Black)	0.05	2.5	25	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Tenacious Easy (Navy Grey)	0.05	2.5	30	30	70,80,100	
+UniFormation GK3 Ultra	Siraya Tech Simple V2 (Grey)	0.05	2.5	20	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Craft (Glow-in-Dark)	0.05	2.2	30	30	196,226,170	
+UniFormation GK3 Ultra	Siraya Tech Simple V2 (Aqua Grey)	0.05	2.5	30	30	120,160,165	
+UniFormation GK3 Ultra	Siraya Tech Cast (Purple)	0.05	5	50	30	120,70,150	
+UniFormation GK3 Ultra	Siraya Tech Cast (True Blue)	0.05	6	60	30	50,90,190	
+UniFormation GK3 Ultra	Siraya Tech Cast (Royal Blu)	0.05	5.5	60	30	40,70,170	
+UniFormation GK3 Ultra	Siraya Tech Fast (Navy Grey)	0.05	2.3	45	30	70,80,100	
+UniFormation GK3 Ultra	Siraya Tech Fast Tough (Navy Grey)	0.05	2.3	45	30	70,80,100	
+UniFormation GK3 Ultra	Siraya Tech Blu Nylon Mecha	0.05	2.2	70	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Tenacious Flex Black	0.05	3	23	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Sculpt (Dark Grey)	0.05	4	45	30	80,84,90	
+UniFormation GK3 Ultra	Siraya Tech Tenacious (Clear)	0.05	3	30	30	178,200,214	
+UniFormation GK3 Ultra	Siraya Tech Tenacious (Lava Black)	0.05	4.5	40	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Magna Durable Grey	0.05	3.5	50	30	140,148,160	
+UniFormation GK3 Ultra	Siraya Tech Magna Durable Clear	0.05	5	30	30	178,200,214	
+UniFormation GK3 Ultra	Siraya Tech Magna Durable Black	0.05	4.8	40	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Build (Sonic Grey/Smoky Black)	0.05	2.4	35	30	50,52,58	
+UniFormation GK3 Ultra	Siraya Tech Simple (Clear/Grey/Smoky Black)	0.05	1.9	20	30	178,200,214	
+UniFormation GK3 Ultra	Siraya Tech Easy (Obsidian Black)	0.05	2.2	28	30	50,52,58	

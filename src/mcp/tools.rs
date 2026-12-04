@@ -309,7 +309,30 @@ pub fn list_catalog(args: &Value) -> Result<Output, String> {
         );
     }
     if all || kind == "resins" {
-        out.insert("resins".into(), cat.resins.iter().map(|m| json!({"name": m.name, "exposure_s": m.exposure, "bottom_exposure_s": m.bottom_exposure})).collect());
+        // Resins tested on one printer are many; they are listed for the printer asked about.
+        let printer = text(args, "printer").unwrap_or("");
+        let listed = |m: &&ResinMaterial| if printer.is_empty() { m.printers.is_empty() } else { m.fits(printer) };
+        out.insert(
+            "resins".into(),
+            cat.resins
+                .iter()
+                .filter(listed)
+                .map(|m| {
+                    let mut o = json!({"name": m.name, "exposure_s": m.exposure, "bottom_exposure_s": m.bottom_exposure});
+                    if m.layer_height > 0.0 {
+                        o["tested_layer_height_mm"] = json!((m.layer_height as f64 * 1000.0).round() / 1000.0);
+                    }
+                    if !m.note.is_empty() {
+                        o["note"] = json!(m.note);
+                    }
+                    o
+                })
+                .collect(),
+        );
+        let tested = cat.resins.iter().filter(|m| !m.printers.is_empty()).count();
+        if printer.is_empty() && tested > 0 {
+            out.insert("resins_tested_per_printer".into(), json!(format!("{tested} more resins were tested on particular printers; pass printer to list those for one printer.")));
+        }
     }
     if all || kind == "resin_profiles" {
         out.insert(
