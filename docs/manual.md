@@ -199,6 +199,8 @@ Next to *Thick bridges*:
 
 - **Ironing** runs the hot nozzle over the top surface with very little flow to smooth it. **Ironing type**: all top surfaces, topmost only, or all solid layers. Adjust *Ironing flow*, *spacing* and *speed*. Ironing is slow: use it on small flat tops.
 - **Fuzzy skin** roughens outer walls for grip or looks. Choose which walls (*outline*, *holes* or *both*) and the *thickness*. To roughen only a part of a model, [paint it](#painting-supports-seams-and-fuzzy-skin).
+  - **Fuzzy pattern**: *Classic* puts random bumps at every point. *Smooth* (soft hills), *Ridged* (sharp crests), *Cells* (like a honeycomb or cracked mud) and *Ripples* (even waves) are patterns in space, so they carry on from one layer to the next. **Fuzzy pattern size** sets how large the features are; **Fuzzy detail** lays finer copies of the pattern on top, each **Fuzzy detail strength** times as strong as the one before. The same settings always give the same file.
+  - **Fuzzy skin by**: *Move the nozzle* in and out (as before), *Change the flow* (the nozzle stays on the wall and lays more or less plastic, as if the wall were that much thicker or thinner there), or *Both*.
 
 **Example:** fuzzy skin on a handle for grip, nothing on the rest.
 

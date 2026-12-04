@@ -452,7 +452,8 @@ impl<'a> Writer<'a> {
                 if d > total + fade + 1e-9 {
                     break 'laps;
                 }
-                self.ext_seg(to, z, path.width, h, flow * path.flow_mult * factor.max(0.0), f);
+                let fuzz = path.flow_var.get(i).copied().unwrap_or(1.0) as f64;
+                self.ext_seg(to, z, path.width, h, flow * path.flow_mult * factor.max(0.0) * fuzz, f);
             }
             done += seg;
             if done > total + fade {
@@ -529,10 +530,12 @@ impl<'a> Writer<'a> {
                     let t = (left / seg.max(1e-9)).min(1.0);
                     let end = path.pts[i].lerp(path.pts[j], t);
                     let d = off(i) + (off(j) - off(i)) * t;
-                    self.ext_seg(end, z + d, path.width, thick(d), flow * path.flow_mult, f);
+                    let fuzz = path.flow_var.get(i).copied().unwrap_or(1.0) as f64;
+                    self.ext_seg(end, z + d, path.width, thick(d), flow * path.flow_mult * fuzz, f);
                     break;
                 }
-                self.ext_seg(path.pts[j], z + off(j), path.width, thick(off(j)), flow * path.flow_mult, f);
+                let fuzz = path.flow_var.get(i).copied().unwrap_or(1.0) as f64;
+                self.ext_seg(path.pts[j], z + off(j), path.width, thick(off(j)), flow * path.flow_mult * fuzz, f);
                 left -= seg;
             }
             if fanned {
