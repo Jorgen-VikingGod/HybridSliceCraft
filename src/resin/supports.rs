@@ -94,6 +94,22 @@ impl Nearby {
         }
         false
     }
+    /// Whether a chosen point holds `p`: within `r` of it through space, and
+    /// further by `REACH_GROWS` for each mm `p` rises above the point.
+    fn holds(&self, p: Vec3, r: f32) -> bool {
+        let (kx, ky) = self.key(p);
+        let reach = (r / (1.0 - REACH_GROWS) / self.cell).ceil() as i32;
+        for x in kx - reach..=kx + reach {
+            for y in ky - reach..=ky + reach {
+                if let Some(list) = self.grid.get(&(x, y)) {
+                    if list.iter().any(|o| o.distance(p) < r + REACH_GROWS * (p.z - o.z).max(0.0)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
     /// Whether a chosen point lies within `r` of `p`, measured straight
     /// through space rather than only sideways.
     fn any3(&self, p: Vec3, r: f32) -> bool {
@@ -344,7 +360,6 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
         return out;
     }
     let bvh = Bvh::new(mesh);
-    let (mn, mx) = mesh.bounds();
     let spacing = p.support_spacing.max(0.5);
     let cos_limit = p.support_angle.to_radians().cos();
     let mut near = Nearby::new(spacing);
@@ -367,44 +382,6 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
         }
     }
 
-    // Shoot rays upward through the whole model. Each entry into the solid
-    // from below that faces down steeply enough needs support.
-    let row_h = spacing * 0.866;
-    let rows = ((mx.y - mn.y) / row_h).ceil() as i32 + 1;
-    let cols = ((mx.x - mn.x) / spacing).ceil() as i32 + 1;
-    for r in 0..rows {
-        let y = mn.y + r as f32 * row_h;
-        let shift = if r % 2 == 0 { 0.0 } else { spacing * 0.5 };
-        for c in 0..cols {
-            let x = mn.x + c as f32 * spacing + shift;
-            let mut origin = Vec3::new(x, y, mn.z - 1.0);
-            let mut guard = 0;
-            // How many solid pieces the ray is inside. Overlapping parts have
-            // hidden faces in their middle, and those must not get supports.
-            let mut depth = 0i32;
-            while let Some(hit) = bvh.cast(origin, Vec3::Z, mx.z - origin.z + 1.0) {
-                guard += 1;
-                if guard > 64 {
-                    break;
-                }
-                let facing_down = -hit.normal.z;
-                let entering_from_air = depth == 0 && facing_down > 0.0;
-                depth += if facing_down > 0.0 { 1 } else { -1 };
-                depth = depth.max(0);
-                if entering_from_air && facing_down > cos_limit && hit.point.z > 0.1 {
-                    // 1 for a flat ceiling, 0 right at the support angle: the
-                    // steeper the slope, the further apart its supports.
-                    let flatness = ((facing_down - cos_limit) / (1.0 - cos_limit).max(1e-3)).clamp(0.0, 1.0);
-                    let r = spacing * (0.55 + 0.75 * (1.0 - flatness));
-                    if !near.any(hit.point, r, r * 1.5) {
-                        near.add(hit.point);
-                        out.push(Target { pos: hit.point, normal: hit.normal, critical: false, size: None });
-                    }
-                }
-                origin = hit.point + Vec3::Z * 0.01;
-            }
-        }
-    }
     // Edges that point down like a knife's edge: two faces, each steep enough
     // to hold itself, meeting in a ridge that runs nearly flat. No face there
     // needs support, but the ridge itself starts in the air all along.
@@ -419,13 +396,41 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
         }
     }
 
-    // Fill in what the grid missed: thin parts it shot past, and curved
-    // undersides where its points lie far apart along the surface. Every face
-    // that needs support offers spots on itself; the lowest unheld spot is
-    // taken first, since that is where a layer first hangs in the air.
-    let thin_r = spacing * 0.6 * THIN_DENSITY;
-    let step = (thin_r * 0.5).max(0.2);
-    let mut spots: Vec<(Vec3, Vec3, f32)> = Vec::new();
+    // The rest of every underside: tips are added until the area within their
+    // reach is covered.
+    let spots = surface_spots(mesh, &bvh, p);
+    place_by_coverage(&spots, &mut near, &mut out, p);
+    out
+}
+
+/// A small piece of an underside that needs holding.
+struct Spot {
+    pos: Vec3,
+    normal: Vec3,
+    /// Its share of the underside's area, in mm².
+    area: f32,
+    /// How far a tip reaches to hold it, before the rise allowance.
+    reach: f32,
+}
+
+/// How much further a tip reaches up a slope, per mm the surface rises above
+/// it: a layer only adds a narrow strip to a slope, so one tip holds more of it.
+const REACH_GROWS: f32 = 0.3;
+
+/// A flat underside smaller than this sticks to the film no more than any other.
+const SUCTION_FROM: f32 = 100.0;
+/// From this size on, a flat underside gets all of the extra for flat areas.
+const SUCTION_FULL: f32 = 1000.0;
+
+/// The undersides that need support, cut into spots about a millimetre apart.
+/// Spots hidden inside overlapping parts are left out.
+fn surface_spots(mesh: &Mesh, bvh: &Bvh, p: &ResinProcess) -> Vec<Spot> {
+    let (mn, mx) = mesh.bounds();
+    let spacing = p.support_spacing.max(0.5);
+    let cos_limit = p.support_angle.to_radians().cos();
+    let flat_area = flat_patch_areas(mesh);
+    let step = (spacing * 0.6 * THIN_DENSITY * 0.5).max(0.2);
+    let mut raw: Vec<(Vec3, Vec3, f32, f32, f32)> = Vec::new();
     for i in 0..mesh.t.len() {
         let n = mesh.tri_normal(i);
         let facing_down = -n.z;
@@ -438,36 +443,130 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
         }
         let longest = a.distance(b).max(b.distance(c)).max(c.distance(a));
         let k = ((longest / step).ceil() as usize).clamp(1, 128);
+        let piece = (b - a).cross(c - a).length() * 0.5 / (k * (k + 1) / 2) as f32;
         // Middles of the upright small triangles a k-by-k split makes.
         for u in 0..k {
             for v in 0..k - u {
                 let (fu, fv) = ((u as f32 + 1.0 / 3.0) / k as f32, (v as f32 + 1.0 / 3.0) / k as f32);
-                let p = a + (b - a) * fu + (c - a) * fv;
-                if p.z > 0.1 {
-                    spots.push((p, n, facing_down));
+                let q = a + (b - a) * fu + (c - a) * fv;
+                if q.z > 0.1 {
+                    raw.push((q, n, piece, flat_area[i], facing_down));
                 }
             }
         }
     }
-    spots.sort_by(|x, y| x.0.z.total_cmp(&y.0.z).then(x.0.x.total_cmp(&y.0.x)).then(x.0.y.total_cmp(&y.0.y)));
-    for (p, n, facing_down) in spots {
-        let flatness = ((facing_down - cos_limit) / (1.0 - cos_limit).max(1e-3)).clamp(0.0, 1.0);
-        // Measured along the surface: from the spacing on a flat ceiling to
-        // one and a half times it on a slope that nearly holds itself. The
-        // grid leaves gaps of up to about 0.58 x spacing, so 0.6 adds nothing there.
-        let r = spacing * (0.6 + 0.9 * (1.0 - flatness));
-        if near.any3(p, r * THIN_DENSITY) {
-            continue;
+    let extra = (p.support_flat_extra / 100.0).max(0.0);
+    let mut spots: Vec<Spot> = raw
+        .into_par_iter()
+        .filter(|(q, ..)| entered_from_air(bvh, *q, mn.z, mx.z))
+        .map(|(pos, normal, area, flat, facing_down)| {
+            // 1 for a flat ceiling, 0 right at the support angle: a slope that
+            // nearly holds itself needs its tips further apart.
+            let flatness = ((facing_down - cos_limit) / (1.0 - cos_limit).max(1e-3)).clamp(0.0, 1.0);
+            let mut reach = spacing * (0.6 + 0.9 * (1.0 - flatness));
+            if is_thin(bvh, pos, normal) {
+                reach *= THIN_DENSITY;
+            }
+            // A large flat underside pulls on the film as it lifts: more tips,
+            // the extra counted in tips, so the reach shrinks by its square root.
+            let suction = ((flat - SUCTION_FROM) / (SUCTION_FULL - SUCTION_FROM)).clamp(0.0, 1.0);
+            reach /= (1.0 + extra * suction).sqrt();
+            Spot { pos, normal, area, reach }
+        })
+        .collect();
+    // The lowest unheld spot is taken first, since that is where a layer first hangs in the air.
+    spots.sort_by(|x, y| x.pos.z.total_cmp(&y.pos.z).then(x.pos.x.total_cmp(&y.pos.x)).then(x.pos.y.total_cmp(&y.pos.y)));
+    spots
+}
+
+/// For each face, the area of the flat underside it belongs to: faces facing
+/// nearly straight down that touch, at about the same height. Zero for the rest.
+fn flat_patch_areas(mesh: &Mesh) -> Vec<f32> {
+    let flat_cos = 10f32.to_radians().cos();
+    let n = mesh.t.len();
+    let flat: Vec<bool> = (0..n).map(|i| -mesh.tri_normal(i).z > flat_cos).collect();
+    let mut parent: Vec<usize> = (0..n).collect();
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
         }
-        if !is_thin(&bvh, p, n) && near.any3(p, r) {
-            continue;
-        }
-        if entered_from_air(&bvh, p, mn.z, mx.z) {
-            near.add(p);
-            out.push(Target { pos: p, normal: n, critical: false, size: None });
+        i
+    }
+    // Faces meet where they share a corner; corners are matched by position,
+    // since a loaded model may repeat them.
+    let key = |v: Vec3| ((v.x * 1000.0).round() as i64, (v.y * 1000.0).round() as i64, (v.z * 1000.0).round() as i64);
+    let mut first: ahash::AHashMap<(i64, i64, i64), usize> = ahash::AHashMap::new();
+    for i in (0..n).filter(|&i| flat[i]) {
+        for k in mesh.t[i] {
+            let v = mesh.v[k as usize];
+            match first.get(&key(v)) {
+                Some(&j) => {
+                    let (a, b) = (root(&mut parent, i), root(&mut parent, j));
+                    parent[a] = b;
+                }
+                None => {
+                    first.insert(key(v), i);
+                }
+            }
         }
     }
-    out
+    let mut total: ahash::AHashMap<usize, f32> = ahash::AHashMap::new();
+    for i in (0..n).filter(|&i| flat[i]) {
+        let r = root(&mut parent, i);
+        let [a, b, c] = mesh.t[i].map(|k| mesh.v[k as usize]);
+        *total.entry(r).or_default() += (b - a).cross(c - a).length() * 0.5;
+    }
+    (0..n).map(|i| if flat[i] { total[&root(&mut parent, i)] } else { 0.0 }).collect()
+}
+
+/// How far apart new tips stand in each pass, as a share of the spacing a
+/// spot asks for: a first sparse pass, then up to three that fill the gaps.
+/// The last equals the reach itself, so after it every spot is held.
+const PASSES: [f32; 4] = [1.5, 1.3, 1.15, 1.0];
+
+/// Adds tips until the share of the underside within reach of one reaches the
+/// coverage the settings ask for.
+fn place_by_coverage(spots: &[Spot], near: &mut Nearby, out: &mut Vec<Target>, p: &ResinProcess) {
+    let total: f32 = spots.iter().map(|s| s.area).sum();
+    if total <= 0.0 {
+        return;
+    }
+    let target = (p.support_coverage / 100.0).clamp(0.0, 1.0);
+    for (pass, scale) in PASSES.into_iter().enumerate() {
+        for s in spots {
+            if !near.holds(s.pos, s.reach * scale) {
+                near.add(s.pos);
+                out.push(Target { pos: s.pos, normal: s.normal, critical: false, size: None });
+            }
+        }
+        if pass + 1 < PASSES.len() && covered(spots, near) / total >= target {
+            break;
+        }
+    }
+}
+
+/// The area of the spots that have a tip within reach.
+fn covered(spots: &[Spot], near: &Nearby) -> f32 {
+    spots.iter().filter(|s| near.holds(s.pos, s.reach)).map(|s| s.area).sum()
+}
+
+/// The share of a model's undersides within reach of the given tips, from 0 to 1.
+#[cfg(test)]
+pub fn coverage(mesh: &Mesh, tips: &[Target], p: &ResinProcess) -> f32 {
+    if mesh.is_empty() {
+        return 1.0;
+    }
+    let spots = surface_spots(mesh, &Bvh::new(mesh), p);
+    let total: f32 = spots.iter().map(|s| s.area).sum();
+    if total <= 0.0 {
+        return 1.0;
+    }
+    let mut near = Nearby::new(p.support_spacing.max(0.5));
+    for t in tips {
+        near.add(t.pos);
+    }
+    covered(&spots, &near) / total
 }
 
 /// How much closer together supports stand on a thin part. Thin parts bend
@@ -1421,6 +1520,71 @@ mod tests {
         assert!(worst < p.support_spacing * 1.2, "a spot {worst} mm from the nearest support ({} points)", points.len());
     }
 
+    fn shapes() -> Vec<(&'static str, Mesh)> {
+        let t = |x: f32, y: f32, z: f32| Mat4::from_translation(Vec3::new(x, y, z));
+        vec![
+            ("flat plate", make_box(Vec3::new(60.0, 60.0, 3.0)).transformed(&t(20.0, 20.0, 6.0))),
+            ("sphere", make_sphere(Vec3::new(40.0, 40.0, 25.0), 15.0, 96, 48)),
+            ("wing", make_box(Vec3::new(80.0, 20.0, 2.0)).transformed(&(t(10.0, 30.0, 10.0) * Mat4::from_rotation_y(-25f32.to_radians())))),
+        ]
+    }
+
+    #[test]
+    fn coverage_reaches_what_each_strength_asks_for() {
+        use crate::profiles::SupportPreset;
+        for k in SupportPreset::ALL {
+            let mut p = proc();
+            k.apply(&mut p);
+            for (name, m) in shapes() {
+                let tips = find_points(&m, &p);
+                let c = coverage(&m, &tips, &p);
+                assert!(c * 100.0 >= p.support_coverage - 1e-3, "{name}, {}: {:.1} % covered, {} tips", k.label(), c * 100.0, tips.len());
+            }
+        }
+    }
+
+    #[test]
+    fn no_part_of_an_underside_is_left_far_from_a_tip() {
+        // Whatever the coverage stops at, a spot is never further from a tip
+        // than the first pass's spacing: 1.5 times the reach on a flat ceiling.
+        let p = ResinProcess { support_coverage: 80.0, ..proc() };
+        let m = make_box(Vec3::new(60.0, 60.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0)));
+        let tips = find_points(&m, &p);
+        let limit = p.support_spacing * 0.6 * 1.5;
+        let mut worst: f32 = 0.0;
+        for i in 0..=120 {
+            for j in 0..=120 {
+                let spot = Vec3::new(20.0 + i as f32 * 0.5, 20.0 + j as f32 * 0.5, 6.0);
+                worst = worst.max(tips.iter().map(|t| t.pos.distance(spot)).fold(f32::MAX, f32::min));
+            }
+        }
+        assert!(worst <= limit + 0.3, "a spot {worst:.2} mm from the nearest tip, limit {limit:.2}");
+    }
+
+    #[test]
+    fn simple_shapes_need_fewer_tips_than_a_grid() {
+        // A wing rising at 25 degrees: a grid at the spacing over its underside
+        // would need its area / (0.866 x spacing²) tips.
+        let p = proc();
+        let (_, wing) = shapes().remove(2);
+        let grid = 80.0 * 20.0 / (0.866 * p.support_spacing * p.support_spacing);
+        let tips = find_points(&wing, &p).len();
+        assert!((tips as f32) < grid * 0.85, "{tips} tips, a grid needs {grid:.0}");
+    }
+
+    #[test]
+    fn large_flat_undersides_get_more_tips() {
+        let m = make_box(Vec3::new(60.0, 60.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0)));
+        let plain = find_points(&m, &ResinProcess { support_flat_extra: 0.0, ..proc() }).len();
+        let extra = find_points(&m, &ResinProcess { support_flat_extra: 50.0, ..proc() }).len();
+        assert!(extra as f32 > plain as f32 * 1.3, "{plain} without, {extra} with");
+        // A small flat underside is left as it is.
+        let small = make_box(Vec3::new(8.0, 8.0, 3.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0)));
+        let a = find_points(&small, &ResinProcess { support_flat_extra: 0.0, ..proc() }).len();
+        let b = find_points(&small, &ResinProcess { support_flat_extra: 100.0, ..proc() }).len();
+        assert_eq!(a, b);
+    }
+
     #[test]
     fn the_raft_comes_last_and_splits_off_whole() {
         let m = make_box(Vec3::splat(20.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
@@ -1574,3 +1738,4 @@ mod tests {
         assert_eq!(s.landed_on_model, 1);
     }
 }
+
