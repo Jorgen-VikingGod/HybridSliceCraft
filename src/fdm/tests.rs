@@ -192,7 +192,7 @@ fn table() -> Mesh {
 
 #[test]
 fn supports_appear_under_overhangs() {
-    for kind in [SupportKind::Normal, SupportKind::Tree] {
+    for kind in [SupportKind::Normal, SupportKind::Tree, SupportKind::Organic] {
         let mut p = FdmProcess::default();
         p.support = kind;
         let j = job(centered(table()), p);
@@ -1119,7 +1119,7 @@ fn painted_enforcers_make_support_even_when_supports_are_off() {
 
 #[test]
 fn painted_blockers_keep_support_out() {
-    for kind in [SupportKind::Normal, SupportKind::Tree] {
+    for kind in [SupportKind::Normal, SupportKind::Tree, SupportKind::Organic] {
         let mesh = centered(table());
         let mut p = FdmProcess::default();
         p.support = kind;
@@ -2373,4 +2373,17 @@ fn infill_every_few_layers_keeps_the_plastic() {
     k.process.infill_lines = 2;
     let (side, _) = plastic(&mut k);
     assert!((one - side).abs() / one < 0.03, "{one:.0} against {side:.0}");
+}
+
+#[test]
+fn organic_trees_use_less_plastic_than_grid_supports() {
+    let run = |kind: SupportKind| {
+        let mut j = job(centered(table()), FdmProcess::default());
+        j.process.skirt_loops = 0;
+        j.process.support = kind;
+        let r = slice(&j, &Progress::default()).unwrap();
+        r.filament_by_feature[Feature::Support as usize] + r.filament_by_feature[Feature::SupportInterface as usize]
+    };
+    let (grid, organic) = (run(SupportKind::Normal), run(SupportKind::Organic));
+    assert!(organic > 0.0 && organic < grid * 0.8, "organic {organic} against grid {grid}");
 }

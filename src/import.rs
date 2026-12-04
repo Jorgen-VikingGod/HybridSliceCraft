@@ -884,7 +884,13 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     // Support
     let enable = r.flag("enable_support");
     if let Some(t) = r.text("support_type") {
-        p.support = if t.starts_with("tree") { SupportKind::Tree } else { SupportKind::Normal };
+        p.support = if t.contains("organic") {
+            SupportKind::Organic
+        } else if t.starts_with("tree") {
+            SupportKind::Tree
+        } else {
+            SupportKind::Normal
+        };
     }
     if enable == Some(false) {
         p.support = SupportKind::None;
@@ -906,7 +912,10 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     set!(r, p.tree_branch_angle, "tree_support_branch_angle", num);
     if let Some(d) = r.num("tree_support_tip_diameter") {
         p.tree_tip_radius = d / 2.0;
+        p.organic_tip = d;
     }
+    set!(r, p.organic_angle, "tree_support_branch_angle_organic", num);
+    set!(r, p.organic_diameter, "tree_support_branch_diameter_organic", num);
     // Adhesion
     set!(r, p.skirt_loops, "skirt_loops", uint);
     set!(r, p.skirt_distance, "skirt_distance", num);

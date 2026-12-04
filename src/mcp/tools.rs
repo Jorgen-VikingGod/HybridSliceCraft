@@ -471,7 +471,8 @@ pub fn slice_filament(state: &mut State, args: &Value) -> Result<Output, String>
             "none" | "off" => SupportKind::None,
             "normal" | "grid" => SupportKind::Normal,
             "tree" => SupportKind::Tree,
-            _ => return Err("supports must be none, normal or tree".into()),
+            "organic" => SupportKind::Organic,
+            _ => return Err("supports must be none, normal, tree or organic".into()),
         };
     }
     if let Some(h) = number(args, "layer_height") {
