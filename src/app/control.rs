@@ -203,6 +203,7 @@ fn state(ctx: &egui::Context, app: &App) -> Value {
         (app.show_send, "send"),
         (app.show_note, "note"),
         (app.show_lists, "lists"),
+        (app.show_library, "library"),
         (app.show_about, "about"),
         (app.show_shortcuts, "shortcuts"),
         (app.updater.open, "update"),

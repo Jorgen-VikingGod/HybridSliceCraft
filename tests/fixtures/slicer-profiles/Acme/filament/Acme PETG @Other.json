@@ -1,0 +1,9 @@
+{
+ "type": "filament",
+ "name": "Acme PETG @Other",
+ "inherits": "Generic PLA @base",
+ "instantiation": "true",
+ "compatible_printers": [
+  "Other 0.4 nozzle"
+ ]
+}

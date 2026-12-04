@@ -634,3 +634,19 @@ These times were tested on another printer.	Diese Zeiten wurden auf einem andere
 Any printer	Jeder Drucker	Toute imprimante	Cualquier impresora
 Tested on {printer}.	Getestet auf {printer}.	Testé sur {printer}.	Probado en {printer}.
 The times are for {mm} mm layers; thicker layers need longer.	Die Zeiten gelten für Schichten von {mm} mm; dickere Schichten brauchen länger.	Les temps valent pour des couches de {mm} mm ; des couches plus épaisses demandent plus longtemps.	Los tiempos son para capas de {mm} mm; las capas más gruesas necesitan más tiempo.
+Add printer from library…	Drucker aus Bibliothek hinzufügen…	Ajouter une imprimante depuis la bibliothèque…	Añadir impresora desde la biblioteca…
+Add printer from library	Drucker aus Bibliothek hinzufügen	Ajouter une imprimante depuis la bibliothèque	Añadir impresora desde la biblioteca
+Pick a printer from an installed OrcaSlicer or Bambu Studio and bring it in with its filaments and print settings	Einen Drucker aus einem installierten OrcaSlicer oder Bambu Studio wählen und mit seinen Filamenten und Druckeinstellungen übernehmen	Choisir une imprimante dans un OrcaSlicer ou un Bambu Studio installé et l'ajouter avec ses filaments et ses réglages d'impression	Elegir una impresora de un OrcaSlicer o Bambu Studio instalado y traerla con sus filamentos y ajustes de impresión
+Add printer	Drucker hinzufügen	Ajouter l'imprimante	Añadir impresora
+Choose folder…	Ordner wählen…	Choisir un dossier…	Elegir carpeta…
+Point at the profiles folder of a slicer installed somewhere else	Den Profilordner eines anderswo installierten Slicers angeben	Indiquer le dossier des profils d'un trancheur installé ailleurs	Indicar la carpeta de perfiles de un laminador instalado en otro lugar
+No OrcaSlicer or Bambu Studio was found on this computer. If one is installed somewhere else, for example as an AppImage, choose its profiles folder.	Auf diesem Computer wurde kein OrcaSlicer und kein Bambu Studio gefunden. Wenn eines anderswo installiert ist, zum Beispiel als AppImage, wähle seinen Profilordner.	Aucun OrcaSlicer ni Bambu Studio n'a été trouvé sur cet ordinateur. S'il est installé ailleurs, par exemple en AppImage, choisissez son dossier de profils.	No se encontró OrcaSlicer ni Bambu Studio en este ordenador. Si hay uno instalado en otro lugar, por ejemplo como AppImage, elige su carpeta de perfiles.
+Printers from a slicer installed on this computer. The printer comes in with the filaments and print settings made for it.	Drucker aus einem auf diesem Computer installierten Slicer. Der Drucker kommt mit den Filamenten und Druckeinstellungen, die für ihn gemacht sind.	Imprimantes d'un trancheur installé sur cet ordinateur. L'imprimante arrive avec les filaments et les réglages d'impression faits pour elle.	Impresoras de un laminador instalado en este ordenador. La impresora llega con los filamentos y ajustes de impresión hechos para ella.
+From	Aus	Depuis	Desde
+Maker	Hersteller	Fabricant	Fabricante
+Search	Suchen	Rechercher	Buscar
+Model or nozzle	Modell oder Düse	Modèle ou buse	Modelo o boquilla
+nozzle	Düse	buse	boquilla
+No printers match.	Keine Drucker passen.	Aucune imprimante ne correspond.	Ninguna impresora coincide.
+No printer profiles were found in that folder.	In diesem Ordner wurden keine Druckerprofile gefunden.	Aucun profil d'imprimante n'a été trouvé dans ce dossier.	No se encontraron perfiles de impresora en esa carpeta.
+Choose the profiles folder of a slicer	Profilordner eines Slicers wählen	Choisir le dossier des profils d'un trancheur	Elegir la carpeta de perfiles de un laminador

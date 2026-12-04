@@ -1,0 +1,14 @@
+{
+ "type": "filament",
+ "name": "Generic PLA @base",
+ "instantiation": "false",
+ "filament_type": [
+  "PLA"
+ ],
+ "filament_density": [
+  "1.26"
+ ],
+ "nozzle_temperature": [
+  "200"
+ ]
+}

@@ -17,6 +17,7 @@ pub enum Pick {
     SaveProject,
     OpenProject,
     ImportProfiles,
+    LibraryFolder,
 }
 
 /// The files a dialog's answer names. A Save dialog answers with the one name the person typed
@@ -72,6 +73,7 @@ impl App {
         match then {
             Pick::AddModels => self.import_files(paths),
             Pick::ImportProfiles => self.import_profiles_from(ctx, &paths),
+            Pick::LibraryFolder => self.library_folder_from(ctx, &paths[0]),
             one => {
                 let path = paths.swap_remove(0);
                 match one {
@@ -83,7 +85,7 @@ impl App {
                     Pick::SaveStl { only_selection } => self.export_stl_to(ctx, only_selection, with_extension(path, "stl")),
                     Pick::SaveProject => self.save_project_to(ctx, with_extension(path, "hscproject")),
                     Pick::OpenProject => self.load_project_from(ctx, path),
-                    Pick::AddModels | Pick::ImportProfiles => unreachable!("handled above"),
+                    Pick::AddModels | Pick::ImportProfiles | Pick::LibraryFolder => unreachable!("handled above"),
                 }
             }
         }

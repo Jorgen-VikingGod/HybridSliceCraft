@@ -223,6 +223,7 @@ impl App {
             .show(ui, |ui| self.dock_side(ui, false));
         self.editor_windows(ui);
         self.lists_window(ui);
+        self.library_window(ui);
         self.import_report_window(ui);
         self.mix_window(ui);
         // A drag dropped outside both panels just ends.

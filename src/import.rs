@@ -328,6 +328,8 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
     let area: Vec<(f32, f32)> = r
         .list("printable_area")
         .iter()
+        // Some profiles give the outline as one string: "0x0,300x0,300x300,0x300".
+        .flat_map(|s| s.split(','))
         .filter_map(|s| {
             let (x, y) = s.split_once('x')?;
             Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
@@ -344,6 +346,7 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
     let blocked: Vec<(f32, f32)> = r
         .list("bed_exclude_area")
         .iter()
+        .flat_map(|s| s.split(','))
         .filter_map(|s| {
             let (x, y) = s.split_once('x')?;
             Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
@@ -927,6 +930,19 @@ mod tests {
         assert!(p.zaa_enabled && p.zaa_keep_direction);
         assert!((p.zaa_min_z - 0.08).abs() < 1e-6 && (p.zaa_wall_angle - 40.0).abs() < 1e-6);
         assert!(out.notes.iter().any(|n| n.contains("some_future_setting")), "{:?}", out.notes);
+    }
+
+    #[test]
+    fn reads_a_bed_outline_written_as_one_string() {
+        let out = convert(vec![doc(json!({
+            "type": "machine", "name": "One string", "nozzle_diameter": ["0.4"],
+            "printable_area": "0x0,300x0,300x300,0x300", "printable_height": "400",
+            "bed_exclude_area": "0x0,20x0,20x10,0x10"
+        }))]);
+        let p = &out.printers[0];
+        assert_eq!((p.bed_x, p.bed_y, p.height), (300.0, 300.0, 400.0));
+        assert!(!p.origin_center);
+        assert_eq!(p.exclude_areas.len(), 1);
     }
 
     #[test]
