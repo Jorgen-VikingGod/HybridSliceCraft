@@ -651,15 +651,18 @@ pub enum SupportKind {
     None,
     Normal,
     Tree,
+    /// Round branches that bend round the model and grow thicker toward the plate.
+    Organic,
 }
 
 impl SupportKind {
-    pub const ALL: [SupportKind; 3] = [SupportKind::None, SupportKind::Normal, SupportKind::Tree];
+    pub const ALL: [SupportKind; 4] = [SupportKind::None, SupportKind::Normal, SupportKind::Tree, SupportKind::Organic];
     pub fn label(self) -> &'static str {
         match self {
             SupportKind::None => "No supports",
             SupportKind::Normal => "Grid supports",
             SupportKind::Tree => "Tree supports",
+            SupportKind::Organic => "Organic tree supports",
         }
     }
 }
@@ -877,6 +880,12 @@ pub struct FdmProcess {
     pub support_interface_spacing: f32,
     pub tree_branch_angle: f32,
     pub tree_tip_radius: f32,
+    /// Organic trees: steepest lean of a branch, in degrees from upright.
+    pub organic_angle: f32,
+    /// Organic trees: diameter a single branch grows to, in mm.
+    pub organic_diameter: f32,
+    /// Organic trees: diameter where a branch touches the model, in mm.
+    pub organic_tip: f32,
     // Adhesion
     pub skirt_loops: u32,
     pub skirt_distance: f32,
@@ -1054,6 +1063,9 @@ impl Default for FdmProcess {
             support_interface_spacing: 0.5,
             tree_branch_angle: 40.0,
             tree_tip_radius: 0.8,
+            organic_angle: 40.0,
+            organic_diameter: 3.0,
+            organic_tip: 0.8,
             skirt_loops: 1,
             skirt_distance: 4.0,
             brim_width: 0.0,

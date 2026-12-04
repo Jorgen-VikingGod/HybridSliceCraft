@@ -410,6 +410,36 @@ impl EdgeIndex {
         ts.is_empty() && self.inside(a.lerp(b, 0.5))
     }
 
+    /// Closest point on the region boundary no further than `reach`, searching only the
+    /// rows of edges within that distance.
+    pub fn nearest_boundary_within(&self, p: DVec2, reach: f64) -> Option<DVec2> {
+        if self.buckets.is_empty() {
+            return None;
+        }
+        let last = self.buckets.len() as f64 - 1.0;
+        let lo = ((p.y - reach - self.y0) / self.dy).max(0.0);
+        let hi = ((p.y + reach - self.y0) / self.dy).min(last);
+        if hi < 0.0 || lo > last {
+            return None;
+        }
+        let mut best = None;
+        let mut bd = reach * reach;
+        for b in lo as usize..=hi as usize {
+            for &i in &self.buckets[b] {
+                let (a, q) = self.edges[i as usize];
+                let ab = q - a;
+                let t = ((p - a).dot(ab) / ab.length_squared().max(1e-12)).clamp(0.0, 1.0);
+                let c = a + ab * t;
+                let d = c.distance_squared(p);
+                if d <= bd {
+                    bd = d;
+                    best = Some(c);
+                }
+            }
+        }
+        best
+    }
+
     /// Closest point on the region boundary, searched over every edge.
     pub fn nearest_boundary(&self, p: DVec2) -> Option<DVec2> {
         let mut best = None;

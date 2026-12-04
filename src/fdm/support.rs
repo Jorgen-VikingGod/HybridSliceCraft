@@ -75,7 +75,8 @@ pub fn prepare(slices: &[Region], heights: &[f64], p: &FdmProcess, painted: &Pai
             *o = geom::union2(o, &geom::remove_small(&geom::opening(&forced, 0.1), 0.05));
         }
     });
-    let gap = if kind == SupportKind::Tree { p.support_xy_gap as f64 + 0.2 } else { p.support_xy_gap as f64 };
+    let branches = matches!(kind, SupportKind::Tree | SupportKind::Organic);
+    let gap = if branches { p.support_xy_gap as f64 + 0.2 } else { p.support_xy_gap as f64 };
     let mut clear = clearance(slices, gap);
     // Nothing is supported inside a blocker, however far down it reaches.
     clear.par_iter_mut().enumerate().for_each(|(i, c)| {
@@ -85,11 +86,13 @@ pub fn prepare(slices: &[Region], heights: &[f64], p: &FdmProcess, painted: &Pai
     });
     // On the plate only, a branch may not stand on the model, so it keeps out of
     // the model's whole shadow: everything at or below the layer.
-    let shadow = if kind == SupportKind::Tree && p.support_plate_only { shadows(&clear) } else { Vec::new() };
-    let clear_idx = match kind {
-        SupportKind::Tree if !shadow.is_empty() => shadow.par_iter().map(EdgeIndex::new).collect(),
-        SupportKind::Tree => clear.par_iter().map(EdgeIndex::new).collect(),
-        _ => Vec::new(),
+    let shadow = if branches && p.support_plate_only { shadows(&clear) } else { Vec::new() };
+    let clear_idx = if !branches {
+        Vec::new()
+    } else if !shadow.is_empty() {
+        shadow.par_iter().map(EdgeIndex::new).collect()
+    } else {
+        clear.par_iter().map(EdgeIndex::new).collect()
     };
     Prepared { kind, over, clear, clear_idx, shadow }
 }
@@ -100,7 +103,54 @@ pub fn generate_from(prep: Prepared, slices: &[Region], heights: &[f64], p: &Fdm
         SupportKind::None => vec![SupportLayer::default(); slices.len()],
         SupportKind::Normal => block_supports(prep, slices, p),
         SupportKind::Tree => tree_supports(prep, slices.len(), heights, p),
+        SupportKind::Organic => organic_supports(prep, heights, p),
     }
+}
+
+/// Organic trees: round branches from `organic::grow`, made into support layers.
+fn organic_supports(prep: Prepared, heights: &[f64], p: &FdmProcess) -> Vec<SupportLayer> {
+    let gap = p.support_z_gap as usize;
+    let shape = super::organic::Shape {
+        tip: (p.organic_tip as f64 * 0.5).max(0.2),
+        branch: (p.organic_diameter as f64 * 0.5).max(p.organic_tip as f64 * 0.5).max(0.3),
+        lean: (p.organic_angle as f64).clamp(5.0, 75.0).to_radians().tan(),
+        room: 0.1,
+        spacing: (p.support_spacing as f64 * 1.6).max(2.0),
+    };
+    let circles = super::organic::grow(&prep.over, &prep.clear_idx, heights, gap, shape, p.support_plate_only);
+    bodies(&circles, &prep, gap, p.support_interface_layers as usize, 32)
+}
+
+/// Support layers from round branches: each layer's circles joined, kept off the model,
+/// with interface under what they hold up.
+fn bodies(circles: &[Vec<(DVec2, f64)>], prep: &Prepared, gap: usize, iface_count: usize, sides: usize) -> Vec<SupportLayer> {
+    let (over, clear, shadow) = (&prep.over, &prep.clear, &prep.shadow);
+    (0..circles.len())
+        .into_par_iter()
+        .map(|i| {
+            if circles[i].is_empty() {
+                return SupportLayer::default();
+            }
+            let round: Region = circles[i].iter().map(|(p, r)| geom::circle(*p, *r, sides)).collect();
+            let mut u = geom::union(&round);
+            // Spread the footing on the first layer so trunks stay put.
+            if i == 0 {
+                u = geom::offset_round(&u, 1.2);
+            }
+            let body = geom::diff(&u, shadow.get(i).unwrap_or(&clear[i]));
+            let body = off_the_model_below(&geom::remove_small(&body, 0.2), clear, i, gap);
+            let mut interface: Region = Vec::new();
+            for j in 0..iface_count {
+                if let Some(o) = over.get(i + gap + 1 + j) {
+                    if !o.is_empty() {
+                        interface = geom::union2(&interface, o);
+                    }
+                }
+            }
+            let interface = geom::inter(&body, &geom::offset_round(&interface, 0.8));
+            SupportLayer { body: geom::diff(&body, &interface), interface }
+        })
+        .collect()
 }
 
 fn clearance(slices: &[Region], xy: f64) -> Vec<Region> {
@@ -514,39 +564,9 @@ fn tree_supports(prep: Prepared, n: usize, heights: &[f64], p: &FdmProcess) -> V
         }
     }
 
-    let iface_count = p.support_interface_layers as usize;
-    let mut out: Vec<SupportLayer> = (0..n)
-        .into_par_iter()
-        .map(|i| {
-            if layers[i].is_empty() {
-                return SupportLayer::default();
-            }
-            let circles: Region = layers[i]
-                .iter()
-                .map(|nd| geom::circle(nd.p, nd.radius, 20))
-                .collect();
-            let mut u = geom::union(&circles);
-            // Spread the footing on the first layer so trunks stay put.
-            if i == 0 {
-                u = geom::offset_round(&u, 1.2);
-            }
-            let body = geom::diff(&u, shadow.get(i).unwrap_or(&clear[i]));
-            let body = off_the_model_below(&geom::remove_small(&body, 0.2), &clear, i, gap);
-            let mut interface: Region = Vec::new();
-            for j in 0..iface_count {
-                if let Some(o) = over.get(i + gap + 1 + j) {
-                    if !o.is_empty() {
-                        interface = geom::union2(&interface, o);
-                    }
-                }
-            }
-            let interface = geom::inter(&body, &geom::offset_round(&interface, 0.8));
-            SupportLayer {
-                body: geom::diff(&body, &interface),
-                interface,
-            }
-        })
-        .collect();
+    let circles: Vec<Vec<(DVec2, f64)>> = layers.iter().map(|l| l.iter().map(|nd| (nd.p, nd.radius)).collect()).collect();
+    let prep = Prepared { kind: SupportKind::Tree, over, clear, clear_idx: Vec::new(), shadow };
+    let mut out = bodies(&circles, &prep, gap, p.support_interface_layers as usize, 20);
     out.truncate(n);
     out
 }
@@ -595,7 +615,7 @@ mod tests {
 
     #[test]
     fn support_on_the_model_keeps_a_gap_above_it() {
-        for kind in [SupportKind::Normal, SupportKind::Tree] {
+        for kind in [SupportKind::Normal, SupportKind::Tree, SupportKind::Organic] {
             let s = run(kind, false);
             // The block's top layer is 14; the default gap is one layer.
             assert!(over_block(&s[15]) < 0.01, "{kind:?}: support fused to the block's top: {}", over_block(&s[15]));
@@ -609,7 +629,13 @@ mod tests {
 
     #[test]
     fn tree_on_the_plate_only_never_stands_on_the_model() {
-        let s = run(SupportKind::Tree, true);
+        for kind in [SupportKind::Tree, SupportKind::Organic] {
+            plate_only_check(kind);
+        }
+    }
+
+    fn plate_only_check(kind: SupportKind) {
+        let s = run(kind, true);
         for (i, l) in s.iter().enumerate().skip(15) {
             assert!(over_block(l) < 0.01, "layer {i}: a branch stands above the block ({})", over_block(l));
         }
@@ -626,5 +652,44 @@ mod tests {
                 assert!(area(&s[i - 1]) > 0.0 || i >= 39, "layer {i} has support with nothing under it");
             }
         }
+    }
+
+    #[test]
+    fn organic_branches_go_round_the_model_instead_of_through_it() {
+        let (slices, heights) = ledge_over_block();
+        let p = FdmProcess { support: SupportKind::Organic, ..FdmProcess::default() };
+        let prep = prepare(&slices, &heights, &p, &Painted::default());
+        let shape = super::super::organic::Shape { tip: 0.4, branch: 1.5, lean: 40f64.to_radians().tan(), room: 0.1, spacing: 4.0 };
+        let circles = super::super::organic::grow(&prep.over, &prep.clear_idx, &heights, 1, shape, false);
+        let (mut all, mut cut) = (0.0, 0.0);
+        for (i, layer) in circles.iter().enumerate() {
+            let round: Region = layer.iter().map(|(c, r)| geom::circle(*c, *r, 32)).collect();
+            let round = geom::union(&round);
+            all += geom::region_area(&round);
+            cut += geom::region_area(&geom::inter(&round, &prep.clear[i]));
+        }
+        assert!(all > 10.0);
+        // Branches keep their room; only a sliver where a tip meets the model is cut off.
+        assert!(cut < all * 0.03, "{cut} of {all} would be inside the model");
+    }
+
+    #[test]
+    fn organic_puts_a_tip_under_every_overhang_and_uses_less_than_grid() {
+        let s = run(SupportKind::Organic, false);
+        let (slices, heights) = ledge_over_block();
+        let p = FdmProcess::default();
+        let over = overhangs(&slices, &heights, p.support_angle as f64);
+        let gap = p.support_z_gap as usize;
+        for (i, o) in over.iter().enumerate().skip(gap + 1) {
+            for isl in geom::islands(o) {
+                let l = &s[i - gap - 1];
+                let all: Region = l.body.iter().chain(l.interface.iter()).cloned().collect();
+                let under = geom::region_area(&geom::inter(&geom::union(&all), &geom::offset(&isl.region(), 0.5)));
+                assert!(under > 0.0, "nothing under the overhang on layer {i}");
+            }
+        }
+        let total = |s: &[SupportLayer]| s.iter().map(area).sum::<f64>();
+        let grid = run(SupportKind::Normal, false);
+        assert!(total(&s) < total(&grid) * 0.7, "organic {} against grid {}", total(&s), total(&grid));
     }
 }

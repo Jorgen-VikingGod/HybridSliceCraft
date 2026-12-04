@@ -68,7 +68,7 @@ fn tool_list() -> Value {
                 "profile": {"type": "string", "description": "A print profile name, e.g. \"0.20 mm Balanced\"."},
                 "filaments": {"type": "array", "items": {"type": "string"}, "description": "Filament names, one per tool head, in order."},
                 "layer_height": {"type": "number", "description": "Layer height in mm (also sets the first layer)."},
-                "supports": {"type": "string", "enum": ["none", "normal", "tree"]},
+                "supports": {"type": "string", "enum": ["none", "normal", "tree", "organic"]},
                 "profile_settings": {"type": "object", "description": "Print settings to change, by name from describe_settings (group filament_process), e.g. {\"walls\": 4, \"infill_density\": 25, \"infill_pattern\": \"Gyroid\"}, or {\"zaa_enabled\": true} for Z contouring of curved tops."},
                 "printer_settings": {"type": "object", "description": "Printer settings to change (group filament_printer)."},
                 "filament_settings": {"type": "object", "description": "Settings to change on every filament (group filament), e.g. {\"nozzle\": 215}."},

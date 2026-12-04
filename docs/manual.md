@@ -263,7 +263,7 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 
 ![The Support tab](manual/images/fdm-settings-support.png)
 
-- **Support type**: none, normal (grid) or tree. Tree supports use less plastic and are easier to remove.
+- **Support type**: none, normal (grid), tree or organic tree. Tree supports use less plastic and are easier to remove. **Organic tree supports** are round branches that start thin under each overhang, grow thicker on the way down, lean round the model with room to spare (never through it) and join into trunks as thick as the branches they carry. Set the **Organic branch angle** (how far a branch may lean), the **Organic branch diameter** (how thick a single branch grows) and the **Organic tip diameter** (thinner tips break away more cleanly).
 - **Support style** (normal supports): *Snug* follows the outline of what it holds up; *Grid* fills a rectangle around it.
 - **Support from angle**, **Only from the plate**, **Top gap** (empty layers between support and model), **Side gap**, **Support spacing**, **Interface layers** and **Interface spacing** (dense layers just under the model), and for tree supports **Tree branch angle** and **Tree tip radius**.
 - Support that stands on the model leaves the *Top gap* below it too, so it comes off the surface it rests on. With *Only from the plate*, tree branches steer around the model to reach the plate; a branch that can't is left out whole instead of standing on the model.

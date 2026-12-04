@@ -933,6 +933,11 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.num(ui, "Interface spacing", "", &mut p.support_interface_spacing, b.support_interface_spacing, 0.1..=5.0, "mm", 2, true);
             r.num(ui, "Tree branch angle", "", &mut p.tree_branch_angle, b.tree_branch_angle, 10.0..=70.0, "°", 0, true);
             r.num(ui, "Tree tip radius", "", &mut p.tree_tip_radius, b.tree_tip_radius, 0.2..=5.0, "mm", 2, true);
+            if p.support == SupportKind::Organic || !r.filter.is_empty() {
+                r.num(ui, "Organic branch angle", "How far a branch may lean from upright to go round the model.", &mut p.organic_angle, b.organic_angle, 5.0..=75.0, "°", 0, true);
+                r.num(ui, "Organic branch diameter", "How thick a single branch grows on its way down. Where branches join, the trunk carries the thickness of all of them.", &mut p.organic_diameter, b.organic_diameter, 1.0..=10.0, "mm", 1, true);
+                r.num(ui, "Organic tip diameter", "How thick a branch is where it touches the model. Thinner tips break away more cleanly.", &mut p.organic_tip, b.organic_tip, 0.3..=5.0, "mm", 2, true);
+            }
             group(ui, r, "BRIDGES");
             r.num(ui, "Bridge flow", "", &mut p.bridge_flow, b.bridge_flow, 0.3..=1.5, "", 2, true);
             r.flag(ui, "Thick bridges", "Print bridges as round strands as wide as the nozzle, which sag less over long gaps.", &mut p.thick_bridges, b.thick_bridges, true);

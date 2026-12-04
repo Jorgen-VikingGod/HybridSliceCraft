@@ -6,6 +6,7 @@ pub mod contour;
 pub mod flow;
 pub mod infill;
 pub mod noise;
+pub mod organic;
 pub mod marks;
 pub mod painting;
 pub mod plan;
