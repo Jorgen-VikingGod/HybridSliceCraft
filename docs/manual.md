@@ -473,7 +473,7 @@ After slicing: the **Print** card shows **time, filament weight and length, cost
 
 # Resin (MSLA)
 
-Switch to **Resin** at the top. The program has presets for Elegoo and Anycubic printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), CTB (versions 3 to 5, plain or encrypted), GOO, NanoDLP, LUMEN and several Anycubic types.
+Switch to **Resin** at the top. The program has presets for Elegoo, Anycubic, UniFormation, Phrozen, Prusa and Concepts3D printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), CTB (versions 3 to 5, plain or encrypted), GOO, NanoDLP, LUMEN and several Anycubic types.
 
 ![Resin workspace: a model on the plate and the cards on both sides](manual/images/resin-prepare.png)
 

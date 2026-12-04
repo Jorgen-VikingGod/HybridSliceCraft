@@ -2436,6 +2436,14 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
         ("UniFormation", "UniFormation GK3", 15120, 6230, 211.68, 118.37, 240.0, "ctb", true, false),
         ("UniFormation", "UniFormation GK3 Pro", 15120, 6230, 211.68, 118.37, 240.0, "ctb", true, false),
         ("UniFormation", "UniFormation GK3 Ultra", 15120, 6230, 302.40, 161.98, 300.0, "ctb", true, false),
+        ("Phrozen", "Phrozen Sonic Mighty Revo", 13320, 5120, 223.78, 126.98, 235.0, "ctb", false, false),
+        ("Phrozen", "Phrozen Sonic Mighty 12K", 11520, 5120, 218.88, 122.88, 235.0, "ctb", false, false),
+        ("Phrozen", "Phrozen Sonic Mighty 8K", 7680, 4320, 218.88, 123.12, 235.0, "ctb", false, false),
+        ("Phrozen", "Phrozen Sonic Mini 8K S", 7536, 3240, 165.79, 71.28, 170.0, "ctb", false, false),
+        ("Phrozen", "Phrozen Sonic Mini 8K", 7500, 3240, 165.00, 71.28, 180.0, "ctb", false, false),
+        ("Prusa", "Prusa SL1S Speed", 2560, 1620, 127.00, 80.00, 150.0, "sl1", false, false),
+        ("Prusa", "Prusa SL1", 2560, 1620, 127.00, 80.00, 150.0, "sl1", false, false),
+        ("Concepts3D", "Concepts3D Athena II", 11520, 5120, 218.88, 122.88, 235.0, "nanodlp", false, false),
     ];
     TABLE
         .iter()
@@ -2497,6 +2505,53 @@ mod brand_tests {
             assert!(crate::resin::export::ResinFormat::from_extension(&p.format).is_some(), "{}", p.name);
             let (px, py) = (p.size_x / p.res_x as f32, p.size_y / p.res_y as f32);
             assert!((0.005..0.15).contains(&px) && (0.005..0.15).contains(&py), "{} pixel {px}x{py}", p.name);
+        }
+    }
+
+    #[test]
+    fn the_newer_resin_printers_match_their_specifications() {
+        // (name, pixels across, pixels deep, pixel size across and deep in microns, height), as the makers publish them.
+        let spec = [
+            ("Phrozen Sonic Mighty Revo", 13320, 5120, 16.8, 24.8, 235.0),
+            ("Phrozen Sonic Mighty 12K", 11520, 5120, 19.0, 24.0, 235.0),
+            ("Phrozen Sonic Mighty 8K", 7680, 4320, 28.5, 28.5, 235.0),
+            ("Phrozen Sonic Mini 8K S", 7536, 3240, 22.0, 22.0, 170.0),
+            ("Phrozen Sonic Mini 8K", 7500, 3240, 22.0, 22.0, 180.0),
+            ("Prusa SL1S Speed", 2560, 1620, 49.6, 49.4, 150.0),
+            ("Concepts3D Athena II", 11520, 5120, 19.0, 24.0, 235.0),
+            ("Elegoo Saturn 4 Ultra 16K", 15120, 6230, 14.0, 19.0, 220.0),
+            ("Elegoo Mars 5 Ultra", 8520, 4320, 18.0, 18.0, 165.0),
+            ("UniFormation GK3", 15120, 6230, 14.0, 19.0, 240.0),
+            ("UniFormation GKtwo", 7680, 4320, 29.7, 29.7, 245.0),
+        ];
+        let list = brand_resin_printers();
+        for (name, rx, ry, px, py, h) in spec {
+            let p = list.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("{name} missing"));
+            assert_eq!((p.res_x, p.res_y), (rx, ry), "{name}");
+            assert!((p.size_x / rx as f32 * 1000.0 - px).abs() < 0.3 && (p.size_y / ry as f32 * 1000.0 - py).abs() < 0.3, "{name} pixel");
+            assert_eq!(p.height, h, "{name}");
+        }
+    }
+
+    #[test]
+    fn every_resin_preset_slices_a_small_part() {
+        use crate::resin::{slice, ResinJob};
+        let cat = Catalogue::builtin();
+        let part = crate::mesh::make_box(glam::Vec3::new(6.0, 5.0, 0.5));
+        for printer in &cat.resin_printers {
+            let centre = glam::Vec3::new(printer.size_x / 2.0, printer.size_y / 2.0, 0.0);
+            let job = ResinJob {
+                solid: std::sync::Arc::new(part.transformed(&glam::Mat4::from_translation(centre))),
+                negative: Default::default(),
+                printer: printer.clone(),
+                material: cat.resins[0].clone(),
+                process: ResinProcess { layer_height: 0.1, bottom_layers: 1, ..Default::default() },
+                name: "part".into(),
+            };
+            let res = slice(&job, None, &crate::slicing::Progress::default()).unwrap();
+            assert_eq!(res.layers.len(), 5, "{}", printer.name);
+            let area = res.stats[2].area_mm2;
+            assert!((area - 30.0).abs() < 1.5, "{}: {area} mm²", printer.name);
         }
     }
 
