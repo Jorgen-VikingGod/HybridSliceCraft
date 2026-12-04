@@ -2,6 +2,7 @@
 //! heavy work to background threads so the interface never freezes.
 
 mod actions;
+mod calibrate;
 mod context;
 mod control;
 pub mod craft;
@@ -346,6 +347,8 @@ pub struct App {
     pub show_lists: bool,
     /// The window that adds a printer from an installed slicer's profiles.
     pub show_library: bool,
+    /// The range dialog of a calibration print, while it is open.
+    pub cal_setup: Option<crate::shapes::CalSetup>,
     pub library: library::LibraryPicker,
     pub show_about: bool,
     pub updater: updates::Updater,
@@ -536,6 +539,7 @@ impl App {
             resins_for_all_printers: false,
             show_lists: false,
             show_library: false,
+            cal_setup: None,
             library: Default::default(),
             show_about: false,
             updater: updates::Updater::default(),

@@ -63,7 +63,7 @@ fn tool_list() -> Value {
             "description": "Slice models for a filament (FDM) printer and write the G-code file. Returns print time, filament use, cost, warnings and a slice_id for render_layer. Give models, or a calibration model instead.",
             "inputSchema": {"type": "object", "properties": {
                 "models": models,
-                "calibration": {"type": "string", "enum": ["temperature_tower", "flow_test", "retraction_test", "pressure_advance_tower", "max_flow_tower", "speed_ripple_tower", "first_layer_test"], "description": "Slice a ready-made calibration print instead of models."},
+                "calibration": {"type": "string", "enum": ["temperature_tower", "flow_test", "flow_test_fine", "retraction_test", "pressure_advance_tower", "pressure_advance_lines", "pressure_advance_pattern", "max_flow_tower", "speed_ripple_tower", "input_shaper_frequency_tower", "input_shaper_damping_tower", "cornering_tower", "first_layer_test"], "description": "Slice a ready-made calibration print instead of models."},
                 "printer": {"type": "string", "description": "A filament printer name from list_catalog (a unique part of the name is enough). Default: the first."},
                 "profile": {"type": "string", "description": "A print profile name, e.g. \"0.20 mm Balanced\"."},
                 "filaments": {"type": "array", "items": {"type": "string"}, "description": "Filament names, one per tool head, in order."},

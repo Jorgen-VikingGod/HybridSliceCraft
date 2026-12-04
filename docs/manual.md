@@ -404,7 +404,14 @@ After slicing: the **Print** card shows **time, filament weight and length, cost
 
 ## Calibration tests
 
-*Calibrate* menu: **Temperature tower**, **Flow test**, **Retraction test**, **Pressure advance tower**, **Max flow tower**, **Speed ripple tower** and **First layer test**. Each adds a ready-made model with the right changes at the right heights (temperature, retraction, pressure advance, speed or flow). Slice, print, and read off the best height.
+*Calibrate* menu: **Temperature tower**, **Flow test**, **Flow test, fine**, **Retraction test**, **Pressure advance tower**, **Pressure advance lines**, **Pressure advance pattern**, **Max flow tower**, **Speed ripple tower**, **Input shaper frequency tower**, **Input shaper damping tower**, **Cornering tower** and **First layer test**. Each adds a ready-made model with the right changes at the right heights or on the right pieces. Slice, print, and read off the best one; the note on the plate says which value is where.
+
+- Entries ending in "…" first ask for the range to try: **From**, **To** and **Step**, and for the towers that need it the **Print speed** (fast enough to show the effect) and the input shaper frequency.
+- **Flow** in two passes: the *Flow test* puts five slabs from 90 % to 110 % in a row; the *fine* test then tries steps of 1 % in rows of three. Pieces that must be told apart stand in a fixed order next to a small square that marks the first.
+- **Pressure advance** three ways: the *tower* changes it with height; the *lines* print one straight line per value, front to back (choose the line that is even from end to end); the *pattern* prints nested chevrons, left to right (choose the sharpest corner without a bulge or a gap after it).
+- **Speed ripple tower** (vertical fine artefacts, VFA): one speed per step; avoid the speeds where fine vertical ripples show.
+- **Input shaper towers** print thin walls fast and change the input shaper's frequency (or its damping, at a set frequency) with every step. Choose the step with the least ringing after the corners. The printer must have its input shaper on (Klipper `SET_INPUT_SHAPER`, Marlin and RepRapFirmware `M593`).
+- **Cornering tower**: how fast corners may be taken, one value per step (Klipper square corner velocity, Marlin jerk with the matching junction deviation, RepRapFirmware `M566`). Keep the highest step whose corners are still crisp and enter it as the printer's corner speed.
 
 **Example:** print the *Temperature tower* for a new spool, find the cleanest section and set that temperature in the filament window.
 

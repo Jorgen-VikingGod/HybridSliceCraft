@@ -147,6 +147,8 @@ pub struct JobObject {
     pub flow: f32,
     pub infill: Option<f32>,
     pub walls: Option<u32>,
+    /// Pressure advance for this object alone (calibration prints).
+    pub pressure_advance: Option<f32>,
     /// This model's own brim width in mm, 0 for none; `None` follows the print settings.
     pub brim: Option<f32>,
     /// Settings that change between two heights of this model.
@@ -176,6 +178,12 @@ pub enum ZChange {
     Volumetric(f32),
     /// Print all lines at this speed in mm/s.
     Speed(f32),
+    /// Input shaper frequency in Hz, on both axes.
+    ShaperFrequency(f32),
+    /// Input shaper damping ratio, on both axes.
+    ShaperDamping(f32),
+    /// How fast corners may be taken, in mm/s (jerk or square corner velocity).
+    Cornering(f32),
 }
 
 /// Something the user asks for at a height: a pause, a filament swap or any

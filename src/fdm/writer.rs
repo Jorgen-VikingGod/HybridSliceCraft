@@ -84,6 +84,8 @@ pub(super) struct Writer<'a> {
     pub volumetric_override: Option<f64>,
     /// Calibration: one speed in mm/s for every line.
     pub speed_override: Option<f64>,
+    /// The pressure advance last set for an object of its own, so it is sent only on a change.
+    pub object_pa: Option<f32>,
     pub last_fan: f64,
     pub last_accel: f64,
     pub feed: f64,
