@@ -473,6 +473,7 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - The rest of each down-facing surface is covered tip by tip: each tip holds the area within its reach (a little more than half the *Spacing*), more of it uphill, since every layer adds only a thin strip to a slope. A first pass places tips apart; up to three more passes fill the gaps between them until the share set in **Coverage** is held. Flat undersides get the full density; slopes that nearly hold themselves get fewer supports and fewer marks.
   - Large flat undersides stick to the film as it lifts and pull hard on their supports. **Large flat areas** adds that many percent more tips under a flat underside of 1000 mm² or more, less for smaller ones, and none under 100 mm².
   - Thin parts, less than 3 mm across, such as arms, horns and tails, get supports closer together, because they bend in the peel.
+  - Under a part thinner than the tip, such as a finger, a sword or an antenna, the tip is made smaller, at most four fifths of the part's width, and sinks in no more than a quarter of it, so the mark it leaves is no bigger than the detail. *Tip diameter* is the most a tip may be.
   - Pillars taller than 20 mm get thicker, up to half as thick again at 50 mm, so they don't sway in the peel.
   - The raft keeps clear of any part of the model that stands on the plate.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.
