@@ -1116,6 +1116,11 @@ pub struct ResinProcess {
     pub base_diameter: f32,
     pub support_angle: f32,
     pub support_spacing: f32,
+    /// Share of the undersides, in percent, that must be within reach of a tip
+    /// before automatic placement stops filling gaps.
+    pub support_coverage: f32,
+    /// Percent more tips under large flat undersides, which pull on the film.
+    pub support_flat_extra: f32,
     pub branch_merge: f32,
     /// Allow supports to stand on the model when nothing else can hold a part.
     pub supports_on_model: bool,
@@ -1166,19 +1171,21 @@ impl SupportPreset {
         }
     }
 
-    /// (support angle, spacing, tip, contact depth, pillar, base, join distance)
-    fn values(self) -> (f32, f32, f32, f32, f32, f32, f32) {
+    /// (support angle, spacing, tip, contact depth, pillar, base, join distance, coverage, flat extra)
+    fn values(self) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32) {
         match self {
-            SupportPreset::Light => (32.0, 7.0, 0.30, 0.10, 1.0, 4.0, 10.0),
-            SupportPreset::Medium => (40.0, 5.0, 0.35, 0.12, 1.2, 5.0, 8.0),
-            SupportPreset::Heavy => (50.0, 3.5, 0.50, 0.15, 1.6, 6.5, 6.0),
+            SupportPreset::Light => (32.0, 7.0, 0.30, 0.10, 1.0, 4.0, 10.0, 90.0, 25.0),
+            SupportPreset::Medium => (40.0, 5.0, 0.35, 0.12, 1.2, 5.0, 8.0, 97.0, 50.0),
+            SupportPreset::Heavy => (50.0, 3.5, 0.50, 0.15, 1.6, 6.5, 6.0, 100.0, 100.0),
         }
     }
 
     pub fn apply(self, p: &mut ResinProcess) {
-        let (angle, spacing, tip, depth, pillar, base, join) = self.values();
+        let (angle, spacing, tip, depth, pillar, base, join, coverage, flat) = self.values();
         p.support_angle = angle;
         p.support_spacing = spacing;
+        p.support_coverage = coverage;
+        p.support_flat_extra = flat;
         p.tip_diameter = tip;
         p.contact_depth = depth;
         p.pillar_diameter = pillar;
@@ -1191,8 +1198,8 @@ impl SupportPreset {
         Self::ALL.into_iter().find(|k| {
             let mut q = p.clone();
             k.apply(&mut q);
-            (q.support_angle, q.support_spacing, q.tip_diameter, q.contact_depth, q.pillar_diameter, q.base_diameter, q.branch_merge)
-                == (p.support_angle, p.support_spacing, p.tip_diameter, p.contact_depth, p.pillar_diameter, p.base_diameter, p.branch_merge)
+            (q.support_angle, q.support_spacing, q.tip_diameter, q.contact_depth, q.pillar_diameter, q.base_diameter, q.branch_merge, q.support_coverage, q.support_flat_extra)
+                == (p.support_angle, p.support_spacing, p.tip_diameter, p.contact_depth, p.pillar_diameter, p.base_diameter, p.branch_merge, p.support_coverage, p.support_flat_extra)
         })
     }
 }
@@ -1235,6 +1242,8 @@ impl Default for ResinProcess {
             base_diameter: 5.0,
             support_angle: 40.0,
             support_spacing: 5.0,
+            support_coverage: 97.0,
+            support_flat_extra: 50.0,
             branch_merge: 8.0,
             supports_on_model: true,
             brace: true,

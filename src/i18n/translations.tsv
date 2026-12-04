@@ -226,6 +226,10 @@ Slice the plate to see time, resin and cost.	Slice die Platte, um Zeit, Harz und
 Sliced in	Geslict in	Tranché en	Laminado en
 Solid infill	Massive Füllung	Remplissage plein	Relleno sólido
 Spacing	Abstand	Espacement	Espaciado
+Coverage	Abdeckung	Couverture	Cobertura
+Share of the undersides held by a tip close enough. Less than 100 leaves small gaps on gentle areas, for fewer marks.	Anteil der Unterseiten, den eine Spitze in der Nähe hält. Unter 100 bleiben auf flachen Schrägen kleine Lücken, für weniger Spuren.	Part des dessous tenue par une pointe assez proche. Moins de 100 laisse de petits vides sur les pentes douces, pour moins de marques.	Parte de las caras inferiores que sostiene una punta cercana. Menos de 100 deja pequeños huecos en las pendientes suaves, para menos marcas.
+Large flat areas	Große flache Flächen	Grandes surfaces planes	Grandes zonas planas
+Large flat undersides stick to the film as it lifts. This many percent more tips hold them.	Große flache Unterseiten haften beim Abheben an der Folie. So viel Prozent mehr Spitzen halten sie.	Les grands dessous plats collent au film quand il se soulève. Autant de pour cent de pointes en plus les tiennent.	Las grandes caras inferiores planas se pegan a la película al levantar. Este porcentaje de puntas más las sostiene.
 Sparse infill	Lockere Füllung	Remplissage clairsemé	Relleno disperso
 Sphere, 20 mm	Kugel, 20 mm	Sphère, 20 mm	Esfera, 20 mm
 Spiral vase	Spiralvase	Vase en spirale	Jarrón en espiral

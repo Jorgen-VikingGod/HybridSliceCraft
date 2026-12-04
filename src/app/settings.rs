@@ -992,6 +992,8 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Lift off the plate", "Room under the model for supports.", &mut p.lift_from_plate, b.lift_from_plate, 0.0..=40.0, "mm", 1, false);
             r.num(ui, "Support needed from", "Surfaces shallower than this get supports.", &mut p.support_angle, b.support_angle, 5.0..=85.0, "°", 0, false);
             r.num(ui, "Spacing", "Closer supports hold better but leave more marks.", &mut p.support_spacing, b.support_spacing, 1.0..=20.0, "mm", 1, false);
+            r.num(ui, "Coverage", "Share of the undersides held by a tip close enough. Less than 100 leaves small gaps on gentle areas, for fewer marks.", &mut p.support_coverage, b.support_coverage, 50.0..=100.0, "%", 0, true);
+            r.num(ui, "Large flat areas", "Large flat undersides stick to the film as it lifts. This many percent more tips hold them.", &mut p.support_flat_extra, b.support_flat_extra, 0.0..=200.0, "%", 0, true);
             group(ui, r, "SHAPE");
             r.num(ui, "Tip diameter", "Where the support touches the model.", &mut p.tip_diameter, b.tip_diameter, 0.1..=2.0, "mm", 2, false);
             r.num(ui, "Contact depth", "How far a tip sinks into the surface. Shallower snaps off more cleanly; deeper holds better.", &mut p.contact_depth, b.contact_depth, 0.0..=0.6, "mm", 2, false);

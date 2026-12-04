@@ -468,7 +468,8 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - Every part that would start in mid-air is held at its lowest point first.
   - The outer rims of down-facing areas, where a layer starts to peel, get supports all along, a little closer together than the rest. On rounded parts that is where the surface turns steep enough to hold itself.
   - Edges that point down like a knife's edge, such as the lower edge of a wing or blade, are held along their length, even when both faces beside them are steep.
-  - The rest of each down-facing surface is filled in evenly, measured along the surface, so curved undersides get as many supports as flat ones. Flat undersides get the full density; slopes that nearly hold themselves get fewer supports and fewer marks.
+  - The rest of each down-facing surface is covered tip by tip: each tip holds the area within its reach (a little more than half the *Spacing*), more of it uphill, since every layer adds only a thin strip to a slope. A first pass places tips apart; up to three more passes fill the gaps between them until the share set in **Coverage** is held. Flat undersides get the full density; slopes that nearly hold themselves get fewer supports and fewer marks.
+  - Large flat undersides stick to the film as it lifts and pull hard on their supports. **Large flat areas** adds that many percent more tips under a flat underside of 1000 mm² or more, less for smaller ones, and none under 100 mm².
   - Thin parts, less than 3 mm across, such as arms, horns and tails, get supports closer together, because they bend in the peel.
   - Pillars taller than 20 mm get thicker, up to half as thick again at 50 mm, so they don't sway in the peel.
   - The raft keeps clear of any part of the model that stands on the plate.
@@ -477,7 +478,7 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - Looking from below the plate, the raft turns see-through, so you can see the underside of the model and place supports there.
   ![Placing supports by hand](manual/images/resin-support-points.png)
 - **Keep these sizes** fixes the thickness of the supports placed so far. A new *Strength* or new sizes then apply only to supports added after that, so you can add light supports automatically, keep them, pick *Heavy* and place a few thick ones by hand where the model needs more. **Follow the settings** lets all of them take the print settings again.
-- *Print settings → Supports*: **Support needed from** (angle), **Spacing**, **Tip diameter**, **Contact depth** (shallower snaps off more cleanly, deeper holds better), **Tip length**, **Pillar diameter**, **Base diameter**, **Join pillars within**, **Cross-bracing**, **Allow on the model**, and the **Raft** (thickness, margin, edge slope, vent holes).
+- *Print settings → Supports*: **Support needed from** (angle), **Spacing**, **Coverage**, **Large flat areas**, **Tip diameter**, **Contact depth** (shallower snaps off more cleanly, deeper holds better), **Tip length**, **Pillar diameter**, **Base diameter**, **Join pillars within**, **Cross-bracing**, **Allow on the model**, and the **Raft** (thickness, margin, edge slope, vent holes).
 - **Raft vent holes** (on by default) punch round holes on a staggered grid through the raft, clear of the pillar feet and the raft's edge. They save resin (about a quarter of the raft with the default 2 mm holes every 3 mm), let resin flow through and lower the pull while peeling. Larger holes or closer spacing save more; turn them off for a solid raft.
 
 **Examples:** tip 0.4 mm and contact depth 0.15 mm for minis; tip 0.8 mm for big heavy parts.
