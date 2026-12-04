@@ -1183,6 +1183,7 @@ name = "craft-font-catalog"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=dd63284c27a3d4592c2f6f7ad2c5c841a018004f#dd63284c27a3d4592c2f6f7ad2c5c841a018004f"
 dependencies = [
+ "fontique",
  "harfrust 0.13.3",
  "kurbo",
  "skrifa 0.47.0",
@@ -2268,6 +2269,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "fontique"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6688bc1294fe7117d788937b6c53480169b29c566954af490830d4c09da9516a"
+dependencies = [
+ "hashbrown 0.17.1",
+ "linebender_resource_handle",
+ "memmap2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-text",
+ "objc2-foundation 0.3.2",
+ "parlance",
+ "read-fonts 0.41.0",
+ "roxmltree",
+ "smallvec",
+ "windows",
+ "windows-core",
+ "yeslogic-fontconfig-sys",
+]
+
+[[package]]
 name = "foreign-types"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2734,6 +2757,7 @@ dependencies = [
  "craft-automation",
  "craft-behavior",
  "craft-dialogs",
+ "craft-font-catalog",
  "craft-host",
  "craft-i18n",
  "craft-jpeg",
@@ -2746,6 +2770,7 @@ dependencies = [
  "craft-quit",
  "craft-settings",
  "craft-sniff",
+ "craft-svg",
  "craft-theme",
  "craft-ui",
  "craft-window",
@@ -2755,7 +2780,9 @@ dependencies = [
  "egui",
  "egui-wgpu",
  "egui-winit",
+ "epaint_default_fonts",
  "glam",
+ "kurbo",
  "lumen-format",
  "md-5",
  "png 0.18.1",
@@ -2765,6 +2792,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "skrifa 0.47.0",
  "truck-meshalgo",
  "truck-modeling",
  "truck-stepio",
@@ -4264,6 +4292,12 @@ dependencies = [
  "smallvec",
  "windows-link",
 ]
+
+[[package]]
+name = "parlance"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d4dcf6494b3c3efb17296ea83ed6b0040d857785b2806e66d61ef3f73f5e03ef"
 
 [[package]]
 name = "password-hash"
@@ -7002,6 +7036,17 @@ name = "xml-rs"
 version = "0.8.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+
+[[package]]
+name = "yeslogic-fontconfig-sys"
+version = "6.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2232035104db97d8ded0e24a20d6ba61a0f904e5830d437f411d9a499336224"
+dependencies = [
+ "dlib",
+ "once_cell",
+ "pkg-config",
+]
 
 [[package]]
 name = "yoke"

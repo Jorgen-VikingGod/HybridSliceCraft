@@ -846,3 +846,39 @@ None found.	Keine gefunden.	Aucune trouvée.	No se encontró ninguna.
 Pick one	Einen wählen	En choisir une	Elige una
 Serial and code	Seriennummer und Code	Numéro de série et code	Número de serie y código
 No printers answered. Type the address instead.	Kein Drucker hat geantwortet. Gib die Adresse ein.	Aucune imprimante n'a répondu. Tapez son adresse.	Ninguna impresora respondió. Escribe la dirección.
+Fix holes, gaps and faces pointing the wrong way, and remove loose crumbs and parts hidden inside others	Löcher, Spalten und falsch herum zeigende Flächen reparieren und lose Krümel sowie in anderen versteckte Teile entfernen	Réparer les trous, les fentes et les faces à l'envers, et retirer les miettes isolées et les pièces cachées dans d'autres	Reparar agujeros, huecos y caras al revés, y quitar migas sueltas y piezas escondidas dentro de otras
+Simplify	Vereinfachen	Simplifier	Simplificar
+Use fewer triangles. The surface moves no more than the amount next to it.	Weniger Dreiecke verwenden. Die Oberfläche verschiebt sich nicht mehr als der Wert daneben.	Utiliser moins de triangles. La surface ne bouge pas plus que la valeur à côté.	Usar menos triángulos. La superficie no se mueve más que el valor de al lado.
+How far the simplified surface may move from the original	Wie weit sich die vereinfachte Oberfläche vom Original entfernen darf	Jusqu'où la surface simplifiée peut s'écarter de l'originale	Cuánto puede alejarse la superficie simplificada de la original
+Join	Vereinen	Unir	Unir
+Subtract	Abziehen	Soustraire	Restar
+Intersect	Schnittmenge	Intersection	Intersección
+Make the selected models one solid, without the parts inside each other	Die gewählten Modelle zu einem Körper machen, ohne die Teile ineinander	Faire des modèles choisis un seul solide, sans les parties l'une dans l'autre	Hacer de los modelos elegidos un solo sólido, sin las partes metidas unas en otras
+Take the other selected models out of the one selected first	Die anderen gewählten Modelle aus dem zuerst gewählten herausnehmen	Retirer les autres modèles choisis de celui choisi en premier	Quitar los demás modelos elegidos del que se eligió primero
+Keep only where the selected models overlap	Nur behalten, wo sich die gewählten Modelle überlappen	Ne garder que là où les modèles choisis se chevauchent	Conservar solo donde los modelos elegidos se solapan
+Text and drawings	Text und Zeichnungen	Texte et dessins	Texto y dibujos
+Text	Text	Texte	Texto
+Font	Schrift	Police	Fuente
+a bold sans	eine fette serifenlose	une sans empattement grasse	una sin serifa negrita
+A font on this computer, by its family name	Eine Schrift auf diesem Computer, mit ihrem Familiennamen	Une police de cet ordinateur, par son nom de famille	Una fuente de este ordenador, por su nombre de familia
+Height of capital letters, or of the whole drawing	Höhe der Großbuchstaben oder der ganzen Zeichnung	Hauteur des majuscules, ou du dessin entier	Altura de las mayúsculas, o del dibujo entero
+Depth	Tiefe	Profondeur	Profundidad
+How far it stands out, or how deep it is cut	Wie weit es hervorsteht oder wie tief es eingeschnitten wird	De combien il dépasse, ou à quelle profondeur il est gravé	Cuánto sobresale, o a qué profundidad se corta
+Side	Seite	Côté	Lado
+Back	Hinten	Arrière	Detrás
+Left	Links	Gauche	Izquierda
+Cut into the model	In das Modell schneiden	Graver dans le modèle	Cortar en el modelo
+Engrave instead of raising	Gravieren statt erhaben	Graver au lieu de mettre en relief	Grabar en lugar de dar relieve
+Add text	Text hinzufügen	Ajouter du texte	Añadir texto
+Add SVG…	SVG hinzufügen…	Ajouter un SVG…	Añadir SVG…
+The filled shapes of an SVG drawing	Die gefüllten Formen einer SVG-Zeichnung	Les formes remplies d'un dessin SVG	Las formas rellenas de un dibujo SVG
+It goes in the middle of the chosen side and follows the surface under it.	Es kommt in die Mitte der gewählten Seite und folgt der Oberfläche darunter.	Il se place au milieu du côté choisi et suit la surface en dessous.	Se coloca en el centro del lado elegido y sigue la superficie de debajo.
+With no model selected, it becomes a model of its own, lying on the plate.	Ohne gewähltes Modell wird es ein eigenes Modell, das auf der Platte liegt.	Sans modèle choisi, il devient un modèle à part, posé sur le plateau.	Sin modelo elegido, se convierte en un modelo propio, tumbado en la placa.
+Select a model first.	Wähle zuerst ein Modell.	Choisissez d'abord un modèle.	Elige primero un modelo.
+Select two or more models.	Wähle zwei oder mehr Modelle.	Choisissez deux modèles ou plus.	Elige dos o más modelos.
+Hollowed models can't be combined. Combine first, then hollow.	Ausgehöhlte Modelle lassen sich nicht kombinieren. Erst kombinieren, dann aushöhlen.	Les modèles évidés ne peuvent pas être combinés. Combinez d'abord, puis évidez.	Los modelos vaciados no se pueden combinar. Combina primero y luego vacía.
+Models combined.	Modelle kombiniert.	Modèles combinés.	Modelos combinados.
+Type the text first.	Gib zuerst den Text ein.	Tapez d'abord le texte.	Escribe primero el texto.
+Cut into the model.	In das Modell geschnitten.	Gravé dans le modèle.	Cortado en el modelo.
+Raised on the model.	Erhaben auf das Modell gesetzt.	Mis en relief sur le modèle.	En relieve sobre el modelo.
+Added to the plate.	Zur Platte hinzugefügt.	Ajouté au plateau.	Añadido a la placa.

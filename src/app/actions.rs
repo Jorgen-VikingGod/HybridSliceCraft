@@ -356,8 +356,7 @@ impl App {
         let mut note = Vec::new();
         if let Some(o) = self.plate_mut().objects.iter_mut().find(|o| o.id == sel) {
             let mut m = (*o.mesh).clone();
-            note = m.repair();
-            m.compact();
+            note = crate::meshops::repair_full(&mut m);
             o.report = m.report();
             o.mesh = Arc::new(m);
             o.mesh_id = next_id();
@@ -444,6 +443,107 @@ impl App {
         let at = at.min(plate.objects.len());
         let id = merged.id;
         plate.objects.insert(at, merged);
+        self.selection = vec![id];
+    }
+
+    /// Fewer triangles for the selected model, within the allowed error.
+    pub fn simplify_selected(&mut self, ctx: &egui::Context) {
+        let Some(o) = self.selected().cloned() else {
+            self.toast(ctx, ToastKind::Info, crate::i18n::tr("Select a model first."));
+            return;
+        };
+        // The error is meant on the plate; the triangles are in the model's own size.
+        let err = self.shape.max_error.max(0.001) / o.scale.abs().max_element().max(1e-6);
+        self.spawn_job("Simplifying", move |_| {
+            let before = o.mesh.t.len();
+            let m = crate::meshops::simplify(&o.mesh, err);
+            let note = format!("{} triangles instead of {}.", super::top::group_digits(m.t.len()), super::top::group_digits(before));
+            Ok(JobOutcome::Remeshed { object: o.id, mesh: m, note })
+        });
+    }
+
+    /// Join, subtract or intersect the selected models, in the order they were selected:
+    /// Subtract takes every other one out of the first.
+    pub fn combine_selected(&mut self, ctx: &egui::Context, op: crate::meshops::BoolOp) {
+        let chosen: Vec<PlateObject> = self.selection.iter().filter_map(|id| self.plate().objects.iter().find(|o| o.id == *id).cloned()).collect();
+        if chosen.len() < 2 {
+            self.toast(ctx, ToastKind::Info, crate::i18n::tr("Select two or more models."));
+            return;
+        }
+        if chosen.iter().any(|o| o.cavity.is_some()) {
+            self.toast(ctx, ToastKind::Info, crate::i18n::tr("Hollowed models can't be combined. Combine first, then hollow."));
+            return;
+        }
+        let ids: Vec<u64> = chosen.iter().map(|o| o.id).collect();
+        let name = if op == crate::meshops::BoolOp::Subtract { chosen[0].name.clone() } else { merged_name(chosen.iter().map(|o| o.name.as_str())) };
+        let meshes: Vec<Mesh> = chosen.iter().map(|o| o.world_mesh()).collect();
+        self.spawn_job("Combining models", move |progress| {
+            let mut m = meshes[0].clone();
+            for (i, other) in meshes[1..].iter().enumerate() {
+                progress.set(i as f32 / (meshes.len() - 1) as f32, "Combining models");
+                m = crate::meshops::boolean(&m, other, op);
+            }
+            if m.t.is_empty() {
+                return Err("Nothing is left: the models don't overlap that way.".into());
+            }
+            Ok(JobOutcome::Reshaped { replace: ids.clone(), like: Some(ids[0]), name, mesh: m, note: crate::i18n::tr("Models combined.").to_string() })
+        });
+    }
+
+    /// Text on the selected model (raised or cut), or as a model of its own.
+    pub fn add_text(&mut self, ctx: &egui::Context) {
+        let text = self.shape.text.trim().to_string();
+        if text.is_empty() {
+            self.toast(ctx, ToastKind::Info, crate::i18n::tr("Type the text first."));
+            return;
+        }
+        let tools = self.shape.clone();
+        let target = self.selected().cloned();
+        let bed = self.bed();
+        self.spawn_job("Adding text", move |_| {
+            let (font, index) = crate::meshops::font_bytes(&tools.font);
+            let region = crate::meshops::text_region(&text, &font, index, tools.height as f64)?;
+            shape_outcome(region, &tools, target, bed, text.lines().next().unwrap_or("Text").to_string())
+        });
+    }
+
+    pub fn pick_svg(&mut self) {
+        let dialog = FileDialog::open().filter("SVG drawing", &["svg"]).title("Add an SVG drawing");
+        self.dialogs.ask(dialog, Pick::AddSvg);
+    }
+
+    pub(super) fn add_svg_from(&mut self, path: PathBuf) {
+        let tools = self.shape.clone();
+        let target = self.selected().cloned();
+        let bed = self.bed();
+        let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Drawing".into());
+        self.spawn_job("Adding the drawing", move |_| {
+            let svg = std::fs::read_to_string(&path).map_err(|e| format!("Couldn't read {}: {e}", path.display()))?;
+            let region = crate::meshops::svg_region(&svg, tools.height as f64)?;
+            shape_outcome(region, &tools, target, bed, name)
+        });
+    }
+
+    /// Put a model made by a tool on the plate, in place of the ones it was made from.
+    pub(super) fn reshaped(&mut self, replace: Vec<u64>, like: Option<u64>, name: String, mesh: Mesh) {
+        let template = like.and_then(|id| self.plate().objects.iter().find(|o| o.id == id).cloned());
+        let mut o = PlateObject::new(name, mesh);
+        o.pos = o.pivot;
+        if let Some(t) = &template {
+            o.extruder = t.extruder;
+            o.flow = t.flow;
+            o.infill = t.infill;
+            o.walls = t.walls;
+            o.brim = t.brim;
+            o.ranges = t.ranges.clone();
+        }
+        self.push_undo();
+        let plate = self.plate_mut();
+        let at = template.and_then(|t| plate.objects.iter().position(|x| x.id == t.id)).unwrap_or(plate.objects.len());
+        plate.objects.retain(|x| !replace.contains(&x.id));
+        let at = at.min(plate.objects.len());
+        let id = o.id;
+        plate.objects.insert(at, o);
         self.selection = vec![id];
     }
 
@@ -1453,5 +1553,31 @@ mod merge_tests {
         assert!(!super::delete_pressed(&keys, &[press(Key::Delete, true, true, Modifiers::NONE)]));
         assert!(!super::delete_pressed(&keys, &[press(Key::Delete, true, false, Modifiers::COMMAND)]));
         assert!(!super::delete_pressed(&keys, &[press(Key::D, true, false, Modifiers::NONE)]));
+    }
+}
+
+/// The finished shape of a text or drawing: joined to or cut out of `target`, or lying on
+/// the middle of the plate when there is none.
+fn shape_outcome(region: crate::geom::Region, tools: &super::ShapeTools, target: Option<PlateObject>, bed: (f32, f32), name: String) -> Result<JobOutcome, String> {
+    use crate::meshops::{boolean, flat_shape, shape_on, BoolOp};
+    match target {
+        Some(o) => {
+            let world = o.world_mesh();
+            // Raised text reaches half a millimetre into the model, so it holds on a curve too;
+            // cut text starts half a millimetre above the surface, so the cut is clean.
+            let (below, above, op) = if tools.cut { (tools.depth, 0.5, BoolOp::Subtract) } else { (0.5, tools.depth, BoolOp::Join) };
+            let solid = shape_on(&world, &region, tools.face, below, above);
+            let m = boolean(&world, &solid, op);
+            let note = if tools.cut { "Cut into the model." } else { "Raised on the model." };
+            Ok(JobOutcome::Reshaped { replace: vec![o.id], like: Some(o.id), name: o.name.clone(), mesh: m, note: crate::i18n::tr(note).to_string() })
+        }
+        None => {
+            let mut m = flat_shape(&region, tools.depth);
+            for v in &mut m.v {
+                v.x += bed.0 * 0.5;
+                v.y += bed.1 * 0.5;
+            }
+            Ok(JobOutcome::Reshaped { replace: Vec::new(), like: None, name, mesh: m, note: crate::i18n::tr("Added to the plate.").to_string() })
+        }
     }
 }

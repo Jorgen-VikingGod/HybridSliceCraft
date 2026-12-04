@@ -15,6 +15,7 @@ mod keys;
 mod i18n;
 mod mcp;
 mod mesh;
+mod meshops;
 mod mixing;
 mod network;
 mod paint;

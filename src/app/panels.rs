@@ -305,7 +305,8 @@ impl App {
 
     pub fn model_info(&mut self, ui: &mut egui::Ui) {
         let Some(o) = self.selected().cloned() else {
-            return self.select_hint(ui, "check it");
+            self.select_hint(ui, "check it");
+            return self.model_tools(ui);
         };
         let r = o.report;
         let (color, text) = if r.is_clean() {
@@ -320,12 +321,82 @@ impl App {
         stat(ui, "Volume", format!("{:.2} cm³", r.volume.abs() * scale_volume / 1000.0));
         let ctx = ui.ctx().clone();
         ui.horizontal(|ui| {
-            if ui.add_enabled(!r.is_clean(), egui::Button::new(crate::i18n::tr("Repair"))).on_hover_text(crate::i18n::tr("Fix holes and faces pointing the wrong way")).clicked() {
+            let tip = "Fix holes, gaps and faces pointing the wrong way, and remove loose crumbs and parts hidden inside others";
+            if ui.add_enabled(!r.is_clean() || r.shells > 1, egui::Button::new(crate::i18n::tr("Repair"))).on_hover_text(crate::i18n::tr(tip)).clicked() {
                 self.repair_selected(&ctx);
             }
             if ui.add_enabled(r.shells > 1, egui::Button::new(crate::i18n::tr("Split into parts"))).clicked() {
                 self.split_selected(&ctx);
             }
+        });
+        self.model_tools(ui);
+    }
+
+    /// Simplify, combine models, and text or a drawing on a model.
+    fn model_tools(&mut self, ui: &mut egui::Ui) {
+        use crate::meshops::{BoolOp, Face};
+        let ctx = ui.ctx().clone();
+        let one = self.selected().is_some();
+        let many = self.selection.len() >= 2;
+        let idle = self.job.is_none();
+        ui.add_space(6.0);
+        if one {
+            ui.horizontal(|ui| {
+                if ui.add_enabled(idle, egui::Button::new(crate::i18n::tr("Simplify"))).on_hover_text(crate::i18n::tr("Use fewer triangles. The surface moves no more than the amount next to it.")).clicked() {
+                    self.simplify_selected(&ctx);
+                }
+                ui.add(egui::DragValue::new(&mut self.shape.max_error).range(0.001..=2.0).speed(0.005).max_decimals(3).prefix("± ").suffix(" mm")).on_hover_text(crate::i18n::tr("How far the simplified surface may move from the original"));
+            });
+        }
+        if many {
+            ui.horizontal_wrapped(|ui| {
+                let ops = [
+                    (BoolOp::Join, "Join", "Make the selected models one solid, without the parts inside each other"),
+                    (BoolOp::Subtract, "Subtract", "Take the other selected models out of the one selected first"),
+                    (BoolOp::Intersect, "Intersect", "Keep only where the selected models overlap"),
+                ];
+                for (op, label, tip) in ops {
+                    if ui.add_enabled(idle, egui::Button::new(crate::i18n::tr(label))).on_hover_text(crate::i18n::tr(tip)).clicked() {
+                        self.combine_selected(&ctx, op);
+                    }
+                }
+            });
+        }
+        egui::CollapsingHeader::new(crate::i18n::tr("Text and drawings")).id_salt("shape_text").show(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut self.shape.text).hint_text(crate::i18n::tr("Text")).desired_width(f32::INFINITY));
+            egui::Grid::new("shape_grid").num_columns(2).spacing([6.0, 4.0]).show(ui, |ui| {
+                ui.label(crate::i18n::tr("Font"));
+                ui.add(egui::TextEdit::singleline(&mut self.shape.font).hint_text(crate::i18n::tr("a bold sans")).desired_width(150.0)).on_hover_text(crate::i18n::tr("A font on this computer, by its family name"));
+                ui.end_row();
+                ui.label(crate::i18n::tr("Height"));
+                ui.add(egui::DragValue::new(&mut self.shape.height).range(0.5..=500.0).speed(0.1).max_decimals(2).suffix(" mm")).on_hover_text(crate::i18n::tr("Height of capital letters, or of the whole drawing"));
+                ui.end_row();
+                ui.label(crate::i18n::tr("Depth"));
+                ui.add(egui::DragValue::new(&mut self.shape.depth).range(0.1..=50.0).speed(0.05).max_decimals(2).suffix(" mm")).on_hover_text(crate::i18n::tr("How far it stands out, or how deep it is cut"));
+                ui.end_row();
+                if one {
+                    ui.label(crate::i18n::tr("Side"));
+                    egui::ComboBox::from_id_salt("shape_face").selected_text(crate::i18n::tr(self.shape.face.label())).show_ui(ui, |ui| {
+                        for f in Face::ALL {
+                            ui.selectable_value(&mut self.shape.face, f, crate::i18n::tr(f.label()));
+                        }
+                    });
+                    ui.end_row();
+                }
+            });
+            if one {
+                ui.checkbox(&mut self.shape.cut, crate::i18n::tr("Cut into the model")).on_hover_text(crate::i18n::tr("Engrave instead of raising"));
+            }
+            ui.horizontal(|ui| {
+                if ui.add_enabled(idle, egui::Button::new(crate::i18n::tr("Add text"))).clicked() {
+                    self.add_text(&ctx);
+                }
+                if ui.add_enabled(idle, egui::Button::new(crate::i18n::tr("Add SVG…"))).on_hover_text(crate::i18n::tr("The filled shapes of an SVG drawing")).clicked() {
+                    self.pick_svg();
+                }
+            });
+            let hint = if one { "It goes in the middle of the chosen side and follows the surface under it." } else { "With no model selected, it becomes a model of its own, lying on the plate." };
+            ui.label(RichText::new(crate::i18n::tr(hint)).small().color(ui_dim()));
         });
     }
 
