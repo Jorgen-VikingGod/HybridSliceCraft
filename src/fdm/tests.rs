@@ -1898,3 +1898,145 @@ fn variable_walls_leave_a_thick_part_like_classic() {
     let (vb, _) = plastic(&mut b);
     assert!((va - vb).abs() / va < 0.02, "classic {va:.1}, variable {vb:.1}");
 }
+
+/// One extrusion read back from G-code: length in mm, flow in mm³/s, the pressure advance
+/// set at the time, and whether a travel or retraction came between it and the one before.
+struct Laid {
+    length: f64,
+    flow: f64,
+    time: f64,
+    pa: f64,
+    joined: bool,
+}
+
+fn laid(j: &FdmJob, gcode: &str) -> Vec<Laid> {
+    let f = &j.filaments[0];
+    let mm3_per_e = std::f64::consts::PI * (f.diameter as f64).powi(2) / 4.0 / f.flow as f64;
+    let (mut x, mut y, mut feed, mut pa, mut joined) = (0f64, 0f64, 0f64, f64::NAN, false);
+    let mut out = Vec::new();
+    for line in gcode.lines() {
+        let code = line.split(';').next().unwrap_or("").trim();
+        if let Some(v) = code.strip_prefix("SET_PRESSURE_ADVANCE ADVANCE=") {
+            pa = v.trim().parse().unwrap_or(f64::NAN);
+            continue;
+        }
+        if !code.starts_with("G1 ") {
+            continue;
+        }
+        let (mut nx, mut ny, mut e) = (x, y, 0.0);
+        for w in code.split_whitespace().skip(1) {
+            let (k, v) = w.split_at(1);
+            let v: f64 = v.parse().unwrap_or(0.0);
+            match k {
+                "X" => nx = v,
+                "Y" => ny = v,
+                "F" => feed = v / 60.0,
+                "E" => e = v,
+                _ => {}
+            }
+        }
+        let d = ((nx - x).powi(2) + (ny - y).powi(2)).sqrt();
+        if e > 0.0 && d > 1e-6 {
+            out.push(Laid { length: d, flow: e * mm3_per_e * feed / d, time: d / feed, pa, joined });
+            joined = true;
+        } else {
+            joined = false;
+        }
+        x = nx;
+        y = ny;
+    }
+    out
+}
+
+fn klipper_cube() -> FdmJob {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    p.infill_density = 30.0;
+    let mut j = job(centered(make_box(Vec3::new(20.0, 20.0, 4.0))), p);
+    j.printer.firmware = crate::profiles::Firmware::Klipper;
+    j.printer.arc_fitting = false;
+    j.printer.start_gcode = "G28".into();
+    j
+}
+
+#[test]
+fn adaptive_pressure_advance_follows_the_flow() {
+    let mut j = klipper_cube();
+    j.filaments[0].adaptive_pa = true;
+    j.filaments[0].pa_points = "1, 1000, 0.06\n15, 1000, 0.02".into();
+    let model = super::flow::PaModel::parse(&j.filaments[0].pa_points).unwrap();
+    let r = slice(&j, &Progress::default()).unwrap();
+    let moves = laid(&j, &r.gcode);
+    let values: std::collections::BTreeSet<i64> = moves.iter().filter(|m| m.pa.is_finite()).map(|m| (m.pa * 1000.0).round() as i64).collect();
+    assert!(values.len() >= 3, "only {values:?}");
+    // Each stretch of one value: its mean flow gives that value back.
+    let mut i = 0;
+    let mut checked = 0;
+    while i < moves.len() {
+        let mut k = i;
+        let (mut sum, mut len) = (0.0, 0.0);
+        while k < moves.len() && moves[k].pa.to_bits() == moves[i].pa.to_bits() {
+            sum += moves[k].flow * moves[k].length;
+            len += moves[k].length;
+            k += 1;
+        }
+        if moves[i].pa.is_finite() && len > 5.0 {
+            let want = model.value(sum / len, 1000.0);
+            assert!((want - moves[i].pa).abs() < 0.004, "flow {:.2} wants {want:.3}, set {}", sum / len, moves[i].pa);
+            checked += 1;
+        }
+        i = k;
+    }
+    assert!(checked >= 3);
+    // Without the switch the file has no such lines.
+    let mut plain = klipper_cube();
+    plain.filaments[0].pa_points = j.filaments[0].pa_points.clone();
+    assert!(!slice(&plain, &Progress::default()).unwrap().gcode.contains("SET_PRESSURE_ADVANCE"));
+}
+
+#[test]
+fn flow_never_changes_faster_than_the_limit() {
+    let mut j = klipper_cube();
+    j.objects[0].mesh = centered(make_cylinder(10.0, 4.0, 64));
+    // The scarf seam ramps the flow up and down along the outer wall.
+    j.process.scarf_seam = true;
+    let free = slice(&j, &Progress::default()).unwrap();
+    let slope = 10.0;
+    j.process.max_flow_change = slope as f32;
+    let r = slice(&j, &Progress::default()).unwrap();
+    assert!(r.total_time > free.total_time, "limiting the flow change should take longer");
+    let moves = laid(&j, &r.gcode);
+    let mut pairs = 0;
+    for w in moves.windows(2) {
+        let (a, b) = (&w[0], &w[1]);
+        // Very short moves read back too roughly from the rounded numbers.
+        if !b.joined || a.length < 0.3 || b.length < 0.3 || a.flow < 0.2 || b.flow < 0.2 {
+            continue;
+        }
+        // A climb fits in the time of the move that climbs, a fall in the one before it.
+        let time = if b.flow > a.flow { b.time } else { a.time };
+        assert!((b.flow - a.flow).abs() <= slope * time + 0.1, "{:.2} to {:.2} in {time:.3} s", a.flow, b.flow);
+        pairs += 1;
+    }
+    assert!(pairs > 100);
+}
+
+#[test]
+fn short_infill_lines_get_less_plastic_in_small_areas() {
+    let small = || {
+        let mut j = klipper_cube();
+        j.objects[0].mesh = centered(make_box(Vec3::new(5.0, 5.0, 3.0)));
+        j.process.infill_density = 100.0;
+        j.process.infill_pattern = InfillPattern::Rectilinear;
+        j
+    };
+    let mut a = small();
+    let mut b = small();
+    b.process.small_area_flow = true;
+    let (va, ra) = plastic(&mut a);
+    let (vb, rb) = plastic(&mut b);
+    // The walls stay the same; infill lines shorter than 10 mm get less.
+    let walls = |r: &FdmResult| r.filament_by_feature[Feature::OuterWall as usize] + r.filament_by_feature[Feature::InnerWall as usize];
+    assert!((walls(&ra) - walls(&rb)).abs() < 1e-3);
+    assert!(vb < va * 0.97 && vb > va * 0.75, "{va:.1} then {vb:.1}");
+}

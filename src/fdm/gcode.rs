@@ -317,6 +317,14 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
         volumetric_override: None,
         speed_override: None,
         object_pa: None,
+        // Adaptive pressure advance, unless a calibration sets its own values.
+        pa_models: if job.objects.iter().any(|o| o.pressure_advance.is_some()) || job.z_changes.iter().any(|z| matches!(z.1, ZChange::PressureAdvance(_))) {
+            Vec::new()
+        } else {
+            job.filaments.iter().map(|f| f.adaptive_pa.then(|| super::flow::PaModel::parse(&f.pa_points)).flatten()).collect()
+        },
+        last_pa: None,
+        small_area: if job.process.small_area_flow { super::flow::small_area_curve(&job.process.small_area_curve) } else { Vec::new() },
         last_fan: -1.0,
         last_accel: -1.0,
         feed: -1.0,
@@ -815,7 +823,7 @@ fn shaper_lines(out: &mut String, fw: Firmware, fx: f32, fy: f32) {
     }
 }
 
-fn pressure_advance_line(out: &mut String, fw: Firmware, k: f32) {
+pub(super) fn pressure_advance_line(out: &mut String, fw: Firmware, k: f32) {
     match fw {
         Firmware::Marlin => {
             let _ = writeln!(out, "M900 K{k:.3}");

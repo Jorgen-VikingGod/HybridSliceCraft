@@ -101,6 +101,20 @@ impl Rows {
         }
     }
 
+    fn text(&mut self, ui: &mut egui::Ui, label: &str, tip: &str, v: &mut String, base: &str, adv: bool) {
+        if !self.visible(label, adv) {
+            return;
+        }
+        let mut reset = false;
+        let changed = v != base;
+        self.row(ui, label, tip, changed, &mut reset, |ui| {
+            ui.add(egui::TextEdit::singleline(v).desired_width(150.0));
+        });
+        if reset {
+            *v = base.to_string();
+        }
+    }
+
     fn flag(&mut self, ui: &mut egui::Ui, label: &str, tip: &str, v: &mut bool, base: bool, adv: bool) {
         if !self.visible(label, adv) {
             return;
@@ -929,6 +943,11 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.num(ui, "Support flow", tip, &mut p.flow_support, b.flow_support, 0.5..=1.5, "", 3, true);
             r.num(ui, "Support interface flow", tip, &mut p.flow_interface, b.flow_interface, 0.5..=1.5, "", 3, true);
             r.num(ui, "First layer flow", tip, &mut p.flow_first_layer, b.flow_first_layer, 0.5..=1.5, "", 3, true);
+            r.flag(ui, "Less flow in small areas", "Short infill lines in a small area get less plastic, so they don't bulge.", &mut p.small_area_flow, b.small_area_flow, true);
+            if p.small_area_flow {
+                r.text(ui, "Small area flow curve", "Pairs of size in mm and flow factor, separated by semicolons. A line or a small area of that size prints with that much of its plastic.", &mut p.small_area_curve, &b.small_area_curve, true);
+            }
+            r.num(ui, "Largest flow change", "How fast the flow may change from one line to the next, so walls stay even when the speed jumps. 0 for no limit.", &mut p.max_flow_change, b.max_flow_change, 0.0..=1000.0, "mm³/s²", 0, true);
             group(ui, r, "PRINT ORDER");
             const ORDER: [Sequence; 2] = [Sequence::ByLayer, Sequence::ByObject];
             r.pick(ui, "Print order", "One object at a time needs room for the print head to pass.", &mut p.sequence, b.sequence, &ORDER, |s| match s {
@@ -1360,6 +1379,15 @@ fn filament_editor(ui: &mut egui::Ui, f: &mut Filament, slot: usize) {
         line(ui, "Pressure advance", |ui| {
             ui.add(num(&mut f.pressure_advance, 0.0, 2.0, ""));
         });
+        line(ui, "Adaptive pressure advance", |ui| {
+            ui.checkbox(&mut f.adaptive_pa, "").on_hover_text(crate::i18n::tr("Sets pressure advance for each kind of line from how much plastic flows and how hard the printer accelerates."));
+        });
+        if f.adaptive_pa {
+            line(ui, "Measured points", |ui| {
+                ui.add(egui::TextEdit::multiline(&mut f.pa_points).hint_text("5, 1000, 0.04\n20, 5000, 0.03").desired_rows(3).desired_width(220.0))
+                    .on_hover_text(crate::i18n::tr("One measurement per line: flow in mm³/s, acceleration in mm/s² and the pressure advance that printed best there."));
+            });
+        }
         line(ui, "Melt limit", |ui| {
             ui.add(num(&mut f.max_volumetric, 0.5, 100.0, "mm³/s"));
         });
