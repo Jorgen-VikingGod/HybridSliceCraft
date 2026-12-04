@@ -129,15 +129,28 @@ pub enum HostKind {
     PrusaLink,
     /// Duet boards (RepRapFirmware) with their web interface.
     Duet,
+    /// Creality's Klipper printers (K1, K2, Ender-3 V3): Moonraker on port 7125.
+    Creality,
+    /// Flashforge printers in LAN mode (Adventurer 5M, AD5X), with serial number and check code.
+    Flashforge,
+    /// Elegoo's resin printers on the network (Saturn and Mars with Wi-Fi).
+    ElegooResin,
 }
 
 impl HostKind {
-    pub const ALL: [HostKind; 3] = [HostKind::OctoPrint, HostKind::PrusaLink, HostKind::Duet];
+    pub const ALL: [HostKind; 6] = [HostKind::OctoPrint, HostKind::Creality, HostKind::PrusaLink, HostKind::Duet, HostKind::Flashforge, HostKind::ElegooResin];
+    /// The ones a filament printer can be.
+    pub const FDM: [HostKind; 5] = [HostKind::OctoPrint, HostKind::Creality, HostKind::PrusaLink, HostKind::Duet, HostKind::Flashforge];
+    /// The ones a resin printer can be.
+    pub const RESIN: [HostKind; 2] = [HostKind::ElegooResin, HostKind::PrusaLink];
     pub fn label(self) -> &'static str {
         match self {
             HostKind::OctoPrint => "OctoPrint / Moonraker",
             HostKind::PrusaLink => "PrusaLink",
             HostKind::Duet => "Duet",
+            HostKind::Creality => "Creality (Klipper)",
+            HostKind::Flashforge => "Flashforge",
+            HostKind::ElegooResin => "Elegoo resin (Wi-Fi)",
         }
     }
 }
@@ -1298,6 +1311,10 @@ pub struct ResinPrinter {
     pub tilting_vat: bool,
     /// Which kind of `.goo` file the printer reads.
     pub goo: GooKind,
+    /// Network address of the printer, for sending prints straight to it.
+    pub host: String,
+    pub host_key: String,
+    pub host_kind: HostKind,
 }
 
 /// The kinds of Elegoo `.goo` file: 3.0 for most printers, 5.1 for the Jupiter 2.
@@ -1386,6 +1403,9 @@ impl Default for ResinPrinter {
             ctb: CtbKind::V3,
             tilting_vat: false,
             goo: GooKind::V3,
+            host: String::new(),
+            host_key: String::new(),
+            host_kind: HostKind::ElegooResin,
         }
     }
 }

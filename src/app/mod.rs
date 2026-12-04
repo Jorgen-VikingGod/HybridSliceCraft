@@ -173,6 +173,8 @@ pub enum JobOutcome {
     Resin(Arc<ResinResult>, Arc<ResinJob>, u64),
     Hollow { object: u64, cavity: Arc<Mesh>, opening: Option<Arc<Mesh>>, scale: Vec3 },
     Saved(String),
+    /// Printers that answered on the local network.
+    Found(Vec<crate::network::Found>),
     Imported(Vec<(String, Mesh, Vec<String>)>, Vec<String>),
 }
 
@@ -355,6 +357,8 @@ pub struct App {
     pub show_shortcuts: bool,
     pub show_note: bool,
     pub show_send: bool,
+    /// Printers found on the network for the send dialog; `None` until the person looks.
+    pub found_printers: Option<Vec<crate::network::Found>>,
     pub project_path: Option<PathBuf>,
     pub resin_format: crate::resin::export::ResinFormat,
     pub last_export_gcode: Option<PathBuf>,
@@ -546,6 +550,7 @@ impl App {
             show_shortcuts: false,
             show_note: false,
             show_send: false,
+            found_printers: None,
             project_path: None,
             resin_format: crate::resin::export::ResinFormat::Sl1,
             last_export_gcode: None,
@@ -851,6 +856,12 @@ impl App {
                 }
             }
             JobOutcome::Saved(message) => self.toast(ctx, ToastKind::Good, message),
+            JobOutcome::Found(found) => {
+                if found.is_empty() {
+                    self.toast(ctx, ToastKind::Info, crate::i18n::tr("No printers answered. Type the address instead."));
+                }
+                self.found_printers = Some(found);
+            }
             JobOutcome::Imported(items, errors) => self.finish_import(ctx, items, errors),
         }
     }
