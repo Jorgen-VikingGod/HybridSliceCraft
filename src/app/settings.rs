@@ -931,6 +931,10 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.num(ui, "Support spacing", "", &mut p.support_spacing, b.support_spacing, 0.5..=20.0, "mm", 1, true);
             r.int(ui, "Interface layers", "Dense layers just under the model.", &mut p.support_interface_layers, b.support_interface_layers, 0..=10, true);
             r.num(ui, "Interface spacing", "", &mut p.support_interface_spacing, b.support_interface_spacing, 0.1..=5.0, "mm", 2, true);
+            r.pick(ui, "Interface pattern", "Lines cross the layer below; grid lays both ways on every layer; concentric follows the outline; interlaced turns a right angle every layer.", &mut p.support_interface_pattern, b.support_interface_pattern, &crate::profiles::InterfacePattern::ALL, crate::profiles::InterfacePattern::label, true);
+            r.flag(ui, "Iron the support top", "Irons the top of the support, so the underside of the model comes out smoother.", &mut p.support_ironing, b.support_ironing, true);
+            r.pick(ui, "Support base pattern", "Lines, honeycomb, or lightning, which keeps only what the interface above needs and thins out toward the plate.", &mut p.support_base, b.support_base, &crate::profiles::SupportBase::ALL, crate::profiles::SupportBase::label, true);
+            r.num(ui, "Support layer height", "Print the support body in thicker layers than the model, to save time: a whole number of the model's layers, no taller than the nozzle is wide. 0 keeps the model's layers.", &mut p.support_layer_height, b.support_layer_height, 0.0..=1.0, "mm", 2, true);
             r.num(ui, "Tree branch angle", "", &mut p.tree_branch_angle, b.tree_branch_angle, 10.0..=70.0, "°", 0, true);
             r.num(ui, "Tree tip radius", "", &mut p.tree_tip_radius, b.tree_tip_radius, 0.2..=5.0, "mm", 2, true);
             if p.support == SupportKind::Organic || !r.filter.is_empty() {

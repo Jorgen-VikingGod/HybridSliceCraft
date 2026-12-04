@@ -907,6 +907,22 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     }
     set!(r, p.support_xy_gap, "support_object_xy_distance", num);
     set!(r, p.support_spacing, "support_base_pattern_spacing", num);
+    if let Some(t) = r.text("support_interface_pattern") {
+        p.support_interface_pattern = match t.trim() {
+            "concentric" => InterfacePattern::Concentric,
+            "rectilinear_interlaced" => InterfacePattern::Interlaced,
+            "grid" => InterfacePattern::Grid,
+            _ => InterfacePattern::Lines,
+        };
+    }
+    if let Some(t) = r.text("support_base_pattern") {
+        p.support_base = match t.trim() {
+            "honeycomb" => SupportBase::Honeycomb,
+            "lightning" => SupportBase::Lightning,
+            _ => SupportBase::Lines,
+        };
+    }
+    set!(r, p.support_ironing, "support_ironing", flag);
     set!(r, p.support_interface_layers, "support_interface_top_layers", uint);
     set!(r, p.support_interface_spacing, "support_interface_spacing", num);
     set!(r, p.tree_branch_angle, "tree_support_branch_angle", num);

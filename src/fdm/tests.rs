@@ -2387,3 +2387,66 @@ fn organic_trees_use_less_plastic_than_grid_supports() {
     let (grid, organic) = (run(SupportKind::Normal), run(SupportKind::Organic));
     assert!(organic > 0.0 && organic < grid * 0.8, "organic {organic} against grid {grid}");
 }
+
+fn supported_table(tune: impl Fn(&mut FdmProcess)) -> (FdmJob, FdmResult) {
+    let mut j = job(centered(table()), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    j.process.support = SupportKind::Normal;
+    tune(&mut j.process);
+    let r = slice(&j, &Progress::default()).unwrap();
+    (j, r)
+}
+
+/// Directions (in whole degrees, 0 to 179) of one kind of line on one layer.
+fn directions(r: &FdmResult, layer: u32, f: Feature) -> std::collections::BTreeSet<i32> {
+    r.segs
+        .iter()
+        .filter(|s| s.layer == layer && s.feature == f as u32)
+        .filter(|s| Vec3::from(s.a).distance(Vec3::from(s.b)) > 2.0)
+        .map(|s| ((s.b[1] - s.a[1]).atan2(s.b[0] - s.a[0]).to_degrees().rem_euclid(180.0).round() as i32) % 180)
+        .collect()
+}
+
+#[test]
+fn support_interface_patterns_lay_their_own_lines() {
+    let iface_layer = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::SupportInterface as u32).map(|s| s.layer).max().unwrap();
+    let (_, lines) = supported_table(|_| {});
+    let top = iface_layer(&lines);
+    assert_eq!(directions(&lines, top, Feature::SupportInterface).len(), 1);
+    let (_, grid) = supported_table(|p| p.support_interface_pattern = InterfacePattern::Grid);
+    assert_eq!(directions(&grid, top, Feature::SupportInterface), [45, 135].into_iter().collect());
+    let (_, inter) = supported_table(|p| p.support_interface_pattern = InterfacePattern::Interlaced);
+    let both: std::collections::BTreeSet<i32> = directions(&inter, top, Feature::SupportInterface).union(&directions(&inter, top - 1, Feature::SupportInterface)).copied().collect();
+    assert_eq!(both, [0, 90].into_iter().collect());
+    let (_, rings) = supported_table(|p| p.support_interface_pattern = InterfacePattern::Concentric);
+    // Loops round the outline: lines in both directions, closed back on themselves.
+    assert!(directions(&rings, top, Feature::SupportInterface).len() >= 2);
+}
+
+#[test]
+fn the_top_of_the_support_can_be_ironed() {
+    let (_, plain) = supported_table(|_| {});
+    assert!(plain.segs.iter().all(|s| s.feature != Feature::Ironing as u32));
+    let (_, ironed) = supported_table(|p| p.support_ironing = true);
+    let layers: std::collections::BTreeSet<u32> = ironed.segs.iter().filter(|s| s.feature == Feature::Ironing as u32).map(|s| s.layer).collect();
+    let top = ironed.segs.iter().filter(|s| s.feature == Feature::SupportInterface as u32).map(|s| s.layer).max().unwrap();
+    // On the top interface layer only, under the table top.
+    assert_eq!(layers.into_iter().collect::<Vec<_>>(), vec![top]);
+}
+
+#[test]
+fn support_base_patterns_and_thicker_support_layers() {
+    let amount = |r: &FdmResult| r.filament_by_feature[Feature::Support as usize];
+    let (_, lines) = supported_table(|_| {});
+    let (_, honey) = supported_table(|p| p.support_base = SupportBase::Honeycomb);
+    assert!(directions(&honey, 20, Feature::Support).len() >= 3, "{:?}", directions(&honey, 20, Feature::Support));
+    assert!(amount(&honey) > 0.0);
+    let (_, light) = supported_table(|p| p.support_base = SupportBase::Lightning);
+    assert!(amount(&light) < amount(&lines), "{} against {}", amount(&light), amount(&lines));
+    // Support in layers twice as thick: half the layers carry the body, with the same plastic.
+    let (_, thick) = supported_table(|p| p.support_layer_height = 0.4);
+    let with_support = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::Support as u32 && (10..50).contains(&s.layer)).map(|s| s.layer).collect::<std::collections::BTreeSet<u32>>().len();
+    assert_eq!(with_support(&lines), 40);
+    assert_eq!(with_support(&thick), 20);
+    assert!((amount(&thick) / amount(&lines) - 1.0).abs() < 0.05, "{} against {}", amount(&thick), amount(&lines));
+}
