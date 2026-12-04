@@ -442,6 +442,9 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
     if let Some(g) = r.text("change_filament_gcode") {
         p.tool_change_gcode = translate_gcode(&g);
     }
+    if let Some(b) = r.text("binary_gcode") {
+        p.binary_gcode = b == "1" || b.eq_ignore_ascii_case("true");
+    }
     if let Some(g) = r.text("before_layer_change_gcode") {
         p.before_layer_gcode = translate_gcode(&g);
     }

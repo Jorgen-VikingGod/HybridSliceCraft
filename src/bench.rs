@@ -258,7 +258,7 @@ pub fn run_fdm(o: &BenchOptions) -> Result<(), String> {
         );
         if let Some(path) = &o.export {
             let t = Instant::now();
-            crate::save::write(path, r.gcode.as_bytes())?;
+            crate::save::write(path, &crate::fdm::file_bytes(&r.gcode, path))?;
             println!("       export: {:.2}s", t.elapsed().as_secs_f32());
         }
     }

@@ -1296,6 +1296,9 @@ fn fdm_printer_editor(ui: &mut egui::Ui, p: &mut FdmPrinter) {
         line(ui, "Bed mesh over the print", |ui| {
             ui.checkbox(&mut p.adaptive_mesh, "").on_hover_text(crate::i18n::tr("Probe the bed only where the print goes: a G29 or BED_MESH_CALIBRATE line on its own in the start script gets the printed area added."));
         });
+        line(ui, "Binary G-code", |ui| {
+            ui.checkbox(&mut p.binary_gcode, "").on_hover_text(crate::i18n::tr("Save .bgcode files, as Prusa's newer printers read them."));
+        });
         line(ui, "File name", |ui| {
             ui.add(egui::TextEdit::singleline(&mut p.file_name).hint_text("{name}_{filament_type}_{print_time}").desired_width(220.0))
                 .on_hover_text(crate::i18n::tr("The name offered when saving: {name}, {print_time}, {filament_type}, {layer_height}, {nozzle} and {printer}. Empty uses the model's name."));

@@ -56,7 +56,7 @@ Options:
   --demo-mixes              Add the 50/50 mixed filaments
   --zoom <factor>           Start zoomed in on the models
   --export <file>           After slicing, save to this file and quit
-                            (.gcode, or .sl1, .zip, .ctb, .goo, .nanodlp, .lumen, .pwmx and other Anycubic types in resin mode)
+                            (.gcode or .bgcode, or .sl1, .zip, .ctb, .goo, .nanodlp, .lumen, .pwmx and other Anycubic types in resin mode)
   --printer <name>          Start with this printer chosen (as named in the list)
   --empty                   Start with an empty plate
   --bench-resin <model>     No window: slice the model for a resin printer and print timings

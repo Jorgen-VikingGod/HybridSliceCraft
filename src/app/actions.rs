@@ -968,7 +968,7 @@ impl App {
                 eprintln!("Nothing was sliced, so nothing was saved.");
                 std::process::exit(1);
             };
-            if let Err(e) = crate::save::write(&path, res.gcode.as_bytes()) {
+            if let Err(e) = crate::save::write(&path, &crate::fdm::file_bytes(&res.gcode, &path)) {
                 eprintln!("Couldn't save: {e}");
                 std::process::exit(1);
             }
@@ -996,9 +996,11 @@ impl App {
             self.toast(ctx, ToastKind::Info, crate::i18n::tr("Slice the plate first."));
             return;
         }
+        let binary = self.fdm_printer.binary_gcode;
+        let ext = if binary { "bgcode" } else { "gcode" };
         let dialog = FileDialog::save()
-            .filter("G-code", &["gcode"])
-            .file_name(format!("{}.gcode", super::dialogs::file_stem(&self.fdm_result.as_ref().map(|r| r.file_name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| self.default_name()))))
+            .filter(if binary { "Binary G-code" } else { "G-code" }, &[ext])
+            .file_name(format!("{}.{ext}", super::dialogs::file_stem(&self.fdm_result.as_ref().map(|r| r.file_name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| self.default_name()))))
             .title("Save printer instructions");
         self.dialogs.ask(dialog, Pick::SaveGcode);
     }
@@ -1010,7 +1012,7 @@ impl App {
         };
         self.last_export_gcode = Some(path.clone());
         self.spawn_job("Saving", move |_| {
-            crate::save::write(&path, res.gcode.as_bytes())?;
+            crate::save::write(&path, &crate::fdm::file_bytes(&res.gcode, &path))?;
             Ok(JobOutcome::Saved(format!("Saved {}", path.display())))
         });
     }

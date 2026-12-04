@@ -77,7 +77,10 @@ impl App {
             one => {
                 let path = paths.swap_remove(0);
                 match one {
-                    Pick::SaveGcode => self.export_gcode_to(ctx, with_extension(path, "gcode")),
+                    Pick::SaveGcode => {
+                        let ext = if self.fdm_printer.binary_gcode { "bgcode" } else { "gcode" };
+                        self.export_gcode_to(ctx, with_extension(path, ext))
+                    }
                     Pick::SaveResin(format) => {
                         let ext = format.extension_for(&self.resin_printer);
                         self.export_resin_to(ctx, format, with_extension(path, ext))

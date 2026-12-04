@@ -1,6 +1,7 @@
 //! The filament (FDM) slicer: model → layers → walls, infill, supports →
 //! printer instructions and a preview.
 
+pub mod bgcode;
 pub mod gcode;
 pub mod contour;
 pub mod flow;
@@ -268,6 +269,16 @@ pub struct FdmResult {
     pub contoured_lines: u32,
     /// The name to offer when saving, from the printer's template; empty for the default.
     pub file_name: String,
+}
+
+/// The bytes to save for a finished print: binary G-code for a `.bgcode` file, the text
+/// for anything else.
+pub fn file_bytes(gcode: &str, path: &std::path::Path) -> Vec<u8> {
+    if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("bgcode")) {
+        bgcode::encode(gcode)
+    } else {
+        gcode.as_bytes().to_vec()
+    }
 }
 
 /// Cross-section area of a laid-down bead, in mm² (a rounded rectangle).

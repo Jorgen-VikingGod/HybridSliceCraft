@@ -263,6 +263,8 @@ pub struct FdmPrinter {
     /// The name offered when saving, with {name}, {print_time}, {filament_type},
     /// {layer_height}, {nozzle} and {printer}. Empty uses the first model's name.
     pub file_name: String,
+    /// Save binary G-code (`.bgcode`), as Prusa's newer printers read it.
+    pub binary_gcode: bool,
     /// Address of a network printer ("http://192.168.1.50"), Moonraker or OctoPrint.
     pub host: String,
     pub host_kind: HostKind,
@@ -316,6 +318,7 @@ impl Default for FdmPrinter {
             layer_gcode: String::new(),
             adaptive_mesh: false,
             file_name: String::new(),
+            binary_gcode: false,
             host: String::new(),
             host_kind: HostKind::OctoPrint,
             host_key: String::new(),
