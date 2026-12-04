@@ -86,6 +86,12 @@ pub(super) struct Writer<'a> {
     pub speed_override: Option<f64>,
     /// The pressure advance last set for an object of its own, so it is sent only on a change.
     pub object_pa: Option<f32>,
+    /// Adaptive pressure advance per filament; empty or None where it is off.
+    pub pa_models: Vec<Option<super::flow::PaModel>>,
+    /// The adaptive value last sent, so it is sent only on a change.
+    pub last_pa: Option<f64>,
+    /// Flow factor by infill line length; empty when off.
+    pub small_area: Vec<(f64, f64)>,
     pub last_fan: f64,
     pub last_accel: f64,
     pub feed: f64,
@@ -512,6 +518,15 @@ impl<'a> Writer<'a> {
             let here = DVec2::new(self.pos.x, self.pos.y);
             let end = path.pts[last];
             let reverse = path.pts.len() == 2 && end.distance_squared(here) < start.distance_squared(here);
+            // A short infill line in a small area gets less plastic, so it doesn't bulge.
+            let infill = matches!(path.feature, Feature::SparseInfill | Feature::SolidInfill | Feature::TopSurface | Feature::BottomSurface);
+            let flow = if infill && !self.small_area.is_empty() {
+                // Zigzags join many lines into one path: the size of the area it covers counts.
+                let (lo, hi) = path.pts.iter().fold((path.pts[0], path.pts[0]), |(lo, hi), q| (lo.min(*q), hi.max(*q)));
+                flow * super::flow::along(&self.small_area, path.length().min(lo.distance(hi))).clamp(0.0, 2.0)
+            } else {
+                flow
+            };
             for step in 0..=last {
                 let k = if reverse { last - step } else { step };
                 let q = path.pts[k];
@@ -642,6 +657,10 @@ impl<'a> Writer<'a> {
     pub fn finish_layer(&mut self, layer_i: u32, height: f64) {
         let fil = self.filament().clone();
         let job = self.job;
+        if job.process.max_flow_change > 0.0 {
+            let start = self.last_written.unwrap_or(self.pos);
+            super::flow::limit_flow_change(&mut self.moves, start, job.process.max_flow_change as f64);
+        }
         // One pass gives the time and its split; it is only repeated when the
         // layer has to be slowed down.
         let mut by_feature = [0f32; Feature::COUNT];
@@ -829,6 +848,23 @@ impl<'a> Writer<'a> {
                         }
                     }
                     let run = &moves[i..j];
+                    if let Some(Some(model)) = self.pa_models.get(print_tool) {
+                        // The run's flow, weighted by length, sets its pressure advance.
+                        let (mut sum, mut total, mut at) = (0.0, 0.0, prev_pos);
+                        for m in run {
+                            if let Mv::Ext { to, area, speed, .. } = m {
+                                let l = at.distance(*to);
+                                sum += l * area * speed;
+                                total += l;
+                                at = *to;
+                            }
+                        }
+                        let k = (model.value(sum / total.max(1e-9), a) * 1000.0).round() / 1000.0;
+                        if self.last_pa.is_none_or(|p| (p - k).abs() > 5e-4) {
+                            super::gcode::pressure_advance_line(&mut self.chunk, job.printer.firmware, k as f32);
+                            self.last_pa = Some(k);
+                        }
+                    }
                     let mut k = 0;
                     while k < run.len() {
                         if arc_fit {

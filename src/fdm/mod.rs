@@ -3,6 +3,7 @@
 
 pub mod gcode;
 pub mod contour;
+pub mod flow;
 pub mod infill;
 pub mod marks;
 pub mod painting;

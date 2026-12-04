@@ -284,6 +284,8 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 - **Flow ratios** for each kind of line (*Print settings → Other*), on top of the filament's flow.
 - **Fan** (filament window): *Fan, slow layers* and *Fan, fast layers*, *Fan off for layers* at the start, and extra for *bridges and overhangs*, *support interface* and *ironing*. Cooling slows small layers (*Shortest layer time*, *Slowest speed*).
 - **Melt limit** (filament window) limits the speed so the nozzle is never asked to melt more than it can.
+- **Less flow in small areas** gives short infill lines less plastic, so small patches of solid fill don't bulge. The *Small area flow curve* lists pairs of size and flow factor (`0, 0.5; 1, 0.7; ... 10, 1`): a line, or a zigzag that covers an area, of that size in mm prints with that share of its plastic. Lines of 10 mm and more are unchanged.
+- **Largest flow change** (mm³/s²) limits how fast the flow may change from one line to the next. Where the speed or the width jumps, the line before and after slows down over a short stretch instead, which keeps walls even at high speed. 0 leaves the speeds as they are.
 
 **Hints:** if the preview colours by *Flow* show red, the nozzle can't melt that fast; lower the speeds. Calibrate with the [calibration tests](#calibration-tests).
 
@@ -293,7 +295,7 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 
 - **Retraction length**, **Retraction speed**, **Return speed** and **Wipe distance**; **Shortest retract distance** (print settings).
 - **Z-hop** (*Lift during travel*): *Lift type* straight, **slope** or **spiral**; *Lift only above* / *below* two heights; *Retract at layer change*.
-- **Pressure advance** (filament window); **Input shaper X / Y** frequencies and **Label objects** so a failed object can be skipped (Klipper, Marlin).
+- **Pressure advance** (filament window). With **Adaptive pressure advance** the value follows each kind of line: list a few measured points, one per line as flow (mm³/s), acceleration (mm/s²) and the value that printed best, for example `5, 1000, 0.04`. Between the points the value is read off a straight line; past the last one it stays the same. Calibration prints keep their own values. **Input shaper X / Y** frequencies and **Label objects** so a failed object can be skipped (Klipper, Marlin).
 - **Thumbnails**: pictures of the plate written into the file, so the printer's screen can show what it will print. List each picture as width x height and a format, separated by commas, for example `48x48/PNG, 300x300/PNG`. The formats are **PNG** (read by Klipper screens, Prusa and most others), **JPG**, **QOI** (Prusa's newer firmware) and **BTT_TFT** (BigTreeTech touch screens, written at the very top of the file). Which sizes and formats a screen shows depends on its firmware: look it up for your printer. Leave the field empty to write no pictures.
 - **Machine limits** (*Top speed*, *Top acceleration*, *Cornering speed*, and the Z and extruder limits) are sent at the start of a print when *Send limits to the printer* is on.
 - **Smooth arcs (G2/G3)** make smaller files and smoother motion. **Relative extrusion** and **Firmware** (Marlin, Klipper, RepRapFirmware) match your printer.

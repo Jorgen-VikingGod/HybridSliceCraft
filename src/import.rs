@@ -211,6 +211,7 @@ fn guess_kind(label: &str, m: &Map) -> String {
     const FILAMENT_KEYS: &[&str] = &[
         "nozzle_temperature", "nozzle_temperature_initial_layer", "hot_plate_temp", "cool_plate_temp", "textured_plate_temp",
         "eng_plate_temp", "fan_min_speed", "fan_max_speed", "overhang_fan_speed", "slow_down_layer_time", "pressure_advance",
+        "adaptive_pressure_advance", "adaptive_pressure_advance_model",
         "close_fan_the_first_x_layers", "default_filament_colour",
     ];
     if m.keys().any(|k| k.starts_with("filament_") || FILAMENT_KEYS.contains(&k.as_str())) {
@@ -609,6 +610,14 @@ fn filament(r: &mut Reader, name: &str) -> Filament {
     set!(r, f.flow, "filament_flow_ratio", num);
     set!(r, f.pressure_advance, "pressure_advance", num);
     set!(r, f.max_volumetric, "filament_max_volumetric_speed", num);
+    set!(r, f.adaptive_pa, "adaptive_pressure_advance", flag);
+    // Written there as "pressure advance, flow, acceleration"; here the value comes last.
+    if let Some(t) = r.text("adaptive_pressure_advance_model") {
+        let rows: Vec<String> = crate::fdm::flow::rows(&t, 3).iter().map(|v| format!("{}, {}, {}", v[1], v[2], v[0])).collect();
+        if !rows.is_empty() {
+            f.pa_points = rows.join("\n");
+        }
+    }
     if let Some(c) = r.text("default_filament_colour").or_else(|| r.text("filament_colour")) {
         if let Some(rgb) = hex_colour(&c) {
             f.color = rgb;
@@ -758,6 +767,13 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
         }
     }
     set!(r, p.wall_transition_angle, "wall_transition_angle", num);
+    set!(r, p.small_area_flow, "small_area_infill_flow_compensation", flag);
+    let curve = r.list("small_area_infill_flow_compensation_model").join(";");
+    let rows: Vec<String> = crate::fdm::flow::rows(&curve, 2).iter().map(|v| format!("{}, {}", v[0], v[1])).collect();
+    if !rows.is_empty() {
+        p.small_area_curve = rows.join("; ");
+    }
+    set!(r, p.max_flow_change, "max_volumetric_extrusion_rate_slope", num);
     set!(r, p.infill_density, "sparse_infill_density", num);
     if let Some(s) = r.text("sparse_infill_pattern") {
         if let Some(i) = infill(&s) {
@@ -934,6 +950,9 @@ mod tests {
             "seam_position": "back", "ironing_type": "topmost", "wall_sequence": "inner-outer-inner wall",
             "zaa_enabled": "1", "zaa_min_z": "0.08", "zaa_minimize_perimeter_height": "40",
             "zaa_dont_alternate_fill_direction": "1",
+            "wall_generator": "arachne", "min_bead_width": "85%", "wall_transition_angle": "12",
+            "small_area_infill_flow_compensation": "1", "small_area_infill_flow_compensation_model": ["0,0", "\n5,0.9", "\n10,1"],
+            "max_volumetric_extrusion_rate_slope": "60",
             "some_future_setting": "1"
         }))]);
         let p = &out.processes[0];
@@ -950,6 +969,10 @@ mod tests {
         assert!(p.inner_outer_inner && !p.outer_wall_first);
         assert!(p.zaa_enabled && p.zaa_keep_direction);
         assert!((p.zaa_min_z - 0.08).abs() < 1e-6 && (p.zaa_wall_angle - 40.0).abs() < 1e-6);
+        assert_eq!(p.wall_generator, WallGenerator::Variable);
+        assert_eq!((p.min_wall_width, p.wall_transition_angle), (85.0, 12.0));
+        assert!(p.small_area_flow && p.small_area_curve == "0, 0; 5, 0.9; 10, 1", "{}", p.small_area_curve);
+        assert_eq!(p.max_flow_change, 60.0);
         assert!(out.notes.iter().any(|n| n.contains("some_future_setting")), "{:?}", out.notes);
     }
 
@@ -1002,13 +1025,16 @@ mod tests {
             "type": "filament", "name": "PETG blue", "filament_type": ["PETG"],
             "nozzle_temperature": ["240"], "nozzle_temperature_initial_layer": ["245"],
             "hot_plate_temp": ["80"], "hot_plate_temp_initial_layer": ["85"],
-            "filament_flow_ratio": ["0.95"], "default_filament_colour": ["#1030FF"]
+            "filament_flow_ratio": ["0.95"], "default_filament_colour": ["#1030FF"],
+            "adaptive_pressure_advance": ["1"], "adaptive_pressure_advance_model": ["0.04,5,1000\n0.03,20,5000"]
         }))]);
         let f = &out.filaments[0];
         assert_eq!(f.kind, "PETG");
         assert_eq!((f.nozzle, f.nozzle_first, f.bed, f.bed_first), (240.0, 245.0, 80.0, 85.0));
         assert!((f.flow - 0.95).abs() < 1e-6);
         assert_eq!(f.color, [0x10, 0x30, 0xFF]);
+        assert!(f.adaptive_pa);
+        assert_eq!(f.pa_points, "5, 1000, 0.04\n20, 5000, 0.03");
     }
 
     #[test]

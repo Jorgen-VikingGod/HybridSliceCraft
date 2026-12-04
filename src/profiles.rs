@@ -359,6 +359,10 @@ pub struct Filament {
     pub min_speed: f32,
     pub flow: f32,
     pub pressure_advance: f32,
+    /// Pressure advance that follows each move's flow and acceleration, from `pa_points`.
+    pub adaptive_pa: bool,
+    /// Measured points, one per line: flow in mm³/s, acceleration in mm/s², pressure advance.
+    pub pa_points: String,
     pub max_volumetric: f32,
     pub color: [u8; 3],
 }
@@ -386,6 +390,8 @@ impl Default for Filament {
             min_speed: 15.0,
             flow: 0.98,
             pressure_advance: 0.0,
+            adaptive_pa: false,
+            pa_points: String::new(),
             max_volumetric: 15.0,
             color: [232, 137, 59],
         }
@@ -690,6 +696,12 @@ pub struct FdmProcess {
     pub wall_transition_length: f32,
     /// With variable walls: a corner blunter than this gets no line of its own, in degrees.
     pub wall_transition_angle: f32,
+    /// Less plastic on short infill lines, which otherwise bulge in small areas.
+    pub small_area_flow: bool,
+    /// Size of the line in mm (its length, or across the area a zigzag covers) and flow factor, one pair per line.
+    pub small_area_curve: String,
+    /// How fast the flow may change, in mm³/s per second; 0 for no limit.
+    pub max_flow_change: f32,
     pub infill_density: f32,
     pub infill_pattern: InfillPattern,
     pub infill_angle: f32,
@@ -851,6 +863,9 @@ impl Default for FdmProcess {
             min_wall_width: 50.0,
             wall_transition_length: 100.0,
             wall_transition_angle: 10.0,
+            small_area_flow: false,
+            small_area_curve: DEFAULT_SMALL_AREA_CURVE.into(),
+            max_flow_change: 0.0,
             infill_density: 15.0,
             infill_pattern: InfillPattern::Gyroid,
             infill_angle: 45.0,
@@ -1064,6 +1079,9 @@ pub enum LayerEngine {
     GraphicsCard,
     Processor,
 }
+
+/// Flow factor by the length of an infill line: short lines get less plastic.
+pub const DEFAULT_SMALL_AREA_CURVE: &str = "0, 0.5; 1, 0.7; 2, 0.82; 4, 0.92; 8, 0.98; 10, 1";
 
 /// How filament walls are made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
