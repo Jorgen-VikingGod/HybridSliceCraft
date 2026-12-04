@@ -478,6 +478,7 @@ Other buttons there: **Lay a face flat** (then click a surface), **Arrange plate
   - Tall, large or heavy models get thicker supports (**Thicker for large models**, on by default): pillars and feet grow with the model's weight (from about 20 cm³ of resin) or height (from 60 mm), up to 1.6 times, and tips half as much. The sizes set stay the smallest, and supports whose sizes you kept don't change.
   - Pillars taller than 20 mm get thicker, up to half as thick again at 50 mm, so they don't sway in the peel.
   - The raft keeps clear of any part of the model that stands on the plate.
+- **Keep supports off an area**: pick the *paint* tool in resin mode and paint with the *Support blocker* (Brush, Fill a whole face, or Erase). Painted areas show red, and *Add automatically* puts no tip on them or close enough to touch them, such as a face or a fine detail. A part whose lowest point is painted is held by the ring around it instead. Supports placed by hand go where you click.
 - **Place by hand**: pick the *support point* tool in the toolbar, then click the model where a support should touch it.
   - **Highlight overhangs** (in the tool's bar, or *View*) colours the surfaces that need supports: orange just past the *Support needed from* angle, deepening to red where they face straight down. A red dot marks the lowest point of every part that starts in mid-air; it turns dim once a support holds it.
   - Looking from below the plate, the raft turns see-through, so you can see the underside of the model and place supports there.

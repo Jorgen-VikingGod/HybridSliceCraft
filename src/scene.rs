@@ -229,6 +229,15 @@ impl PlateObject {
         self.mesh.transformed(&self.matrix())
     }
 
+    /// The triangles painted with the support blocker, one flag per triangle;
+    /// empty when nothing is painted.
+    pub fn support_blocked(&self) -> Vec<bool> {
+        match &self.marks {
+            Some(m) if m.len() == self.mesh.t.len() && m.contains(&crate::paint::SUPPORT_BLOCKER) => m.iter().map(|v| *v == crate::paint::SUPPORT_BLOCKER).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// Exact bounds in printing position.
     pub fn world_bounds(&self) -> (Vec3, Vec3) {
         let m = self.matrix();

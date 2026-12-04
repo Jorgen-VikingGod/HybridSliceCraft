@@ -67,6 +67,48 @@ impl From<(Vec3, Vec3)> for Target {
     }
 }
 
+/// Painted triangles no tip may touch, sorted into a flat grid of cells so a
+/// point only checks the triangles near it.
+struct KeepOff<'a> {
+    mesh: &'a Mesh,
+    reach: f32,
+    cell: f32,
+    grid: ahash::AHashMap<(i32, i32, i32), Vec<u32>>,
+}
+
+impl<'a> KeepOff<'a> {
+    fn new(mesh: &'a Mesh, blocked: &[bool], reach: f32) -> Self {
+        let cell = 2.0f32;
+        let mut grid: ahash::AHashMap<(i32, i32, i32), Vec<u32>> = ahash::AHashMap::new();
+        for (i, _) in blocked.iter().enumerate().filter(|(i, b)| **b && *i < mesh.t.len()) {
+            let [a, b, c] = mesh.tri(i);
+            let (lo, hi) = (a.min(b).min(c) - Vec3::splat(reach), a.max(b).max(c) + Vec3::splat(reach));
+            let (l, h) = ((lo / cell).floor().as_ivec3(), (hi / cell).floor().as_ivec3());
+            for x in l.x..=h.x {
+                for y in l.y..=h.y {
+                    for z in l.z..=h.z {
+                        grid.entry((x, y, z)).or_default().push(i as u32);
+                    }
+                }
+            }
+        }
+        KeepOff { mesh, reach, cell, grid }
+    }
+    fn is_empty(&self) -> bool {
+        self.grid.is_empty()
+    }
+    /// Whether a tip at `p` would touch a painted triangle.
+    fn touches(&self, p: Vec3) -> bool {
+        let k = (p / self.cell).floor().as_ivec3();
+        self.grid.get(&(k.x, k.y, k.z)).is_some_and(|list| {
+            list.iter().any(|&i| {
+                let [a, b, c] = self.mesh.tri(i as usize);
+                crate::paint::closest_on_triangle(p, a, b, c).distance(p) < self.reach
+            })
+        })
+    }
+}
+
 /// Points already chosen, kept in a flat grid so "is there one close by?"
 /// stays quick however many there are.
 struct Nearby {
@@ -359,11 +401,20 @@ pub fn island_starts(mesh: &Mesh, cell: f32) -> Vec<(Vec3, Vec3)> {
 /// surface until enough of it is within reach of a tip. Flat surfaces get the
 /// full density; slopes that nearly hold themselves get fewer supports, thin
 /// parts and large flat areas get more.
+#[cfg(test)]
 pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
+    find_points_with(mesh, p, &[])
+}
+
+/// Like `find_points`, keeping every tip off the triangles marked in
+/// `blocked` (one flag per triangle; empty for none): areas the person
+/// painted, such as a face, where no support may touch.
+pub fn find_points_with(mesh: &Mesh, p: &ResinProcess, blocked: &[bool]) -> Vec<Target> {
     let mut out: Vec<Target> = Vec::new();
     if mesh.is_empty() {
         return out;
     }
+    let keep_off = KeepOff::new(mesh, blocked, p.tip_diameter * 0.5 + 0.2);
     let bvh = Bvh::new(mesh);
     let spacing = p.support_spacing.max(0.5);
     let cos_limit = p.support_angle.to_radians().cos();
@@ -410,7 +461,10 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
 
     // The rest of every underside: tips are added until the area within their
     // reach is covered.
-    let spots = surface_spots(mesh, &bvh, p);
+    if !keep_off.is_empty() {
+        out.retain(|t| !keep_off.touches(t.pos));
+    }
+    let spots = surface_spots(mesh, &bvh, p, blocked);
     place_by_coverage(&spots, &mut near, &mut out, p);
     if p.stabilizers {
         mark_teeth(mesh, &mut out, p);
@@ -533,7 +587,7 @@ const SUCTION_FULL: f32 = 1000.0;
 
 /// The undersides that need support, cut into spots about a millimetre apart.
 /// Spots hidden inside overlapping parts are left out.
-fn surface_spots(mesh: &Mesh, bvh: &Bvh, p: &ResinProcess) -> Vec<Spot> {
+fn surface_spots(mesh: &Mesh, bvh: &Bvh, p: &ResinProcess, blocked: &[bool]) -> Vec<Spot> {
     let (mn, mx) = mesh.bounds();
     let spacing = p.support_spacing.max(0.5);
     let cos_limit = p.support_angle.to_radians().cos();
@@ -543,7 +597,7 @@ fn surface_spots(mesh: &Mesh, bvh: &Bvh, p: &ResinProcess) -> Vec<Spot> {
     for i in 0..mesh.t.len() {
         let n = mesh.tri_normal(i);
         let facing_down = -n.z;
-        if facing_down <= cos_limit {
+        if facing_down <= cos_limit || blocked.get(i).copied().unwrap_or(false) {
             continue;
         }
         let [a, b, c] = mesh.t[i].map(|k| mesh.v[k as usize]);
@@ -666,7 +720,7 @@ pub fn coverage(mesh: &Mesh, tips: &[Target], p: &ResinProcess) -> f32 {
     if mesh.is_empty() {
         return 1.0;
     }
-    let spots = surface_spots(mesh, &Bvh::new(mesh), p);
+    let spots = surface_spots(mesh, &Bvh::new(mesh), p, &[]);
     let total: f32 = spots.iter().map(|s| s.area).sum();
     if total <= 0.0 {
         return 1.0;
@@ -2236,6 +2290,24 @@ mod tests {
         // Turned off, both are as set.
         let off = ResinProcess { support_auto_size: false, ..raftless };
         assert!((under(&big, &off) - rs).abs() < 1e-3);
+    }
+
+    #[test]
+    fn painted_areas_get_no_tips() {
+        let p = proc();
+        // Two boxes side by side, 6 mm up; the underside of the left one is painted.
+        let left = make_box(Vec3::new(20.0, 20.0, 10.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 40.0, 6.0)));
+        let right = make_box(Vec3::new(20.0, 20.0, 10.0)).transformed(&Mat4::from_translation(Vec3::new(50.0, 40.0, 6.0)));
+        let mut m = left.clone();
+        m.append(&right);
+        let blocked: Vec<bool> = (0..m.t.len()).map(|i| i < left.t.len() && m.tri_normal(i).z < -0.9).collect();
+        assert!(blocked.iter().filter(|b| **b).count() >= 2);
+        let points = find_points_with(&m, &p, &blocked);
+        let on_left = points.iter().filter(|t| t.pos.x < 41.0).count();
+        let on_right = points.iter().filter(|t| t.pos.x > 49.0).count();
+        assert_eq!(on_left, 0, "tips on the painted underside");
+        // The other box is held as before.
+        assert_eq!(on_right, find_points(&right, &p).len());
     }
 
     #[test]

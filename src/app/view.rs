@@ -830,7 +830,9 @@ impl App {
             tools.push((Tool::SupportPoint, Icon::Support, "Add supports by hand"));
             tools.push((Tool::DrainHole, Icon::Drain, "Add drain holes by hand"));
         }
-        if !self.resin() {
+        if self.resin() {
+            tools.push((Tool::Paint, Icon::Paint, "Paint where supports may not go"));
+        } else {
             tools.push((Tool::Paint, Icon::Paint, "Paint with filaments"));
         }
         tools.push((Tool::Measure, Icon::Measure, "Measure"));
@@ -1103,11 +1105,16 @@ impl App {
                     color = [0.82, 0.22, 0.2, 1.0];
                 }
                 let selected = !preview && self.selection.contains(&o.id);
-                if !self.resin() && !o.paint_values.is_empty() {
+                // In resin mode only the marks show (where supports may not go);
+                // filament colours belong to filament printing.
+                let resin_marks = self.resin() && o.paint_values.iter().any(|v| *v > crate::paint::MARK_BASE);
+                if (!self.resin() && !o.paint_values.is_empty()) || resin_marks {
                     // Painted: one piece of the model for each filament.
                     for v in &o.paint_values {
                         let mut c = color;
-                        if let Some(m) = crate::mixing::mix_index(*v).and_then(|k| self.mixes.get(k)).filter(|_| inside) {
+                        if self.resin() && *v <= crate::paint::MARK_BASE {
+                            // The model's own colour.
+                        } else if let Some(m) = crate::mixing::mix_index(*v).and_then(|k| self.mixes.get(k)).filter(|_| inside) {
                             let rgb = self.mix_colour(m);
                             c = [rgb[0] as f32 / 255.0, rgb[1] as f32 / 255.0, rgb[2] as f32 / 255.0, 1.0];
                         } else if crate::mixing::mix_index(*v).is_some() {
@@ -1361,8 +1368,13 @@ impl App {
                             ui.selectable_value(&mut self.paint_mode, m, crate::i18n::tr(label));
                         }
                     });
+                    // Resin supports only know the blocker.
+                    if self.resin() {
+                        self.paint_kind = super::PaintKind::SupportBlocker;
+                    }
+                    let kinds: &[super::PaintKind] = if self.resin() { &[super::PaintKind::SupportBlocker] } else { &super::PaintKind::ALL };
                     ui.horizontal_wrapped(|ui| {
-                        for k in super::PaintKind::ALL {
+                        for &k in kinds {
                             let name = crate::i18n::tr(k.label());
                             if ui.selectable_label(self.paint_kind == k, name).clicked() {
                                 self.paint_kind = k;

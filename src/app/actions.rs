@@ -659,7 +659,8 @@ impl App {
         let lift = if process.auto_lift { supports::auto_lift(&o.world_mesh(), &process) } else { process.lift_from_plate };
         o.drop_to_plate(lift);
         let world = o.world_mesh();
-        let points = supports::find_points(&world, &process);
+        let blocked = o.support_blocked();
+        let points = supports::find_points_with(&world, &process, &blocked);
         let inv = o.matrix().inverse();
         let normal_m = o.matrix().transpose();
         o.support_points = points
@@ -1414,4 +1415,3 @@ mod merge_tests {
         assert!(!super::delete_pressed(&keys, &[press(Key::D, true, false, Modifiers::NONE)]));
     }
 }
-
