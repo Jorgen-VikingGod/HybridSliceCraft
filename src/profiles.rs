@@ -31,6 +31,91 @@ impl Default for LayerRange {
     }
 }
 
+/// What a part added to a model does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum PartKind {
+    /// Cut out of the model: nothing is printed where it is.
+    #[default]
+    Negative,
+    /// Other walls, infill or pattern inside it.
+    Modifier,
+    /// No support where it is.
+    SupportBlocker,
+    /// Support where it is, even with supports off.
+    SupportEnforcer,
+}
+
+impl PartKind {
+    pub const ALL: [PartKind; 4] = [PartKind::Negative, PartKind::Modifier, PartKind::SupportBlocker, PartKind::SupportEnforcer];
+    pub fn label(self) -> &'static str {
+        match self {
+            PartKind::Negative => "Cut-out",
+            PartKind::Modifier => "Settings modifier",
+            PartKind::SupportBlocker => "Support blocker",
+            PartKind::SupportEnforcer => "Support enforcer",
+        }
+    }
+}
+
+/// The shape of an added part.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum PartShape {
+    #[default]
+    Box,
+    Cylinder,
+    Sphere,
+}
+
+impl PartShape {
+    pub const ALL: [PartShape; 3] = [PartShape::Box, PartShape::Cylinder, PartShape::Sphere];
+    pub fn label(self) -> &'static str {
+        match self {
+            PartShape::Box => "Box",
+            PartShape::Cylinder => "Cylinder",
+            PartShape::Sphere => "Sphere",
+        }
+    }
+}
+
+/// A simple shape added to a model that cuts it, changes its settings inside, or blocks or
+/// adds support. It sits in the model's own coordinates, so it moves, turns and scales with it.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct ModifierPart {
+    pub kind: PartKind,
+    pub shape: PartShape,
+    /// Middle of the shape, in the model's own coordinates (mm).
+    pub centre: [f32; 3],
+    /// Width, depth and height in mm.
+    pub size: [f32; 3],
+    /// For a settings modifier: wall loops of the islands inside it.
+    pub walls: Option<u32>,
+    /// For a settings modifier: sparse infill density in percent inside it.
+    pub infill: Option<f32>,
+    pub pattern: Option<InfillPattern>,
+}
+
+impl Default for ModifierPart {
+    fn default() -> Self {
+        Self { kind: PartKind::Negative, shape: PartShape::Box, centre: [0.0; 3], size: [10.0; 3], walls: None, infill: None, pattern: None }
+    }
+}
+
+impl ModifierPart {
+    /// The shape as a closed mesh, in the model's own coordinates.
+    pub fn mesh(&self) -> crate::mesh::Mesh {
+        use glam::Vec3;
+        let size = Vec3::from(self.size).max(Vec3::splat(0.01));
+        let centre = Vec3::from(self.centre);
+        let unit = match self.shape {
+            PartShape::Box => crate::mesh::make_box(Vec3::ONE).transformed(&glam::Mat4::from_translation(Vec3::splat(-0.5))),
+            PartShape::Cylinder => crate::mesh::make_cylinder(0.5, 1.0, 48).transformed(&glam::Mat4::from_translation(Vec3::new(0.0, 0.0, -0.5))),
+            PartShape::Sphere => crate::mesh::make_sphere(Vec3::ZERO, 0.5, 48, 24),
+        };
+        unit.transformed(&glam::Mat4::from_scale_rotation_translation(size, glam::Quat::IDENTITY, centre))
+    }
+}
+
 /// What kind of print server a network printer runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum HostKind {

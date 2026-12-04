@@ -499,6 +499,7 @@ impl App {
             o.ranges.push(crate::profiles::LayerRange { from: 0.0, to: top, ..Default::default() });
             changed = true;
         }
+        changed |= self.parts_rows(ui, &mut o);
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Flow"));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -510,6 +511,95 @@ impl App {
                 *slot = o;
             }
         }
+    }
+
+    /// The shapes added to a model: cut-outs, settings modifiers, support blockers and enforcers.
+    fn parts_rows(&self, ui: &mut egui::Ui, o: &mut crate::scene::PlateObject) -> bool {
+        use crate::profiles::{ModifierPart, PartKind, PartShape};
+        let mut changed = false;
+        ui.add_space(4.0);
+        ui.label(RichText::new(crate::i18n::tr("Added parts")).small().color(ui_dim()));
+        let mut remove = None;
+        for (i, part) in o.parts.iter_mut().enumerate() {
+            egui::Frame::new().stroke(egui::Stroke::new(1.0, ui_dim().gamma_multiply(0.4))).corner_radius(4.0).inner_margin(4.0).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    egui::ComboBox::from_id_salt(("part_kind", o.id, i)).selected_text(crate::i18n::tr(part.kind.label())).show_ui(ui, |ui| {
+                        for k in PartKind::ALL {
+                            changed |= ui.selectable_value(&mut part.kind, k, crate::i18n::tr(k.label())).changed();
+                        }
+                    });
+                    egui::ComboBox::from_id_salt(("part_shape", o.id, i)).selected_text(crate::i18n::tr(part.shape.label())).show_ui(ui, |ui| {
+                        for k in PartShape::ALL {
+                            changed |= ui.selectable_value(&mut part.shape, k, crate::i18n::tr(k.label())).changed();
+                        }
+                    });
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if ui.small_button("×").clicked() {
+                            remove = Some(i);
+                        }
+                    });
+                });
+                ui.horizontal(|ui| {
+                    ui.label(crate::i18n::tr("Middle"));
+                    for v in part.centre.iter_mut() {
+                        changed |= ui.add(egui::DragValue::new(v).range(-2000.0..=2000.0).speed(0.1).max_decimals(2)).changed();
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label(crate::i18n::tr("Size"));
+                    for v in part.size.iter_mut() {
+                        changed |= ui.add(egui::DragValue::new(v).range(0.1..=2000.0).speed(0.1).max_decimals(2)).changed();
+                    }
+                });
+                if part.kind == PartKind::Modifier {
+                    ui.horizontal(|ui| {
+                        let mut on = part.walls.is_some();
+                        if ui.checkbox(&mut on, crate::i18n::tr("Wall loops")).changed() {
+                            part.walls = if on { Some(self.fdm_process.walls) } else { None };
+                            changed = true;
+                        }
+                        if let Some(v) = &mut part.walls {
+                            changed |= ui.add(egui::DragValue::new(v).range(0..=30)).changed();
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        let mut on = part.infill.is_some();
+                        if ui.checkbox(&mut on, crate::i18n::tr("Infill")).changed() {
+                            part.infill = if on { Some(self.fdm_process.infill_density) } else { None };
+                            changed = true;
+                        }
+                        if let Some(v) = &mut part.infill {
+                            changed |= ui.add(egui::DragValue::new(v).range(0.0..=100.0).suffix(" %")).changed();
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(crate::i18n::tr("Infill pattern"));
+                        let shown = part.pattern.map(|p| crate::i18n::tr(p.label()).to_string()).unwrap_or_else(|| crate::i18n::tr("As the print settings").to_string());
+                        egui::ComboBox::from_id_salt(("part_pattern", o.id, i)).selected_text(shown).show_ui(ui, |ui| {
+                            changed |= ui.selectable_value(&mut part.pattern, None, crate::i18n::tr("As the print settings")).changed();
+                            for pat in crate::profiles::InfillPattern::ALL {
+                                ui.horizontal(|ui| {
+                                    super::patterns::show(ui, pat, 22.0);
+                                    changed |= ui.selectable_value(&mut part.pattern, Some(pat), crate::i18n::tr(pat.label())).changed();
+                                });
+                            }
+                        });
+                    });
+                }
+            });
+        }
+        if let Some(i) = remove {
+            o.parts.remove(i);
+            changed = true;
+        }
+        if ui.small_button(crate::i18n::tr("Add a part")).on_hover_text(crate::i18n::tr("A box, cylinder or ball that cuts the model, changes its settings inside, or blocks or adds support")).clicked() {
+            // A box a third the model's size, in its middle.
+            let (a, b) = o.mesh.bounds();
+            let size = ((b - a) / 3.0).max(glam::Vec3::splat(1.0));
+            o.parts.push(ModifierPart { centre: o.pivot.into(), size: size.into(), ..Default::default() });
+            changed = true;
+        }
+        changed
     }
 
     pub fn supports_section(&mut self, ui: &mut egui::Ui) {

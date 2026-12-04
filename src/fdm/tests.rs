@@ -2450,3 +2450,110 @@ fn support_base_patterns_and_thicker_support_layers() {
     assert_eq!(with_support(&thick), 20);
     assert!((amount(&thick) / amount(&lines) - 1.0).abs() < 0.05, "{} against {}", amount(&thick), amount(&lines));
 }
+
+/// A box-shaped part of one kind, given in printed (world) coordinates from `lo` to `hi`.
+fn part_box(kind: crate::profiles::PartKind, lo: Vec3, hi: Vec3, tune: impl Fn(&mut crate::profiles::ModifierPart)) -> (crate::profiles::ModifierPart, Mesh) {
+    let mut part = crate::profiles::ModifierPart { kind, centre: ((lo + hi) * 0.5).into(), size: (hi - lo).into(), ..Default::default() };
+    tune(&mut part);
+    let mesh = part.mesh();
+    (part, mesh)
+}
+
+/// Length of one kind of line whose middle lies in the box `lo`..`hi` (x and y only).
+fn length_in(r: &FdmResult, f: Feature, lo: Vec3, hi: Vec3) -> f32 {
+    r.segs
+        .iter()
+        .filter(|s| s.feature == f as u32)
+        .filter(|s| {
+            let m = (Vec3::from(s.a) + Vec3::from(s.b)) * 0.5;
+            m.x > lo.x && m.x < hi.x && m.y > lo.y && m.y < hi.y && m.z > lo.z && m.z < hi.z
+        })
+        .map(|s| Vec3::from(s.a).distance(Vec3::from(s.b)))
+        .sum()
+}
+
+#[test]
+fn a_cut_out_part_leaves_its_space_empty() {
+    use crate::profiles::PartKind;
+    let (lo, hi) = (Vec3::new(100.0, 100.0, 5.0), Vec3::new(120.0, 120.0, 15.0));
+    // A solid block, so the plastic that goes missing is the hole's.
+    let solid = || {
+        let mut j = infill_box(InfillPattern::Grid);
+        j.process.infill_density = 100.0;
+        j
+    };
+    let (whole, _) = plastic(&mut solid());
+    let mut j = solid();
+    j.objects[0].parts.push(part_box(PartKind::Negative, lo, hi, |_| {}));
+    let (cut, r) = plastic(&mut j);
+    // Nothing is laid inside the hole, away from its own new walls.
+    let inside = r.segs.iter().filter(|s| s.feature != Feature::Travel as u32).any(|s| {
+        let m = (Vec3::from(s.a) + Vec3::from(s.b)) * 0.5;
+        m.x > lo.x + 1.0 && m.x < hi.x - 1.0 && m.y > lo.y + 1.0 && m.y < hi.y - 1.0 && m.z > lo.z + 0.5 && m.z < hi.z - 0.5
+    });
+    assert!(!inside, "something was printed inside the cut-out");
+    // The hole is 4 cm³; about that much less plastic goes in (the block itself comes out a
+    // little under its volume, as beads leave small gaps).
+    let missing = whole - cut;
+    assert!(missing > 3000.0 && missing < 4400.0, "{whole} mm³ before, {cut} mm³ with the cut-out");
+}
+
+#[test]
+fn a_settings_modifier_changes_infill_only_inside_it() {
+    use crate::profiles::PartKind;
+    // The left half of the 40 mm box, the whole height.
+    let (lo, hi) = (Vec3::new(89.0, 89.0, -1.0), Vec3::new(110.0, 131.0, 21.0));
+    let (_, plain) = plastic(&mut infill_box(InfillPattern::Grid));
+    let mut j = infill_box(InfillPattern::Grid);
+    j.objects[0].parts.push(part_box(PartKind::Modifier, lo, hi, |m| {
+        m.infill = Some(60.0);
+        m.walls = Some(4);
+    }));
+    let (_, r) = plastic(&mut j);
+    let left = |r: &FdmResult| length_in(r, Feature::SparseInfill, Vec3::new(91.0, 91.0, 0.0), Vec3::new(109.0, 129.0, 20.0));
+    let right = |r: &FdmResult| length_in(r, Feature::SparseInfill, Vec3::new(111.0, 91.0, 0.0), Vec3::new(129.0, 129.0, 20.0));
+    // Three times the density inside: about three times the lines.
+    let ratio = left(&r) / left(&plain);
+    assert!(ratio > 2.3 && ratio < 3.7, "inside the modifier the infill grew {ratio} times");
+    let outside = right(&r) / right(&plain);
+    assert!((outside - 1.0).abs() < 0.1, "outside the modifier the infill changed {outside} times");
+    // The island is not mostly inside the modifier, so its walls stay as they are.
+    let walls = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::InnerWall as u32).count();
+    assert!((walls(&r) as f32 / walls(&plain) as f32 - 1.0).abs() < 0.2);
+}
+
+#[test]
+fn a_settings_modifier_around_the_whole_model_sets_its_walls() {
+    use crate::profiles::PartKind;
+    let (_, plain) = plastic(&mut infill_box(InfillPattern::Grid));
+    let mut j = infill_box(InfillPattern::Grid);
+    j.objects[0].parts.push(part_box(PartKind::Modifier, Vec3::new(80.0, 80.0, -1.0), Vec3::new(140.0, 140.0, 21.0), |m| m.walls = Some(5)));
+    let (_, r) = plastic(&mut j);
+    let inner = |r: &FdmResult| length_in(r, Feature::InnerWall, Vec3::new(80.0, 80.0, 5.0), Vec3::new(140.0, 140.0, 15.0));
+    // Two walls by default (one outer, one inner); five makes four inner loops.
+    let ratio = inner(&r) / inner(&plain);
+    assert!(ratio > 3.5, "inner walls grew {ratio} times");
+}
+
+#[test]
+fn a_support_blocker_part_keeps_support_out_and_an_enforcer_adds_it() {
+    use crate::profiles::PartKind;
+    let left = (Vec3::new(85.0, 85.0, 0.0), Vec3::new(104.0, 135.0, 12.0));
+    let (_, plain) = supported_table(|_| {});
+    let before = length_in(&plain, Feature::Support, left.0, left.1);
+    assert!(before > 100.0, "{before}");
+    let mut j = job(centered(table()), FdmProcess::default());
+    j.process.skirt_loops = 0;
+    j.process.support = SupportKind::Normal;
+    j.objects[0].parts.push(part_box(PartKind::SupportBlocker, left.0 - Vec3::Z, left.1 + Vec3::Z * 4.0, |_| {}));
+    let r = slice(&j, &Progress::default()).unwrap();
+    let after = length_in(&r, Feature::Support, left.0 + Vec3::X, left.1 - Vec3::X);
+    assert!(after < before * 0.05, "{before} mm of support before, {after} mm with the blocker");
+    // With supports off, an enforcer brings them back where it is, and only there.
+    j.process.support = SupportKind::None;
+    j.objects[0].parts.clear();
+    j.objects[0].parts.push(part_box(PartKind::SupportEnforcer, left.0 - Vec3::Z, left.1 + Vec3::Z * 4.0, |_| {}));
+    let r = slice(&j, &Progress::default()).unwrap();
+    assert!(length_in(&r, Feature::Support, left.0, left.1) > before * 0.5);
+    assert!(length_in(&r, Feature::Support, Vec3::new(107.0, 85.0, 0.0), Vec3::new(135.0, 135.0, 12.0)) < 1.0);
+}

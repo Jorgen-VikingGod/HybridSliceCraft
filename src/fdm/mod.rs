@@ -158,6 +158,8 @@ pub struct JobObject {
     pub brim: Option<f32>,
     /// Settings that change between two heights of this model.
     pub ranges: Vec<crate::profiles::LayerRange>,
+    /// Shapes added to the model, each with its mesh already moved where the model prints.
+    pub parts: Vec<(crate::profiles::ModifierPart, Mesh)>,
     /// Filament painted on the surface, one number per triangle (see `paint`).
     pub paint: Option<std::sync::Arc<Vec<u8>>>,
     /// How far painted colour reaches into the part, in mm.

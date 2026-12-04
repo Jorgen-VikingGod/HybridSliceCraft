@@ -89,6 +89,100 @@ fn polyholes(r: &Region, max_diameter: f64, nozzle: f64) -> Region {
     out
 }
 
+/// The outlines of the parts added to one model, layer by layer.
+#[derive(Default)]
+pub(super) struct PartLayers {
+    /// Everything cut out, per layer; empty without cut-outs.
+    negative: Vec<Region>,
+    block: Vec<Region>,
+    enforce: Vec<Region>,
+    /// Settings modifiers in the order they were added (a later one wins where they overlap).
+    modifiers: Vec<(crate::profiles::ModifierPart, Vec<Region>)>,
+}
+
+impl PartLayers {
+    pub(super) fn new(o: &super::JobObject, zs: &[f64]) -> PartLayers {
+        use crate::profiles::PartKind;
+        let mut out = PartLayers::default();
+        let outlines = |mesh: &crate::mesh::Mesh| -> Vec<Region> {
+            let (loops, _) = slice_mesh(mesh, zs);
+            loops.iter().map(|ls| geom::union(&ls.iter().map(|l| geom::path_from(l)).collect::<Region>())).collect()
+        };
+        let add = |into: &mut Vec<Region>, layers: Vec<Region>| {
+            if into.is_empty() {
+                *into = layers;
+            } else {
+                for (a, b) in into.iter_mut().zip(layers) {
+                    *a = geom::union2(a, &b);
+                }
+            }
+        };
+        for (part, mesh) in &o.parts {
+            match part.kind {
+                PartKind::Negative => add(&mut out.negative, outlines(mesh)),
+                PartKind::SupportBlocker => add(&mut out.block, outlines(mesh)),
+                PartKind::SupportEnforcer => add(&mut out.enforce, outlines(mesh)),
+                PartKind::Modifier => {
+                    if part.walls.is_some() || part.infill.is_some() || part.pattern.is_some() {
+                        out.modifiers.push((part.clone(), outlines(mesh)));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Takes the cut-outs away from a model's layers.
+    pub(super) fn cut(&self, slices: &mut [Region]) {
+        for (s, c) in slices.iter_mut().zip(&self.negative) {
+            if !c.is_empty() && !s.is_empty() {
+                *s = geom::diff(s, c);
+            }
+        }
+    }
+
+    /// Adds the blockers and enforcers to what was painted on the model.
+    pub(super) fn add_support_marks(&self, painted: &mut support::Painted, n: usize) {
+        for (from, into) in [(&self.block, &mut painted.block), (&self.enforce, &mut painted.enforce)] {
+            if from.is_empty() {
+                continue;
+            }
+            into.resize(n, Vec::new());
+            for (a, b) in into.iter_mut().zip(from) {
+                if !b.is_empty() {
+                    *a = geom::union2(a, b);
+                }
+            }
+        }
+    }
+
+    /// Wall loops for an island that lies mostly inside a modifier that sets them.
+    pub(super) fn walls_for(&self, i: usize, island: &Region) -> Option<u32> {
+        let area = geom::region_area(island);
+        self.modifiers.iter().rev().filter_map(|(m, layers)| Some((m.walls?, layers.get(i)?))).find(|(_, r)| !r.is_empty() && geom::region_area(&geom::inter(island, r)) > area * 0.5).map(|(w, _)| w)
+    }
+
+    /// Areas of layer `i` near the box `lo`..`hi` that get a modifier's infill: each with its
+    /// density (0 to 1) and pattern, the later modifiers first and the earlier ones only where
+    /// a later one isn't.
+    pub(super) fn infill_in(&self, i: usize, lo: DVec2, hi: DVec2, density: f64, pattern: InfillPattern) -> Vec<(Region, f64, InfillPattern)> {
+        let mut out = Vec::new();
+        let mut taken: Region = Vec::new();
+        for (m, layers) in self.modifiers.iter().rev() {
+            if m.infill.is_none() && m.pattern.is_none() {
+                continue;
+            }
+            let Some(r) = layers.get(i).map(|r| geom::crop(r, lo, hi)).filter(|r| !r.is_empty()) else { continue };
+            let own = if taken.is_empty() { r.clone() } else { geom::diff(&r, &taken) };
+            taken = geom::union2(&taken, &r);
+            if !own.is_empty() {
+                out.push((own, m.infill.map(|v| v as f64 / 100.0).unwrap_or(density), m.pattern.unwrap_or(pattern)));
+            }
+        }
+        out
+    }
+}
+
 pub(super) fn object_slices(mesh: &crate::mesh::Mesh, zs_mid: &[f64], p: &FdmProcess, nozzle: f64) -> (Vec<Region>, usize) {
     let (xy, foot) = (p.xy_compensation as f64, p.elephant_foot as f64);
     let (hole_d, closing) = (p.xy_hole_compensation as f64, p.slice_closing_radius as f64);
@@ -1081,14 +1175,19 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     // Per object and layer: parts of bridges that must run one way (counterbores).
     let mut all_forced: Vec<Vec<Vec<(Region, f64)>>> = Vec::with_capacity(job.objects.len());
     let mut stitched = 0;
-    for o in &job.objects {
+    // Per object: the outlines of its added parts on every layer.
+    let all_parts: Vec<PartLayers> = job.objects.iter().map(|o| PartLayers::new(o, &zs_mid)).collect();
+    for (o, parts) in job.objects.iter().zip(&all_parts) {
         if let Some(ready) = &o.slices {
             // A painted piece: its outlines were cut when the model was split.
-            all_slices.push(ready.as_ref().clone());
+            let mut slices = ready.as_ref().clone();
+            parts.cut(&mut slices);
+            all_slices.push(slices);
             all_forced.push(Vec::new());
             continue;
         }
         let (mut slices, forced) = object_slices(&o.mesh, &zs_cut, p, job.printer.nozzle_for(o.extruder) as f64);
+        parts.cut(&mut slices);
         if p.make_printable {
             let heights: Vec<f64> = layers.iter().map(|l| l.height).collect();
             make_printable(&mut slices, &heights, p.printable_angle as f64, p.printable_hole as f64);
@@ -1140,19 +1239,28 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
     for (oi, obj) in job.objects.iter().enumerate() {
         let slices = &all_slices[oi];
         let forced_angles = &all_forced[oi];
+        let parts = &all_parts[oi];
         // Skins and overhangs look at the whole model, not just this colour.
-        let cover: &Vec<Region> = obj.cover.as_deref().unwrap_or(slices);
+        let cut_cover: Option<Vec<Region>> = obj.cover.as_deref().filter(|_| !parts.negative.is_empty()).map(|c| {
+            let mut c = c.clone();
+            parts.cut(&mut c);
+            c
+        });
+        let cover: &Vec<Region> = cut_cover.as_ref().or(obj.cover.as_deref()).unwrap_or(slices);
         let frac = |t: f32| 0.1 + 0.7 * (oi as f32 + t) / obj_count as f32;
         progress.set(frac(0.0), &format!("Planning supports for {}", obj.name));
         // Support planning walks the layers one after another, so it gets its own
         // thread and runs alongside the walls, skins and infill, which use the rest.
-        let painted = match obj.marks.as_deref().filter(|_| !obj.no_support) {
+        let mut painted = match obj.marks.as_deref().filter(|_| !obj.no_support) {
             Some(m) => support::Painted {
                 enforce: super::marks::mark_regions(&obj.mesh, m, crate::paint::SUPPORT_ENFORCER, &layers, 0.0),
                 block: super::marks::mark_regions(&obj.mesh, m, crate::paint::SUPPORT_BLOCKER, &layers, 0.0),
             },
             None => support::Painted::default(),
         };
+        if !obj.no_support {
+            parts.add_support_marks(&mut painted, n);
+        }
         let support_task = if obj.no_support || (matches!(p.support, crate::profiles::SupportKind::None) && !painted.any_enforcer()) {
             None
         } else {
@@ -1237,6 +1345,7 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                             geom::region_area(&bare) > 0.9 * geom::region_area(&reg)
                         });
                         let layer_walls = obj.range_at(zs_mid[i]).and_then(|r| r.walls).map(|w| w as usize).unwrap_or(wall_count);
+                        let layer_walls = parts.walls_for(i, &reg).map(|w| w as usize).unwrap_or(layer_walls);
                         let count = if open_top { layer_walls.min(1) } else { layer_walls };
                         let _t = super::span("build_walls");
                         let wr = build_walls(&reg, g, job, count, below.as_ref(), wall_marks.as_ref(), k as u64 + 7);
@@ -1516,25 +1625,39 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                         let _t = super::span("stage2 sparse area + infill");
                         let sparse_area = geom::diff(&inner, &solid_all);
                         let sparse_area = geom::remove_small(&sparse_area, 0.2);
-                        if !sparse_area.is_empty() && density > 0.0 {
+                        // Settings modifiers that reach this island: their own infill inside them.
+                        let modified: Vec<(Region, f64, InfillPattern)> = if sparse_area.is_empty() { Vec::new() } else { parts.infill_in(i, lo - pad, hi + pad, density, pattern) };
+                        if !sparse_area.is_empty() && (density > 0.0 || !modified.is_empty()) {
                             let sparse_clip = geom::offset(&sparse_area, g.w_sparse * overlap);
-                            let target = if (lightning || support_cubic) && !lightning_need.is_empty() {
+                            let mut target = if (lightning || support_cubic) && !lightning_need.is_empty() {
                                 geom::inter(&sparse_clip, &geom::offset(&lightning_need[i], 1.0))
                             } else {
-                                sparse_clip
+                                sparse_clip.clone()
                             };
                             // The first layer is solid, so a second tool only ever fills above it.
                             let wi = g.w_sparse;
                             let dense = near_top.get(i).map(|r| geom::crop(r, lo - pad, hi + pad));
                             let extra = infill::Extra { dense: dense.as_ref(), lines: p.infill_lines };
                             let anchor = p.infill_anchor as f64;
-                            let lay = |area: &Region, flow: f64, fill: &mut Vec<ExPath>| {
+                            let lay_with = |pattern: InfillPattern, density: f64, area: &Region, flow: f64, fill: &mut Vec<ExPath>| {
+                                if density <= 0.0 {
+                                    return;
+                                }
                                 for l in infill::sparse_with(pattern, area, density, wi, z, i, base_angle, anchor, extra) {
                                     let mut ex = ExPath::open(l, wi, Feature::SparseInfill);
                                     ex.flow_mult = flow;
                                     fill.push(ex);
                                 }
                             };
+                            // Inside a modifier, its density and pattern; the rest as before.
+                            for (inside, d, pat) in &modified {
+                                let here = geom::inter(&sparse_clip, inside);
+                                if !here.is_empty() {
+                                    lay_with(*pat, *d, &here, 1.0, &mut fill);
+                                    target = geom::diff(&target, inside);
+                                }
+                            }
+                            let lay = |area: &Region, flow: f64, fill: &mut Vec<ExPath>| lay_with(pattern, density, area, flow, fill);
                             if infill_every > 1 {
                                 // The area that is sparse in every layer of this group of layers is
                                 // filled once, at the group's top, as tall as the group.
