@@ -564,7 +564,9 @@ After slicing, **Worth checking** and the **Floating parts** list name every isl
 
 *Print settings → Layers.*
 
-- **Edge smoothing** (anti-aliasing) softens pixel steps: 1 is off, 2 or 4 suit most prints, 8 is finest.
+- **Edge smoothing** (anti-aliasing) softens pixel steps. Pick **Sharp**, **Balanced** or **Smooth** and the app works out how much from the layer height and the printer's pixel size: pixels much smaller than a layer get less, pixels wider than a layer more. **Manual** takes *Edge smoothing samples*: 1 is off, 2 or 4 suit most prints, 8 is finest. **Off** gives hard edges.
+- **Grey curve** changes the greys on the edges before they go to the screen, as pairs of percentages, grey drawn and grey sent: `0, 0; 30, 50; 100, 100` makes dim edges brighter so they still cure in a resin that needs more light. Empty leaves them as drawn.
+- **Dither greys**: a screen that shows only a few shades of grey (the printer's **Grey levels**, for example 16) would round every edge grey to the nearest one. Dithering spreads the rounding over the neighbouring edge pixels, so the edge keeps its shade on average.
 - **Z smoothing** draws each layer at several heights and blends them, so sloped surfaces and the top of the model get smooth steps. Slower; drawn on the processor. *Smoothing curve* and *Dimmest grey* tune how partly lit pixels cure.
 - **Bottom layers** are cured longer so the print grips the plate; **Transition layers** step down to normal exposure.
 - **Elephant foot fix** pulls the bottom layers in to keep their size true.
