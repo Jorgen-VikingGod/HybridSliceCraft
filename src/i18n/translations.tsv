@@ -629,3 +629,8 @@ Rest after each exposure, before the lift, so the layer firms up.	Pause nach jed
 Wait after lift	Pause nach dem Hub	Attente après le levage	Espera tras la elevación
 Bottom wait after lift	Pause nach dem Hub unten	Attente après le levage du bas	Espera tras la elevación inferior
 Rest at the top of the lift, so resin flows back under the plate.	Pause oben am Ende des Hubs, damit Harz unter die Platte zurückfließt.	Pause en haut du levage, pour que la résine revienne sous le plateau.	Pausa al final de la elevación, para que la resina vuelva a fluir bajo la placa.
+Show resins tested on other printers	Harze zeigen, die auf anderen Druckern getestet wurden	Afficher les résines testées sur d'autres imprimantes	Mostrar resinas probadas en otras impresoras
+These times were tested on another printer.	Diese Zeiten wurden auf einem anderen Drucker getestet.	Ces temps ont été testés sur une autre imprimante.	Estos tiempos se probaron en otra impresora.
+Any printer	Jeder Drucker	Toute imprimante	Cualquier impresora
+Tested on {printer}.	Getestet auf {printer}.	Testé sur {printer}.	Probado en {printer}.
+The times are for {mm} mm layers; thicker layers need longer.	Die Zeiten gelten für Schichten von {mm} mm; dickere Schichten brauchen länger.	Les temps valent pour des couches de {mm} mm ; des couches plus épaisses demandent plus longtemps.	Los tiempos son para capas de {mm} mm; las capas más gruesas necesitan más tiempo.

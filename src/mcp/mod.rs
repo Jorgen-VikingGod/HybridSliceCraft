@@ -39,7 +39,8 @@ fn tool_list() -> Value {
             "name": "list_catalog",
             "description": "List the printers, filaments, resins and print profiles the slicer knows, including the user's own and imported ones. Use these names in the slice tools.",
             "inputSchema": {"type": "object", "properties": {
-                "kind": {"type": "string", "enum": ["filament_printers", "filaments", "filament_profiles", "resin_printers", "resins", "resin_profiles"], "description": "Only this list. Leave out for all."}
+                "kind": {"type": "string", "enum": ["filament_printers", "filaments", "filament_profiles", "resin_printers", "resins", "resin_profiles"], "description": "Only this list. Leave out for all."},
+                "printer": {"type": "string", "description": "A resin printer's name: the resins list then holds the resins tested on that printer and those for any printer."}
             }},
             "annotations": {"readOnlyHint": true}
         },

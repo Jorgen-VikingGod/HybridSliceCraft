@@ -178,3 +178,20 @@ fn a_calibration_model_can_be_sliced_without_any_file() {
     assert!(text.matches("M104 S").count() > 3, "a temperature tower changes the temperature along the way");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_resin_list_holds_the_resins_tested_on_the_printer_asked_about() {
+    let mut c = Client::start();
+    let all = c.tool("list_catalog", json!({"kind": "resins"}));
+    assert_eq!(all["isError"], false, "{all}");
+    let general = all["structuredContent"]["resins"].as_array().unwrap().len();
+    assert!(general < 50, "without a printer only the general resins are listed, not {general}");
+    assert!(all["structuredContent"]["resins_tested_per_printer"].as_str().unwrap().contains("printer"));
+
+    let saturn = c.tool("list_catalog", json!({"kind": "resins", "printer": "Elegoo Saturn 4 Ultra"}));
+    let list = saturn["structuredContent"]["resins"].as_array().unwrap();
+    let tested: Vec<_> = list.iter().filter(|m| m["name"].as_str().unwrap().ends_with(" · Elegoo Saturn 4 Ultra")).collect();
+    assert_eq!(tested.len(), 36, "{saturn}");
+    assert_eq!(list.len(), general + 36);
+    assert!(tested.iter().all(|m| m["tested_layer_height_mm"].as_f64() == Some(0.05) && m["exposure_s"].as_f64().unwrap() >= 1.0));
+}

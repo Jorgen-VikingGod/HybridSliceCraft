@@ -472,6 +472,12 @@ impl App {
             let pick = maker_and_printer(ui, "resin_printer", &names, &makers, &shown, &current);
             if let Some(i) = pick {
                 self.resin_printer = self.cat.resin_printers[i].clone();
+                // A resin tested on the old printer gives way to the same resin tested on the new one.
+                if !self.resin_mat.fits(&self.resin_printer.name) {
+                    if let Some(m) = self.resin_mat.for_printer(&self.cat.resins, &self.resin_printer.name) {
+                        self.resin_mat = m.clone();
+                    }
+                }
                 if let Some(f) = crate::resin::export::ResinFormat::from_extension(&self.resin_printer.format) {
                     self.resin_format = f;
                 }
@@ -487,20 +493,30 @@ impl App {
             swatch(ui, self.resin_mat.color, 18.0);
             let names: Vec<String> = self.cat.resins.iter().map(|p| p.name.clone()).collect();
             let current = self.resin_mat.name.clone(); let offer = self.cat.offered("resin", &names, &current);
+            let printer = self.resin_printer.name.clone();
+            let all_printers = &mut self.resins_for_all_printers;
             let mut pick = None;
-            egui::ComboBox::from_id_salt("resin_mat")
-                .selected_text(current.clone())
+            let combo = egui::ComboBox::from_id_salt("resin_mat")
+                .selected_text(self.resin_mat.short_name(&printer).to_string())
                 .width(ui.available_width() - 56.0)
+                .height(420.0)
                 .show_ui(ui, |ui| {
-                    for (i, n) in names.iter().enumerate() {
-                        if !offer[i] {
+                    ui.checkbox(all_printers, crate::i18n::tr("Show resins tested on other printers"));
+                    ui.separator();
+                    for (i, m) in self.cat.resins.iter().enumerate() {
+                        if !offer[i] || !(*all_printers || m.fits(&printer) || m.name == current) {
                             continue;
                         }
-                        if ui.selectable_label(*n == current, n).clicked() {
+                        if ui.selectable_label(m.name == current, m.short_name(&printer)).clicked() {
                             pick = Some(i);
                         }
                     }
                 });
+            if !self.resin_mat.fits(&printer) {
+                combo.response.on_hover_text(crate::i18n::tr("These times were tested on another printer."));
+            } else if !self.resin_mat.note.is_empty() {
+                combo.response.on_hover_text(self.resin_mat.note.clone());
+            }
             if let Some(i) = pick {
                 self.resin_mat = self.cat.resins[i].clone();
             }
@@ -556,7 +572,14 @@ impl App {
                 p.iter().map(|x| if x.maker.is_empty() { maker_of(&x.name) } else { x.maker.clone() }).collect(),
                 vec![self.resin_printer.name.clone()],
             ));
-            sections.push(("Resins", "resin", self.cat.resins.iter().map(|x| x.name.clone()).collect(), vec![], vec![self.resin_mat.name.clone()]));
+            let any = crate::i18n::tr("Any printer").to_string();
+            sections.push((
+                "Resins",
+                "resin",
+                self.cat.resins.iter().map(|x| x.name.clone()).collect(),
+                self.cat.resins.iter().map(|x| x.printers.first().cloned().unwrap_or_else(|| any.clone())).collect(),
+                vec![self.resin_mat.name.clone()],
+            ));
             sections.push(("Print quality", "resin_process", self.cat.resin_processes.iter().map(|x| x.name.clone()).collect(), vec![], vec![self.resin_process.name.clone()]));
         } else {
             let p = &self.cat.fdm_printers;
@@ -1241,6 +1264,16 @@ fn resin_material_editor(ui: &mut egui::Ui, m: &mut ResinMaterial) {
             ui.color_edit_button_srgb(&mut m.color);
         });
     });
+    if !m.printers.is_empty() {
+        let mut text = crate::i18n::tr("Tested on {printer}.").replace("{printer}", &m.printers.join(", "));
+        if m.layer_height > 0.0 {
+            text = format!("{text} {}", crate::i18n::tr("The times are for {mm} mm layers; thicker layers need longer.").replace("{mm}", &format!("{}", m.layer_height)));
+        }
+        ui.label(RichText::new(text).small().color(ui_dim()));
+    }
+    if !m.note.is_empty() {
+        ui.label(RichText::new(&m.note).small().color(ui_dim()));
+    }
 }
 
 fn filament_editor(ui: &mut egui::Ui, f: &mut Filament, slot: usize) {

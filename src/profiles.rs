@@ -961,6 +961,66 @@ pub struct ResinMaterial {
     pub exposure: f32,
     pub bottom_exposure: f32,
     pub color: [u8; 3],
+    /// The printers these times were tested on. Empty: the resin is offered for every printer.
+    pub printers: Vec<String>,
+    /// The layer height the times were tested at, in mm. 0: not stated.
+    pub layer_height: f32,
+    /// A remark from whoever tested the times, such as a light setting on the printer.
+    pub note: String,
+}
+
+impl ResinMaterial {
+    /// Whether the list offers this resin for the printer: made for it, or for any printer.
+    pub fn fits(&self, printer: &str) -> bool {
+        self.printers.is_empty() || self.printers.iter().any(|p| p == printer)
+    }
+
+    /// The name as the list shows it beside the given printer: without the printer's name
+    /// that a library preset carries to keep its name its own.
+    pub fn short_name(&self, printer: &str) -> &str {
+        self.name.strip_suffix(printer).and_then(|n| n.strip_suffix(LIBRARY_SEP)).unwrap_or(&self.name)
+    }
+
+    /// The same resin tested on another printer, if the list has one.
+    pub fn for_printer<'a>(&self, all: &'a [ResinMaterial], printer: &str) -> Option<&'a ResinMaterial> {
+        let base = self.printers.first().map_or(self.name.as_str(), |p| self.short_name(p));
+        all.iter().find(|m| m.printers.iter().any(|p| p == printer) && m.short_name(printer) == base)
+    }
+}
+
+/// Between a library resin's name and the printer it was tested on.
+const LIBRARY_SEP: &str = " · ";
+
+/// Siraya Tech's tested settings for the built-in printers, made by `scripts/siraya-resins.py`.
+const SIRAYA_TECH: &str = include_str!("../assets/resins/siraya-tech.tsv");
+
+/// Resins from the tested-settings library, one per resin and printer, named
+/// "resin · printer" so each name is its own.
+pub fn resin_library() -> Vec<ResinMaterial> {
+    let mut out = Vec::new();
+    for line in SIRAYA_TECH.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f.len() < 7 {
+            continue;
+        }
+        let n = |i: usize| f[i].parse::<f32>().unwrap_or(0.0);
+        let mut color = [140, 148, 160];
+        for (c, v) in color.iter_mut().zip(f[6].split(',')) {
+            *c = v.parse().unwrap_or(*c);
+        }
+        out.push(ResinMaterial {
+            name: format!("{}{LIBRARY_SEP}{}", f[1], f[0]),
+            layer_height: n(2),
+            exposure: n(3),
+            bottom_exposure: n(4),
+            cost_per_litre: n(5),
+            color,
+            note: f.get(7).map(|s| s.to_string()).unwrap_or_default(),
+            printers: vec![f[0].to_string()],
+            ..Default::default()
+        });
+    }
+    out
 }
 
 impl Default for ResinMaterial {
@@ -972,6 +1032,9 @@ impl Default for ResinMaterial {
             exposure: 2.5,
             bottom_exposure: 25.0,
             color: [140, 148, 160],
+            printers: Vec::new(),
+            layer_height: 0.0,
+            note: String::new(),
         }
     }
 }
@@ -1446,7 +1509,10 @@ impl Catalogue {
             rm("ABS-like black", 3.0, 30.0, 1.1, [50, 52, 58]),
             rm("High-detail beige", 2.2, 22.0, 1.1, [214, 190, 160]),
             rm("Flexible 40A", 6.0, 45.0, 1.05, [226, 110, 90]),
-        ];
+        ]
+        .into_iter()
+        .chain(resin_library())
+        .collect::<Vec<_>>();
         let resin_processes = vec![
             ResinProcess {
                 name: "0.025 mm Ultra detail".into(),
@@ -1555,9 +1621,9 @@ pub fn config_dir() -> PathBuf {
 }
 
 
-/// Elegoo and Anycubic machines: screen, build volume, the file each one reads and
-/// which way the screen is mirrored. Numbers come from the Open Resin Alliance's
-/// printer profiles for DragonFruit (MIT). `format` is a file extension: `goo`, `ctb`,
+/// Elegoo, Anycubic and UniFormation machines: screen, build volume, the file each one
+/// reads and which way the screen is mirrored. Numbers come from the Open Resin Alliance's
+/// printer profiles for DragonFruit (MIT); the screen size is resolution times pixel size. `format` is a file extension: `goo`, `ctb`,
 /// or an Anycubic extension such as `pwmx` or, for the newer zip-based type, `pm7m`.
 fn brand_resin_printers() -> Vec<ResinPrinter> {
     // (maker, name, res_x, res_y, size_x, size_y, height, format, mirror_x, mirror_y)
@@ -1609,6 +1675,10 @@ fn brand_resin_printers() -> Vec<ResinPrinter> {
         ("Elegoo", "Elegoo Saturn 3", 11520, 5120, 218.88, 122.88, 249.7, "ctb", false, true),
         ("Elegoo", "Elegoo Saturn 2 14K", 13320, 5120, 223.78, 126.98, 250.0, "ctb", true, false),
         ("Elegoo", "Elegoo Saturn 2", 7680, 4320, 218.88, 123.12, 250.0, "ctb", false, true),
+        ("UniFormation", "UniFormation GKtwo", 7680, 4320, 228.10, 128.30, 245.0, "ctb", true, false),
+        ("UniFormation", "UniFormation GK3", 15120, 6230, 211.68, 118.37, 240.0, "ctb", true, false),
+        ("UniFormation", "UniFormation GK3 Pro", 15120, 6230, 211.68, 118.37, 240.0, "ctb", true, false),
+        ("UniFormation", "UniFormation GK3 Ultra", 15120, 6230, 302.40, 161.98, 300.0, "ctb", true, false),
     ];
     TABLE
         .iter()
@@ -1645,5 +1715,45 @@ mod brand_tests {
             let (px, py) = (p.size_x / p.res_x as f32, p.size_y / p.res_y as f32);
             assert!((0.005..0.15).contains(&px) && (0.005..0.15).contains(&py), "{} pixel {px}x{py}", p.name);
         }
+    }
+
+    #[test]
+    fn resin_library_fits_the_built_in_printers() {
+        let lib = resin_library();
+        let printers = brand_resin_printers();
+        assert_eq!(lib.len(), 1572);
+        let mut names: Vec<&str> = lib.iter().map(|m| m.name.as_str()).collect();
+        names.sort();
+        names.dedup();
+        assert_eq!(names.len(), lib.len(), "duplicate resin names");
+        for m in &lib {
+            assert_eq!(m.printers.len(), 1, "{}", m.name);
+            assert!(printers.iter().any(|p| p.name == m.printers[0]), "{} names an unknown printer", m.name);
+            assert!((1.0..=30.0).contains(&m.exposure), "{} exposure {}", m.name, m.exposure);
+            assert!((10.0..=150.0).contains(&m.bottom_exposure) && m.bottom_exposure > m.exposure, "{} bottom exposure {}", m.name, m.bottom_exposure);
+            assert!((m.layer_height - 0.05).abs() < 1e-6, "{}", m.name);
+            assert!(m.cost_per_litre > 0.0 && m.name.starts_with("Siraya Tech "), "{}", m.name);
+        }
+        // Each printer in the library gets about three dozen resins.
+        let on = |p: &str| lib.iter().filter(|m| m.fits(p)).count();
+        assert_eq!(on("Elegoo Saturn 4 Ultra"), 36);
+        assert_eq!(on("UniFormation GK3"), 36);
+        assert_eq!(on("Anycubic Photon Mono X 6K / M3 Plus"), 36);
+        assert_eq!(lib.iter().map(|m| &m.printers[0]).collect::<std::collections::BTreeSet<_>>().len(), 44);
+        assert_eq!(on("Anycubic Photon Zero"), 0);
+    }
+
+    #[test]
+    fn a_library_resin_follows_the_printer() {
+        let cat = Catalogue::builtin();
+        let m = cat.resins.iter().find(|m| m.name == "Siraya Tech Fast (Navy Grey) · Elegoo Saturn 4").unwrap();
+        assert_eq!(m.short_name("Elegoo Saturn 4"), "Siraya Tech Fast (Navy Grey)");
+        let other = m.for_printer(&cat.resins, "Anycubic Photon Mono M7").unwrap();
+        assert_eq!(other.name, "Siraya Tech Fast (Navy Grey) · Anycubic Photon Mono M7");
+        assert!(m.for_printer(&cat.resins, "Anycubic Photon Zero").is_none());
+        // The general resins stay on offer for every printer.
+        let grey = &cat.resins[0];
+        assert!(grey.printers.is_empty() && grey.fits("Anycubic Photon Zero"));
+        assert_eq!(grey.short_name("Anycubic Photon Zero"), "Standard grey");
     }
 }

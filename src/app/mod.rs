@@ -339,6 +339,8 @@ pub struct App {
     /// What the last profile import could not carry over, shown until closed.
     pub import_notes: Option<Vec<String>>,
     pub show_material: bool,
+    /// The resin list also shows resins tested on other printers.
+    pub resins_for_all_printers: bool,
     /// The window where presets are shown or hidden in the lists.
     pub show_lists: bool,
     pub show_about: bool,
@@ -527,6 +529,7 @@ impl App {
             show_printer: false,
             import_notes: None,
             show_material: false,
+            resins_for_all_printers: false,
             show_lists: false,
             show_about: false,
             updater: updates::Updater::default(),
