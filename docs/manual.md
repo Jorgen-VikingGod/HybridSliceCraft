@@ -162,14 +162,22 @@ If OrcaSlicer or Bambu Studio is installed on the computer, **Add printer from l
 
 *Print settings → Strength → Infill.* **Infill density** (15% suits most decorative prints), **Infill pattern**, **Infill angle**, **Infill anchor** (longest link between lines) and **Infill overlap**.
 
-**Seventeen patterns:** grid, lines, rectilinear, triangles, cubic, quarter cubic, stars, gyroid, honeycomb, 3D honeycomb, 2D lattice, concentric, cross hatch, lightning, Hilbert curve, Archimedean chords and octagram spiral.
+**Twenty-three patterns:** grid, lines, rectilinear, triangles, cubic, quarter cubic, adaptive cubic, support cubic, stars, gyroid, TPMS-D, TPMS-FK, honeycomb, 3D honeycomb, 2D lattice, lateral lattice, locked zag, concentric, cross hatch, lightning, Hilbert curve, Archimedean chords and octagram spiral.
+
+- **TPMS-D** and **TPMS-FK** are smooth surfaces that repeat in every direction (the diamond surface and Fischer–Koch's), cut at each layer; like gyroid, they are strong every way.
+- **Lateral lattice** has two sets of lines that lean opposite ways as they rise, crossing into slanted struts.
+- **Locked zag** prints saw-tooth lines whose teeth swap sides every layer, so each layer locks into the one below.
+- **Adaptive cubic** is cubic at half the density in the middle of the part, and at the full density along the walls and up to 3 mm under each top. It saves plastic where nothing needs holding.
+- **Support cubic** is cubic only in a cone under each top surface, and nothing elsewhere.
 
 | Want | Try |
 | --- | --- |
 | Strong in every direction | Gyroid, cubic, 3D honeycomb |
-| Fast and light | Lines, grid, lightning (only supports the top skin) |
+| Fast and light | Lines, grid, lightning (only supports the top skin), support cubic, adaptive cubic |
 | Flexible or decorative walls | Concentric, honeycomb |
 | Pretty see-through prints | Hilbert curve, octagram spiral |
+
+**Infill every** prints the sparse infill once every so many layers, as tall as all of them, which is faster; it goes no taller than the nozzle is wide, and the solid layers near the top and bottom keep their own height. **Infill lines side by side** lays each infill line as several lines next to each other, spaced so the density stays the same: stiffer struts with fewer of them.
 
 Each pattern in the *Infill pattern* list has a small picture of one layer beside its name, drawn by the slicer itself. Hold the pointer over a picture for a larger one, with a layer higher up shown faintly behind it: that shows which patterns turn or shift from layer to layer.
 

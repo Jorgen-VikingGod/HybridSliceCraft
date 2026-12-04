@@ -304,8 +304,136 @@ fn concentric(region: &Region, spacing: f64, out: &mut Vec<Polyline>) {
     }
 }
 
+/// Where a surface given by `f(x, y) = 0` crosses a square grid of `step` over the box,
+/// joined into polylines (marching squares).
+fn contours(f: &dyn Fn(f64, f64) -> f64, mn: DVec2, mx: DVec2, step: f64) -> Vec<Polyline> {
+    let nx = ((mx.x - mn.x) / step).ceil() as usize + 2;
+    let ny = ((mx.y - mn.y) / step).ceil() as usize + 2;
+    if nx * ny > 4_000_000 {
+        return Vec::new();
+    }
+    let at = |i: usize, j: usize| DVec2::new(mn.x - step + i as f64 * step, mn.y - step + j as f64 * step);
+    let mut v = vec![0.0; nx * ny];
+    for j in 0..ny {
+        for i in 0..nx {
+            let p = at(i, j);
+            let mut s = f(p.x, p.y);
+            if s == 0.0 {
+                s = 1e-12;
+            }
+            v[j * nx + i] = s;
+        }
+    }
+    // Each crossing is named by the grid edge it lies on: (cell corner, 0 for x, 1 for y).
+    let key = |i: usize, j: usize, dir: u8| ((j * nx + i) as u64) << 1 | dir as u64;
+    let cross = |i: usize, j: usize, dir: u8| -> DVec2 {
+        let (a, b) = if dir == 0 { ((i, j), (i + 1, j)) } else { ((i, j), (i, j + 1)) };
+        let (va, vb) = (v[a.1 * nx + a.0], v[b.1 * nx + b.0]);
+        at(a.0, a.1).lerp(at(b.0, b.1), va / (va - vb))
+    };
+    let mut links: std::collections::HashMap<u64, Vec<u64>> = std::collections::HashMap::new();
+    let mut point: std::collections::HashMap<u64, DVec2> = std::collections::HashMap::new();
+    for j in 0..ny - 1 {
+        for i in 0..nx - 1 {
+            // The cell's four edges, in order round it.
+            let edges = [(i, j, 0u8), (i + 1, j, 1u8), (i, j + 1, 0u8), (i, j, 1u8)];
+            let sign = |e: (usize, usize, u8)| {
+                let (a, b) = if e.2 == 0 { ((e.0, e.1), (e.0 + 1, e.1)) } else { ((e.0, e.1), (e.0, e.1 + 1)) };
+                (v[a.1 * nx + a.0] > 0.0) != (v[b.1 * nx + b.0] > 0.0)
+            };
+            let hit: Vec<(usize, usize, u8)> = edges.iter().copied().filter(|e| sign(*e)).collect();
+            let pairs: Vec<((usize, usize, u8), (usize, usize, u8))> = match hit.len() {
+                2 => vec![(hit[0], hit[1])],
+                4 => {
+                    // A saddle: the middle of the cell decides which crossings pair up.
+                    let mid = (v[j * nx + i] + v[j * nx + i + 1] + v[(j + 1) * nx + i] + v[(j + 1) * nx + i + 1]) * 0.25;
+                    if (mid > 0.0) == (v[j * nx + i] > 0.0) {
+                        vec![(hit[0], hit[1]), (hit[2], hit[3])]
+                    } else {
+                        vec![(hit[0], hit[3]), (hit[1], hit[2])]
+                    }
+                }
+                _ => Vec::new(),
+            };
+            for (a, b) in pairs {
+                let (ka, kb) = (key(a.0, a.1, a.2), key(b.0, b.1, b.2));
+                point.entry(ka).or_insert_with(|| cross(a.0, a.1, a.2));
+                point.entry(kb).or_insert_with(|| cross(b.0, b.1, b.2));
+                links.entry(ka).or_default().push(kb);
+                links.entry(kb).or_default().push(ka);
+            }
+        }
+    }
+    // Walk the links into lines, starting from the ends of open ones.
+    let mut used: std::collections::HashSet<(u64, u64)> = std::collections::HashSet::new();
+    let mut starts: Vec<u64> = links.iter().filter(|(_, l)| l.len() == 1).map(|(k, _)| *k).collect();
+    starts.sort_unstable();
+    let mut rest: Vec<u64> = links.keys().copied().collect();
+    rest.sort_unstable();
+    starts.extend(rest);
+    let mut out = Vec::new();
+    for s in starts {
+        loop {
+            let Some(&next) = links[&s].iter().find(|n| !used.contains(&(s.min(**n), s.max(**n)))) else { break };
+            let mut line = vec![point[&s]];
+            let (mut prev, mut cur) = (s, next);
+            used.insert((prev.min(cur), prev.max(cur)));
+            line.push(point[&cur]);
+            while let Some(&n) = links[&cur].iter().find(|n| **n != prev && !used.contains(&(cur.min(**n), cur.max(**n)))) {
+                used.insert((cur.min(n), cur.max(n)));
+                prev = cur;
+                cur = n;
+                line.push(point[&cur]);
+            }
+            out.push(line);
+        }
+    }
+    out
+}
+
+/// Each line as `count` lines side by side, `width` apart.
+fn side_by_side(lines: Vec<Polyline>, count: u32, width: f64, idx: &EdgeIndex) -> Vec<Polyline> {
+    if count <= 1 {
+        return lines;
+    }
+    let mut out = Vec::with_capacity(lines.len() * count as usize);
+    for l in lines {
+        let n = l.len();
+        let normals: Vec<DVec2> = (0..n)
+            .map(|i| {
+                let a = l[i.saturating_sub(1)];
+                let b = l[(i + 1).min(n - 1)];
+                (b - a).normalize_or_zero().perp()
+            })
+            .collect();
+        for k in 0..count {
+            let shift = (k as f64 - (count - 1) as f64 * 0.5) * width;
+            let moved: Polyline = l.iter().zip(&normals).map(|(p, nrm)| *p + *nrm * shift).collect();
+            idx.clip_polyline(&moved, &mut out);
+        }
+    }
+    out
+}
+
+/// What some patterns need beyond the region: where adaptive cubic must be dense, and how
+/// many lines to lay side by side.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Extra<'a> {
+    /// Where adaptive cubic fills at the full density (near the top); the rest of its area
+    /// is filled at half, except a band along the walls.
+    pub dense: Option<&'a Region>,
+    /// Lines laid side by side for each line of the pattern, spaced so the density stays.
+    pub lines: u32,
+}
+
 /// Sparse fill in any pattern. `spacing_base` is the bead width.
-pub fn sparse(
+pub fn sparse(pattern: InfillPattern, region: &Region, density: f64, width: f64, z: f64, layer: usize, base_angle: f64, anchor: f64) -> Vec<Polyline> {
+    sparse_with(pattern, region, density, width, z, layer, base_angle, anchor, Extra::default())
+}
+
+/// Sparse fill with what some patterns need beyond the region.
+#[allow(clippy::too_many_arguments)]
+pub fn sparse_with(
     pattern: InfillPattern,
     region: &Region,
     density: f64,
@@ -314,7 +442,16 @@ pub fn sparse(
     layer: usize,
     base_angle: f64,
     anchor: f64,
+    extra: Extra,
 ) -> Vec<Polyline> {
+    let many = extra.lines.max(1);
+    if many > 1 {
+        // A pattern of wider lines, each made of several side by side.
+        let wide = sparse_with(pattern, region, density, width * many as f64, z, layer, base_angle, anchor, Extra { lines: 1, ..extra });
+        let idx = EdgeIndex::new(region);
+        let Some((mn, _)) = geom::bbox(region) else { return Vec::new() };
+        return order_lines(side_by_side(wide, many, width, &idx), mn);
+    }
     if region.is_empty() || density <= 0.0 {
         return Vec::new();
     }
@@ -357,7 +494,87 @@ pub fn sparse(
                 add_lines(base_angle + k as f64 * PI / 3.0, s, 0.0, false);
             }
         }
-        InfillPattern::Cubic => {
+        InfillPattern::TpmsD | InfillPattern::TpmsFk => {
+            // Triply periodic surfaces, cut at this height: the diamond surface, and
+            // Fischer–Koch's.
+            // Measured: these lengths of line per period give the density asked for.
+            let per = if pattern == InfillPattern::TpmsD { 3.1 } else { 4.4 };
+            let period = (per * width / density).max(width * 2.5);
+            let k = TAU / period;
+            let zk = z * k;
+            let (sz, cz) = zk.sin_cos();
+            let c2z = (2.0 * zk).cos();
+            let diamond = move |x: f64, y: f64| {
+                let (sx, cx) = (x * k).sin_cos();
+                let (sy, cy) = (y * k).sin_cos();
+                sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz
+            };
+            let fischer_koch = move |x: f64, y: f64| {
+                let (sx, cx) = (x * k).sin_cos();
+                let (sy, cy) = (y * k).sin_cos();
+                let (c2x, c2y) = ((2.0 * x * k).cos(), (2.0 * y * k).cos());
+                c2x * sy * cz + cx * c2y * sz + sx * cy * c2z
+            };
+            let step = (period / 16.0).max(0.15);
+            let lines = if pattern == InfillPattern::TpmsD { contours(&diamond, mn, mx, step) } else { contours(&fischer_koch, mn, mx, step) };
+            for l in lines {
+                idx.clip_polyline(&l, &mut out);
+            }
+        }
+        InfillPattern::LateralLattice => {
+            // Two families that lean opposite ways as they rise, crossing into a lattice of
+            // slanted struts.
+            let s = width * 2.0 / density;
+            let drift = z.rem_euclid(s);
+            add_lines(base_angle + PI / 3.0, s, drift, false);
+            add_lines(base_angle - PI / 3.0, s, s - drift, false);
+        }
+        InfillPattern::LockedZag => {
+            // Saw-tooth lines whose teeth swap sides from layer to layer, so each layer locks
+            // into the one below.
+            // The teeth make each line √2 times as long as its run.
+            let s = width * 2f64.sqrt() / density;
+            let tooth = s.min(width * 6.0);
+            let flip = if layer % 2 == 0 { 1.0 } else { -1.0 };
+            let (dir, side) = (DVec2::new(base_angle.cos(), base_angle.sin()), DVec2::new(-base_angle.sin(), base_angle.cos()));
+            let corners = [mn, DVec2::new(mx.x, mn.y), mx, DVec2::new(mn.x, mx.y)];
+            let (a0, a1) = corners.iter().map(|c| c.dot(dir)).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            let (b0, b1) = corners.iter().map(|c| c.dot(side)).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            let mut b = (b0 / s).floor() * s;
+            while b <= b1 + s {
+                let mut line = Vec::new();
+                let mut a = (a0 / tooth).floor() * tooth - tooth;
+                let mut up = true;
+                while a <= a1 + tooth {
+                    let lift = if up { tooth * 0.25 * flip } else { -tooth * 0.25 * flip };
+                    line.push(dir * a + side * (b + lift));
+                    a += tooth * 0.5;
+                    up = !up;
+                }
+                idx.clip_polyline(&line, &mut out);
+                b += s;
+            }
+        }
+        InfillPattern::AdaptiveCubic => {
+            // Cubic at half the density in the middle; full density along the walls and where
+            // told (under the top), with a second set of lines between the first.
+            let s = width * 3.0 / density * 2.0;
+            // A few millimetres along the walls hold them; the middle only needs to stand.
+            let wall_band = geom::diff(region, &geom::offset(region, -(width * 6.0).max(2.0)));
+            let dense = match extra.dense {
+                Some(d) => geom::inter(&geom::union2(d, &wall_band), region),
+                None => wall_band,
+            };
+            let mut between = Vec::new();
+            for k in 0..3 {
+                let a = base_angle + k as f64 * PI / 3.0;
+                let phase = (z / 2f64.sqrt() + k as f64 * s / 3.0) % s;
+                add_lines(a, s, phase, false);
+                between.extend(lines(&dense, a, s, (phase + s * 0.5) % s).into_iter().map(|(p, q)| vec![p, q]));
+            }
+            out.extend(between);
+        }
+        InfillPattern::Cubic | InfillPattern::SupportCubic => {
             // Three families drifting with height form closed cubes in 3D.
             let s = width * 3.0 / density;
             for k in 0..3 {
@@ -501,6 +718,34 @@ mod tests {
             }
             let got = total(&lines) * 0.45 / 1600.0;
             assert!(got > 0.08 && got < 0.45, "{pattern:?} density {got}");
+        }
+    }
+
+    #[test]
+    fn new_patterns_fill_at_the_density_asked_for() {
+        let r = square(60.0);
+        for pattern in [InfillPattern::TpmsD, InfillPattern::TpmsFk, InfillPattern::LateralLattice, InfillPattern::LockedZag, InfillPattern::SupportCubic] {
+            for density in [0.1, 0.2, 0.35] {
+                // Over a few heights, as the patterns change with height.
+                let got: f64 = [(3usize, 1.0), (4, 3.7), (5, 7.3), (6, 9.9)].iter().map(|&(k, z)| total(&sparse(pattern, &r, density, 0.45, z, k, 0.7, 0.0)) * 0.45 / 3600.0).sum::<f64>() / 4.0;
+                assert!((got / density - 1.0).abs() < 0.15, "{pattern:?} at {density}: {got}");
+            }
+        }
+        // Adaptive cubic: half the density in the middle, more along the walls.
+        let got = total(&sparse(InfillPattern::AdaptiveCubic, &r, 0.2, 0.45, 3.0, 3, 0.7, 0.0)) * 0.45 / 3600.0;
+        assert!(got > 0.11 && got < 0.19, "{got}");
+    }
+
+    #[test]
+    fn several_lines_side_by_side_keep_the_density() {
+        // Large enough that a line more or less at the edge doesn't count.
+        let r = square(120.0);
+        for pattern in [InfillPattern::Grid, InfillPattern::Gyroid, InfillPattern::TpmsD] {
+            let one = total(&sparse(pattern, &r, 0.2, 0.45, 2.0, 2, 0.0, 0.0));
+            let three = sparse_with(pattern, &r, 0.2, 0.45, 2.0, 2, 0.0, 0.0, Extra { dense: None, lines: 3 });
+            assert!((total(&three) / one - 1.0).abs() < 0.12, "{pattern:?}: {one} against {}", total(&three));
+            let idx = EdgeIndex::new(&geom::offset(&r, 0.01));
+            assert!(three.iter().flatten().all(|p| idx.inside(*p)));
         }
     }
 

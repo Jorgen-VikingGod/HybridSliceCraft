@@ -879,6 +879,8 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             r.num(ui, "Infill angle", "", &mut p.infill_angle, b.infill_angle, 0.0..=180.0, "°", 0, true);
             r.num(ui, "Infill anchor", "Longest link joining neighbouring infill lines. Longer links mean fewer travel moves. Zero uses the default.", &mut p.infill_anchor, b.infill_anchor, 0.0..=50.0, "mm", 1, true);
             r.num(ui, "Infill overlap", "How far infill reaches into the walls.", &mut p.infill_overlap, b.infill_overlap, 0.0..=50.0, "%", 0, true);
+            r.int(ui, "Infill every", "Print the sparse infill once every this many layers, as tall as all of them. Faster; no taller than the nozzle is wide.", &mut p.infill_every, b.infill_every, 1..=10, true);
+            r.int(ui, "Infill lines side by side", "Each infill line laid as this many lines next to each other, spaced so the density stays the same.", &mut p.infill_lines, b.infill_lines, 1..=5, true);
             group(ui, r, "SPECIAL");
             r.flag(ui, "Spiral vase", "One continuous wall rising in a spiral, with no top. Great for vases.", &mut p.spiral_vase, b.spiral_vase, false);
         }
