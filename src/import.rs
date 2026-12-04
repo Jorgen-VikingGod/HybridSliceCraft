@@ -644,7 +644,12 @@ fn infill(s: &str) -> Option<InfillPattern> {
         "alignedrectilinear" | "rectilinear" => InfillPattern::Rectilinear,
         "triangles" => InfillPattern::Triangles,
         "cubic" => InfillPattern::Cubic,
-        "adaptivecubic" | "supportcubic" => InfillPattern::Cubic,
+        "adaptivecubic" => InfillPattern::AdaptiveCubic,
+        "supportcubic" => InfillPattern::SupportCubic,
+        "tpmsd" => InfillPattern::TpmsD,
+        "tpmsfk" => InfillPattern::TpmsFk,
+        "laterallattice" => InfillPattern::LateralLattice,
+        "lockedzag" => InfillPattern::LockedZag,
         "gyroid" => InfillPattern::Gyroid,
         "honeycomb" => InfillPattern::Honeycomb,
         "concentric" => InfillPattern::Concentric,
@@ -805,6 +810,10 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
         };
     }
     set!(r, p.solid_every, "solid_infill_every_layers", uint);
+    if r.flag("infill_combination") == Some(true) {
+        p.infill_every = 2;
+    }
+    set!(r, p.infill_lines, "fill_multiline", uint);
     let curve = r.list("small_area_infill_flow_compensation_model").join(";");
     let rows: Vec<String> = crate::fdm::flow::rows(&curve, 2).iter().map(|v| format!("{}, {}", v[0], v[1])).collect();
     if !rows.is_empty() {

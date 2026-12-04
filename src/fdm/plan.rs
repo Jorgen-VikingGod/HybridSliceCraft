@@ -1190,21 +1190,22 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         let base_angle = (p.infill_angle as f64).to_radians();
         let overlap = p.infill_overlap as f64 / 100.0;
         let lightning = p.infill_pattern == InfillPattern::Lightning;
+        let support_cubic = p.infill_pattern == InfillPattern::SupportCubic;
+        let adaptive = p.infill_pattern == InfillPattern::AdaptiveCubic;
+        // What each layer leaves open to the sky.
+        let exposed_at = |i: usize| if i + 1 < n { geom::diff(&slices[i], &cover[i + 1]) } else { slices[i].clone() };
 
         // What the top skin needs held up, carried down through the model.
-        // Lightning fill only prints where this says something depends on it.
-        let lightning_need: Vec<Region> = if lightning {
+        // Lightning fill only prints where this says something depends on it; support cubic
+        // fills a cone under each top, narrowing at 45 degrees.
+        let lightning_need: Vec<Region> = if lightning || support_cubic {
             let mut need = vec![Vec::new(); n];
             let mut acc: Region = Vec::new();
             for i in (0..n).rev() {
-                let exposed = if i + 1 < n {
-                    geom::diff(&slices[i], &cover[i + 1])
-                } else {
-                    slices[i].clone()
-                };
-                acc = geom::union2(&acc, &exposed);
+                acc = geom::union2(&acc, &exposed_at(i));
                 // The area needing support shrinks moving down.
-                acc = geom::inter(&geom::offset(&acc, -0.05), &slices[i]);
+                let shrink = if lightning { 0.05 } else { layers[i].height };
+                acc = geom::inter(&geom::offset(&acc, -shrink), &slices[i]);
                 acc = geom::remove_small(&acc, 0.5);
                 need[i] = acc.clone();
             }
@@ -1212,6 +1213,30 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
         } else {
             Vec::new()
         };
+        // Adaptive cubic is dense up to a few millimetres under each top.
+        let near_top: Vec<Region> = if adaptive {
+            let exposed: Vec<Region> = (0..n).map(exposed_at).collect();
+            (0..n)
+                .map(|i| {
+                    let mut r: Region = Vec::new();
+                    let mut depth = 0.0;
+                    for (j, e) in exposed.iter().enumerate().skip(i + 1) {
+                        depth += layers[j].height;
+                        if depth > 3.0 {
+                            break;
+                        }
+                        if !e.is_empty() {
+                            r = geom::union2(&r, e);
+                        }
+                    }
+                    r
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        // Infill every few layers: as many layers' worth at once, at most as tall as the nozzle is wide.
+        let infill_every = (p.infill_every.max(1) as usize).min((job.printer.nozzle as f64 / p.layer_height.max(0.01) as f64 + 1e-6).floor().max(1.0) as usize);
 
         let spiral = |i: usize| spiral_from.map(|s| i >= s).unwrap_or(false);
         let empty_slice: Region = Vec::new();
@@ -1425,16 +1450,47 @@ pub fn build_plan(job: &FdmJob, progress: &Progress) -> Result<Plan, String> {
                         let sparse_area = geom::remove_small(&sparse_area, 0.2);
                         if !sparse_area.is_empty() && density > 0.0 {
                             let sparse_clip = geom::offset(&sparse_area, g.w_sparse * overlap);
-                            let target = if lightning {
+                            let target = if (lightning || support_cubic) && !lightning_need.is_empty() {
                                 geom::inter(&sparse_clip, &geom::offset(&lightning_need[i], 1.0))
                             } else {
                                 sparse_clip
                             };
                             // The first layer is solid, so a second tool only ever fills above it.
                             let wi = g.w_sparse;
-                            let lines = infill::sparse(pattern, &target, density, wi, z, i, base_angle, p.infill_anchor as f64);
-                            for l in lines {
-                                fill.push(ExPath::open(l, wi, Feature::SparseInfill));
+                            let dense = near_top.get(i).map(|r| geom::crop(r, lo - pad, hi + pad));
+                            let extra = infill::Extra { dense: dense.as_ref(), lines: p.infill_lines };
+                            let anchor = p.infill_anchor as f64;
+                            let lay = |area: &Region, flow: f64, fill: &mut Vec<ExPath>| {
+                                for l in infill::sparse_with(pattern, area, density, wi, z, i, base_angle, anchor, extra) {
+                                    let mut ex = ExPath::open(l, wi, Feature::SparseInfill);
+                                    ex.flow_mult = flow;
+                                    fill.push(ex);
+                                }
+                            };
+                            if infill_every > 1 {
+                                // The area that is sparse in every layer of this group of layers is
+                                // filled once, at the group's top, as tall as the group.
+                                let group_top = i + (infill_every - 1 - i % infill_every);
+                                let mut shared = target.clone();
+                                if group_top >= n {
+                                    shared.clear();
+                                }
+                                let from = group_top as isize + 1 - infill_every as isize - bottom_n as isize;
+                                for k in from..=(group_top + top_n) as isize {
+                                    if shared.is_empty() {
+                                        break;
+                                    }
+                                    shared = geom::inter(&shared, &geom::crop(slice_at(k), lo - pad, hi + pad));
+                                }
+                                let alone = geom::diff(&target, &shared);
+                                if i == group_top && !shared.is_empty() {
+                                    lay(&shared, infill_every as f64, &mut fill);
+                                }
+                                if !alone.is_empty() {
+                                    lay(&alone, 1.0, &mut fill);
+                                }
+                            } else {
+                                lay(&target, 1.0, &mut fill);
                             }
                         }
                         drop(_t);

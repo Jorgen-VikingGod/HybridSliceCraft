@@ -2322,3 +2322,55 @@ fn fuzzy_skin_by_flow_keeps_the_nozzle_on_the_wall() {
     let (lo, hi) = outer_wall_spread(&j, &both);
     assert!(hi - lo > 0.2);
 }
+
+fn infill_box(pattern: InfillPattern) -> FdmJob {
+    let mut p = FdmProcess::default();
+    p.skirt_loops = 0;
+    p.infill_pattern = pattern;
+    p.infill_density = 20.0;
+    let mut j = job(centered(make_box(Vec3::new(40.0, 40.0, 20.0))), p);
+    j.filaments[0].min_layer_time = 0.0;
+    j
+}
+
+#[test]
+fn adaptive_cubic_uses_less_plastic_than_cubic() {
+    let (cubic, rc) = plastic(&mut infill_box(InfillPattern::Cubic));
+    let (adaptive, ra) = plastic(&mut infill_box(InfillPattern::AdaptiveCubic));
+    let sparse = |r: &FdmResult| r.filament_by_feature[Feature::SparseInfill as usize];
+    assert!(sparse(&ra) < sparse(&rc) * 0.9, "{} against {}", sparse(&ra), sparse(&rc));
+    assert!(adaptive < cubic);
+    // Dense under the top: the last sparse layers get more than the middle ones.
+    let per_layer = |r: &FdmResult, l: u32| r.segs.iter().filter(|s| s.layer == l && s.feature == Feature::SparseInfill as u32).map(|s| Vec3::from(s.a).distance(Vec3::from(s.b))).sum::<f32>();
+    let top_sparse = ra.layers.len() as u32 - infill_box(InfillPattern::Cubic).process.top_layers - 1;
+    assert!(per_layer(&ra, top_sparse) > per_layer(&ra, 50) * 1.4, "{} against {}", per_layer(&ra, top_sparse), per_layer(&ra, 50));
+}
+
+#[test]
+fn support_cubic_only_fills_under_the_top() {
+    let (_, r) = plastic(&mut infill_box(InfillPattern::SupportCubic));
+    let (_, plain) = plastic(&mut infill_box(InfillPattern::Cubic));
+    let sparse = |r: &FdmResult| r.filament_by_feature[Feature::SparseInfill as usize];
+    // Only a cone under the top, much less than cubic everywhere.
+    assert!(sparse(&r) < sparse(&plain) * 0.8 && sparse(&r) > 0.0, "{} against {}", sparse(&r), sparse(&plain));
+}
+
+#[test]
+fn infill_every_few_layers_keeps_the_plastic() {
+    let (one, r1) = plastic(&mut infill_box(InfillPattern::Grid));
+    let mut j = infill_box(InfillPattern::Grid);
+    j.process.infill_every = 2;
+    let (two, r2) = plastic(&mut j);
+    assert!((one - two).abs() / one < 0.03, "{one:.0} against {two:.0}");
+    let layers = |r: &FdmResult| r.segs.iter().filter(|s| s.feature == Feature::SparseInfill as u32).map(|s| s.layer).collect::<std::collections::BTreeSet<u32>>();
+    let (l1, l2) = (layers(&r1), layers(&r2));
+    // Half as many layers carry sparse infill in the middle of the box.
+    let mid = |l: &std::collections::BTreeSet<u32>| l.iter().filter(|&&x| (20..80).contains(&x)).count();
+    assert_eq!(mid(&l1), 60);
+    assert_eq!(mid(&l2), 30);
+    // Several lines side by side: the same plastic.
+    let mut k = infill_box(InfillPattern::Grid);
+    k.process.infill_lines = 2;
+    let (side, _) = plastic(&mut k);
+    assert!((one - side).abs() / one < 0.03, "{one:.0} against {side:.0}");
+}

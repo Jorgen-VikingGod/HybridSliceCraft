@@ -418,10 +418,16 @@ pub enum InfillPattern {
     Lattice,
     Honeycomb3D,
     OctagramSpiral,
+    TpmsD,
+    TpmsFk,
+    LateralLattice,
+    LockedZag,
+    AdaptiveCubic,
+    SupportCubic,
 }
 
 impl InfillPattern {
-    pub const ALL: [InfillPattern; 17] = [
+    pub const ALL: [InfillPattern; 23] = [
         InfillPattern::Grid,
         InfillPattern::Lines,
         InfillPattern::Rectilinear,
@@ -439,6 +445,12 @@ impl InfillPattern {
         InfillPattern::Lattice,
         InfillPattern::Honeycomb3D,
         InfillPattern::OctagramSpiral,
+        InfillPattern::TpmsD,
+        InfillPattern::TpmsFk,
+        InfillPattern::LateralLattice,
+        InfillPattern::LockedZag,
+        InfillPattern::AdaptiveCubic,
+        InfillPattern::SupportCubic,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -459,6 +471,12 @@ impl InfillPattern {
             InfillPattern::Lattice => "2D lattice",
             InfillPattern::Honeycomb3D => "3D honeycomb",
             InfillPattern::OctagramSpiral => "Octagram spiral",
+            InfillPattern::TpmsD => "TPMS-D",
+            InfillPattern::TpmsFk => "TPMS-FK",
+            InfillPattern::LateralLattice => "Lateral lattice",
+            InfillPattern::LockedZag => "Locked zag",
+            InfillPattern::AdaptiveCubic => "Adaptive cubic",
+            InfillPattern::SupportCubic => "Support cubic",
         }
     }
 }
@@ -773,6 +791,10 @@ pub struct FdmProcess {
     pub shell_check: ShellCheck,
     /// A whole solid layer every this many layers, for strength; 0 for none.
     pub solid_every: u32,
+    /// Sparse infill printed once every this many layers, as tall as all of them.
+    pub infill_every: u32,
+    /// Each infill line laid as this many lines side by side, at the same density.
+    pub infill_lines: u32,
     /// Size of the line in mm (its length, or across the area a zigzag covers) and flow factor, one pair per line.
     pub small_area_curve: String,
     /// How fast the flow may change, in mm³/s per second; 0 for no limit.
@@ -964,6 +986,8 @@ impl Default for FdmProcess {
             small_area_flow: false,
             shell_check: ShellCheck::None,
             solid_every: 0,
+            infill_every: 1,
+            infill_lines: 1,
             small_area_curve: DEFAULT_SMALL_AREA_CURVE.into(),
             max_flow_change: 0.0,
             infill_density: 15.0,
