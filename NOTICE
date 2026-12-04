@@ -25,6 +25,10 @@ The Open Resin Alliance's Elegoo plugin for DragonFruit
 Resin Alliance) is the source of the layout of the version 5.1 .goo files we write, and of which
 .ctb kind and movement each built-in Elegoo printer gets.
 
+LUMEN files are written with the Open Resin Alliance's reference encoder, the lumen-format
+crate (https://github.com/Open-Resin-Alliance/LumenFormat, MIT OR Apache-2.0, Copyright (c)
+2026 Open Resin Alliance).
+
 NanoDLP's file format description (https://github.com/nanodlp/docs, manual/format.md, BSD 2-Clause
 License, Copyright (c) 2021, nanoDLP) is the source of the layout of the .nanodlp files we write.
 

@@ -473,7 +473,7 @@ After slicing: the **Print** card shows **time, filament weight and length, cost
 
 # Resin (MSLA)
 
-Switch to **Resin** at the top. The program has presets for Elegoo and Anycubic printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), CTB (versions 3 to 5, plain or encrypted), GOO, NanoDLP and several Anycubic types.
+Switch to **Resin** at the top. The program has presets for Elegoo and Anycubic printers (screen size, build volume and file type) and can write SL1, a PNG layer stack (zip), CTB (versions 3 to 5, plain or encrypted), GOO, NanoDLP, LUMEN and several Anycubic types.
 
 ![Resin workspace: a model on the plate and the cards on both sides](manual/images/resin-prepare.png)
 
@@ -592,7 +592,7 @@ The **cut view** slices the model open so you can look at supports, walls and th
 
 ## Saving the print
 
-**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB, GOO or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). It also writes **NanoDLP** plates (`.nanodlp`): the numbered layer pictures with their areas, for printers run by NanoDLP. A NanoDLP plate carries no exposure or movement settings; NanoDLP prints it with the resin profile chosen on the printer. Which kind of **CTB** file comes out is set on the printer (**Edit** beside the printer, *CTB file*): version 3 for older machines, and version 4 or 5, plain or encrypted, for newer ones. Newer Elegoo printers (the Saturn 2, 3 and 4 Ultra models, the Mars 3, Mars 4 Ultra and Mars 5 Ultra) read the encrypted kind, and their presets choose it; the Jupiter and Jupiter SE get plain version 5. The same goes for **GOO** (*GOO file*): version 3 for most printers, version 5 for the Jupiter 2. A version 5 GOO file names Elegoo's own slicer in its header, because the printer refuses it otherwise. Printers whose vat tilts to peel each layer (the Saturn 4 Ultra and Mars 5 Ultra presets) have *Tilting vat* turned on: the file then lifts the plate by one layer at a time and leaves the peeling to the tilt. A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
+**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB, GOO or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). It also writes **NanoDLP** plates (`.nanodlp`): the numbered layer pictures with their areas, for printers run by NanoDLP. **LUMEN** (`.lumen`) is the Open Resin Alliance's open format: the layers, every exposure and movement setting, the resin and the previews in one file, for printers whose firmware reads it. A NanoDLP plate carries no exposure or movement settings; NanoDLP prints it with the resin profile chosen on the printer. Which kind of **CTB** file comes out is set on the printer (**Edit** beside the printer, *CTB file*): version 3 for older machines, and version 4 or 5, plain or encrypted, for newer ones. Newer Elegoo printers (the Saturn 2, 3 and 4 Ultra models, the Mars 3, Mars 4 Ultra and Mars 5 Ultra) read the encrypted kind, and their presets choose it; the Jupiter and Jupiter SE get plain version 5. The same goes for **GOO** (*GOO file*): version 3 for most printers, version 5 for the Jupiter 2. A version 5 GOO file names Elegoo's own slicer in its header, because the printer refuses it otherwise. Printers whose vat tilts to peel each layer (the Saturn 4 Ultra and Mars 5 Ultra presets) have *Tilting vat* turned on: the file then lifts the plate by one layer at a time and leaves the peeling to the tilt. A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
 
 ---
 
@@ -620,7 +620,7 @@ For Claude Code: `claude mcp add hybridslicecraft -- hybridslicecraft --mcp`. If
 | `describe_settings` | Lists every setting of a group (print profile, printer, filament, resin profile, resin printer, resin material) with its default and the allowed values of choice settings. |
 | `inspect_model` | Reads a model file: size, volume, triangles, and whether it is solid and watertight. |
 | `slice_filament` | Slices models (or a calibration model) for a filament printer and writes the G-code. Returns print time, filament use, cost, warnings and a `slice_id`. |
-| `slice_resin` | Slices models for a resin printer and writes SL1, PNG zip, CTB, GOO, NanoDLP or an Anycubic file. Can add supports, hollow the model and add drain holes. Returns time, resin use, floating parts and trapped resin. |
+| `slice_resin` | Slices models for a resin printer and writes SL1, PNG zip, CTB, GOO, NanoDLP, LUMEN or an Anycubic file. Can add supports, hollow the model and add drain holes. Returns time, resin use, floating parts and trapped resin. |
 | `render_layer` | A picture of one layer of a slice: filament layers from above with the line types coloured, resin layers as the exposure picture. |
 
 The manual you are reading is also offered to the agent as the resource `hybridslicecraft://manual`.
