@@ -181,6 +181,8 @@ Each pattern in the *Infill pattern* list has a small picture of one layer besid
 
 *Print settings → Strength → Top and bottom.* **Top layers**, **Bottom layers**, **Top pattern** and **Bottom pattern** (monotonic, zig-zag, concentric), **Top surface density** and **Bottom surface density** (fill them less than solid to save time; 100 is solid).
 
+**Keep shell thickness on slopes** measures the shell across a sloped surface instead of straight up or across. Top and bottom layers are counted straight up and down, and walls straight across, so on a dome or a slope the shell can come out thinner than either. With *All*, solid infill goes wherever the inside comes closer to the surface than the walls are thick (sideways) or the top and bottom layers are deep (up and down). *Critical only* skips pieces narrower than half a line, which saves time where the walls nearly cover it. **Solid layer every** prints a whole solid layer every so many layers, which makes a tall part stiffer.
+
 Bridges (surfaces printed over air) have **Bridge speed** and **Bridge flow**, and **Thick bridges** (*Support* tab) prints them as round strands as wide as the nozzle, which sag less over long gaps.
 
 Next to *Thick bridges*:

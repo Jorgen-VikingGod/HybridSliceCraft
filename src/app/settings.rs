@@ -860,6 +860,8 @@ fn fdm_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut FdmProcess, b: &
             group(ui, r, "TOP AND BOTTOM");
             r.int(ui, "Top layers", "", &mut p.top_layers, b.top_layers, 0..=50, false);
             r.int(ui, "Bottom layers", "", &mut p.bottom_layers, b.bottom_layers, 0..=50, false);
+            r.pick(ui, "Keep shell thickness on slopes", "Sloped tops and bottoms get solid infill where the shell, measured across the surface, would be thinner than the walls or the top and bottom layers. Critical only skips pieces narrower than half a line.", &mut p.shell_check, b.shell_check, &crate::profiles::ShellCheck::ALL, crate::profiles::ShellCheck::label, true);
+            r.int(ui, "Solid layer every", "A whole solid layer every this many layers, for strength. 0 for none.", &mut p.solid_every, b.solid_every, 0..=100, true);
             r.pick(ui, "Top pattern", "", &mut p.top_pattern, b.top_pattern, &SurfacePattern::ALL, SurfacePattern::label, true);
             r.pick(ui, "Bottom pattern", "", &mut p.bottom_pattern, b.bottom_pattern, &SurfacePattern::ALL, SurfacePattern::label, true);
             r.num(ui, "Top surface density", "Fill the top surface less than solid to save time; 100 is solid.", &mut p.top_density, b.top_density, 10.0..=100.0, "%", 0, true);

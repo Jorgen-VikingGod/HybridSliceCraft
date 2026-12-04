@@ -779,6 +779,14 @@ fn process(r: &mut Reader, name: &str) -> FdmProcess {
     }
     set!(r, p.wall_transition_angle, "wall_transition_angle", num);
     set!(r, p.small_area_flow, "small_area_infill_flow_compensation", flag);
+    if let Some(t) = r.text("ensure_vertical_shell_thickness") {
+        p.shell_check = match t.trim() {
+            "none" | "0" | "false" => ShellCheck::None,
+            "ensure_critical_only" | "critical_only" => ShellCheck::Critical,
+            _ => ShellCheck::All,
+        };
+    }
+    set!(r, p.solid_every, "solid_infill_every_layers", uint);
     let curve = r.list("small_area_infill_flow_compensation_model").join(";");
     let rows: Vec<String> = crate::fdm::flow::rows(&curve, 2).iter().map(|v| format!("{}, {}", v[0], v[1])).collect();
     if !rows.is_empty() {

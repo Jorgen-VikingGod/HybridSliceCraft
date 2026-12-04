@@ -712,6 +712,10 @@ pub struct FdmProcess {
     pub wall_transition_angle: f32,
     /// Less plastic on short infill lines, which otherwise bulge in small areas.
     pub small_area_flow: bool,
+    /// Keep the shell thickness on sloped surfaces, measured across the surface.
+    pub shell_check: ShellCheck,
+    /// A whole solid layer every this many layers, for strength; 0 for none.
+    pub solid_every: u32,
     /// Size of the line in mm (its length, or across the area a zigzag covers) and flow factor, one pair per line.
     pub small_area_curve: String,
     /// How fast the flow may change, in mm³/s per second; 0 for no limit.
@@ -896,6 +900,8 @@ impl Default for FdmProcess {
             wall_transition_length: 100.0,
             wall_transition_angle: 10.0,
             small_area_flow: false,
+            shell_check: ShellCheck::None,
+            solid_every: 0,
             small_area_curve: DEFAULT_SMALL_AREA_CURVE.into(),
             max_flow_change: 0.0,
             infill_density: 15.0,
@@ -1120,6 +1126,29 @@ pub enum LayerEngine {
 
 /// Flow factor by the length of an infill line: short lines get less plastic.
 pub const DEFAULT_SMALL_AREA_CURVE: &str = "0, 0.5; 1, 0.7; 2, 0.82; 4, 0.92; 8, 0.98; 10, 1";
+
+/// Whether sloped surfaces keep the shell thickness measured across them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum ShellCheck {
+    /// Top and bottom layers counted straight up and down, walls straight across.
+    #[default]
+    None,
+    /// Add solid infill where the shell is thin, if it is at least a line wide.
+    Critical,
+    /// Add solid infill wherever the shell is thin.
+    All,
+}
+
+impl ShellCheck {
+    pub const ALL: [ShellCheck; 3] = [ShellCheck::None, ShellCheck::Critical, ShellCheck::All];
+    pub fn label(self) -> &'static str {
+        match self {
+            ShellCheck::None => "None",
+            ShellCheck::Critical => "Critical only",
+            ShellCheck::All => "All",
+        }
+    }
+}
 
 /// How filament walls are made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
