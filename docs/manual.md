@@ -102,7 +102,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
 
 ![The printer and material card, with print settings below](manual/images/fdm-settings-quality.png)
 
-- **Printer**: choose one from the list or press **Edit** to change bed size, nozzle, firmware (Marlin, Klipper, RepRapFirmware), retraction, start and end scripts. *Keep this printer in my list* saves your changes as your own printer.
+- **Printer**: choose one from the list or press **Edit** to change bed size, nozzle, firmware (Marlin, older Marlin 1.x, Klipper, RepRapFirmware, Repetier, Smoothieware), retraction, start and end scripts. *Keep this printer in my list* saves your changes as your own printer.
   ![The printer window](manual/images/fdm-printer-editor.png)
 - **Filament**: one list per tool head. **Edit** changes temperatures, fan, flow, pressure advance and cost.
   ![The filament window](manual/images/fdm-filament-editor.png)
@@ -327,7 +327,11 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 - **Pressure advance** (filament window). With **Adaptive pressure advance** the value follows each kind of line: list a few measured points, one per line as flow (mm³/s), acceleration (mm/s²) and the value that printed best, for example `5, 1000, 0.04`. Between the points the value is read off a straight line; past the last one it stays the same. Calibration prints keep their own values. **Input shaper X / Y** frequencies and **Label objects** so a failed object can be skipped (Klipper, Marlin).
 - **Thumbnails**: pictures of the plate written into the file, so the printer's screen can show what it will print. List each picture as width x height and a format, separated by commas, for example `48x48/PNG, 300x300/PNG`. The formats are **PNG** (read by Klipper screens, Prusa and most others), **JPG**, **QOI** (Prusa's newer firmware) and **BTT_TFT** (BigTreeTech touch screens, written at the very top of the file). Which sizes and formats a screen shows depends on its firmware: look it up for your printer. Leave the field empty to write no pictures.
 - **Machine limits** (*Top speed*, *Top acceleration*, *Cornering speed*, and the Z and extruder limits) are sent at the start of a print when *Send limits to the printer* is on.
-- **Smooth arcs (G2/G3)** make smaller files and smoother motion. **Relative extrusion** and **Firmware** (Marlin, Klipper, RepRapFirmware) match your printer.
+- **Smooth arcs (G2/G3)** make smaller files and smoother motion. **Relative extrusion** and **Firmware** match your printer. Besides Marlin, Klipper and RepRapFirmware there are **Marlin 1.x (older)**, **Repetier** and **Smoothieware**: each gets the commands it understands for speed, acceleration and corner limits and pressure advance, and settings the firmware has no command for (input shaping, object labels on the older ones) are left out with a note in the file.
+- **Bed mesh over the print**: probe only the area the print covers, with 5 mm around it. A line in the start script that reads just `G29` (Marlin, RepRapFirmware) or `BED_MESH_CALIBRATE` (Klipper) gets the area added. The start script can also use `{print_min_x}`, `{print_min_y}`, `{print_max_x}` and `{print_max_y}` itself.
+- **Before and after layer change scripts**: lines sent at every layer change, before the nozzle rises and once it is at the new height. They can use `{layer_num}` (counting from 1) and `{layer_z}`.
+- **File name**: the name offered when you save, for example `{name}_{filament_type}_{print_time}`. Empty uses the model's name.
+- **Chamber** (in the filament): a chamber temperature, set with `M141` before the start script so the chamber warms while the rest heats. Scripts can use `{chamber_temp}`.
 
 **Hint:** for a bowden printer start with 4–6 mm retraction; for direct drive 0.5–1.5 mm. Print the *Retraction test* to tune it.
 

@@ -316,6 +316,9 @@ fn translate_gcode(text: &str) -> String {
         ("[first_layer_temperature]", "{nozzle_temp}"),
         ("[filament_type]", "{filament_type}"),
         ("[layer_height]", "{layer_height}"),
+        ("[layer_z]", "{layer_z}"),
+        ("[layer_num]", "{layer_num}"),
+        ("[chamber_temperature]", "{chamber_temp}"),
     ];
     let mut s = text.to_string();
     for (a, b) in pairs {
@@ -383,6 +386,8 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
         p.firmware = match f.as_str() {
             "klipper" => Firmware::Klipper,
             "reprapfirmware" | "reprap" => Firmware::RepRap,
+            "repetier" => Firmware::Repetier,
+            "smoothie" => Firmware::Smoothie,
             _ => Firmware::Marlin,
         };
     }
@@ -436,6 +441,12 @@ fn printer(r: &mut Reader, name: &str) -> FdmPrinter {
     }
     if let Some(g) = r.text("change_filament_gcode") {
         p.tool_change_gcode = translate_gcode(&g);
+    }
+    if let Some(g) = r.text("before_layer_change_gcode") {
+        p.before_layer_gcode = translate_gcode(&g);
+    }
+    if let Some(g) = r.text("layer_change_gcode") {
+        p.layer_gcode = translate_gcode(&g);
     }
     if let Some(g) = r.text("machine_pause_gcode") {
         // Orca stores just the command name for a pause (M601 and the like).
@@ -585,6 +596,7 @@ fn filament(r: &mut Reader, name: &str) -> Filament {
     set!(r, f.cost_per_kg, "filament_cost", num);
     set!(r, f.nozzle_first, "nozzle_temperature_initial_layer", num);
     set!(r, f.nozzle, "nozzle_temperature", num);
+    set!(r, f.chamber_temp, "chamber_temperature", num);
     // The bed temperature depends on the plate; take the first plate that has one.
     for (first, rest) in [
         ("hot_plate_temp_initial_layer", "hot_plate_temp"),
@@ -1086,6 +1098,22 @@ mod tests {
         assert_eq!(two.printers[0].thumbnails, "32x32/QOI, 400x300/QOI");
         let none = convert(vec![doc(json!({"type": "machine", "name": "C", "nozzle_diameter": ["0.4"]}))]);
         assert_eq!(none.printers[0].thumbnails, FdmPrinter::default().thumbnails);
+    }
+
+    #[test]
+    fn reads_layer_scripts_other_firmware_and_the_chamber() {
+        let out = convert(vec![doc(json!({
+            "type": "machine", "name": "Repetier box", "nozzle_diameter": ["0.4"], "gcode_flavor": "repetier",
+            "before_layer_change_gcode": ";BEFORE [layer_num]", "layer_change_gcode": "M117 Z[layer_z]"
+        }))]);
+        let p = &out.printers[0];
+        assert_eq!(p.firmware, Firmware::Repetier);
+        assert_eq!(p.before_layer_gcode, ";BEFORE {layer_num}");
+        assert_eq!(p.layer_gcode, "M117 Z{layer_z}");
+        let s = convert(vec![doc(json!({"type": "machine", "name": "S", "nozzle_diameter": ["0.4"], "gcode_flavor": "smoothie"}))]);
+        assert_eq!(s.printers[0].firmware, Firmware::Smoothie);
+        let f = convert(vec![doc(json!({"type": "filament", "name": "ABS hot", "filament_type": ["ABS"], "chamber_temperature": ["50"]}))]);
+        assert_eq!(f.filaments[0].chamber_temp, 50.0);
     }
 
     #[test]

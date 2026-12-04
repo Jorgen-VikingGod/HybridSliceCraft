@@ -266,6 +266,8 @@ pub struct FdmResult {
     pub slice_seconds: f32,
     /// How many lines Z contouring moved off their flat layer.
     pub contoured_lines: u32,
+    /// The name to offer when saving, from the printer's template; empty for the default.
+    pub file_name: String,
 }
 
 /// Cross-section area of a laid-down bead, in mm² (a rounded rectangle).

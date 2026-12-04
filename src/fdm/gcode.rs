@@ -23,6 +23,83 @@ fn substitute(template: &str, job: &FdmJob) -> String {
         .replace("{height}", &format!("{:.1}", pr.height))
         .replace("{filament_type}", &f.kind)
         .replace("{layer_height}", &format!("{:.3}", job.process.layer_height))
+        .replace("{chamber_temp}", &format!("{:.0}", chamber_temp(job)))
+}
+
+/// The warmest chamber any filament of the print asks for; 0 when none does.
+fn chamber_temp(job: &FdmJob) -> f32 {
+    job.filaments.iter().map(|f| f.chamber_temp).fold(0.0, f32::max)
+}
+
+/// The printed area on the bed in the printer's coordinates, a little larger than the
+/// models, kept on the bed: (x0, y0, x1, y1).
+fn print_area(job: &FdmJob, origin: DVec2) -> Option<[f64; 4]> {
+    let mut b = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    for o in &job.objects {
+        let (lo, hi) = o.mesh.bounds();
+        b = [b[0].min(lo.x as f64), b[1].min(lo.y as f64), b[2].max(hi.x as f64), b[3].max(hi.y as f64)];
+    }
+    if b[0] > b[2] {
+        return None;
+    }
+    const MARGIN: f64 = 5.0;
+    let (bx, by) = (job.printer.bed_x as f64, job.printer.bed_y as f64);
+    Some([(b[0] - MARGIN).max(0.0) + origin.x, (b[1] - MARGIN).max(0.0) + origin.y, (b[2] + MARGIN).min(bx) + origin.x, (b[3] + MARGIN).min(by) + origin.y])
+}
+
+/// Probe only the printed area: a bare `G29` or `BED_MESH_CALIBRATE` line in the start
+/// script gets the area added, in the form the firmware reads.
+fn adaptive_mesh(script: &str, fw: Firmware, area: [f64; 4]) -> String {
+    let [x0, y0, x1, y1] = area;
+    let mut out = String::with_capacity(script.len() + 64);
+    for line in script.split_inclusive('\n') {
+        let bare = line.trim_end_matches(['\n', '\r']);
+        let command = bare.split(';').next().unwrap_or("").trim();
+        let comment = &bare[bare.find(';').unwrap_or(bare.len())..];
+        let new = match (fw, command.to_ascii_uppercase().as_str()) {
+            (Firmware::Klipper, "BED_MESH_CALIBRATE") => Some(format!("BED_MESH_CALIBRATE MESH_MIN={x0:.1},{y0:.1} MESH_MAX={x1:.1},{y1:.1}")),
+            (Firmware::RepRap, "G29") => {
+                let step = ((x1 - x0).max(y1 - y0) / 5.0).max(10.0);
+                Some(format!("M557 X{x0:.1}:{x1:.1} Y{y0:.1}:{y1:.1} S{step:.1}\nG29"))
+            }
+            (Firmware::Marlin | Firmware::MarlinLegacy, "G29") => Some(format!("G29 L{x0:.0} R{x1:.0} F{y0:.0} B{y1:.0}")),
+            _ => None,
+        };
+        match new {
+            Some(n) => {
+                out.push_str(&n);
+                if !comment.is_empty() {
+                    out.push(' ');
+                    out.push_str(comment);
+                }
+                if line.ends_with('\n') {
+                    out.push('\n');
+                }
+            }
+            None => out.push_str(line),
+        }
+    }
+    out
+}
+
+/// A layer script with the layer's number (from 1) and height filled in.
+fn layer_script(template: &str, job: &FdmJob, num: u32, z: f64) -> String {
+    substitute(template, job).replace("{layer_num}", &num.to_string()).replace("{layer_z}", &format!("{z:.3}"))
+}
+
+/// The name to offer when saving the print, from the printer's template.
+pub fn file_name(job: &FdmJob, total_time: f32, fallback: &str) -> String {
+    let t = job.printer.file_name.trim();
+    if t.is_empty() {
+        return fallback.to_string();
+    }
+    let s = total_time.max(0.0) as u64;
+    let name = substitute(t, job)
+        .replace("{name}", fallback)
+        .replace("{print_time}", &format!("{}h{:02}m", s / 3600, s % 3600 / 60))
+        .replace("{nozzle}", &format!("{:.1}", job.printer.nozzle))
+        .replace("{printer}", &job.printer.name);
+    name.chars().map(|c| if matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '_' } else { c }).collect()
 }
 
 pub(super) fn base64(bytes: &[u8]) -> String {
@@ -228,6 +305,33 @@ fn file_header(job: &FdmJob, plan: &Plan) -> String {
     header
 }
 
+/// The printer's own lines around a layer change: one set before the nozzle rises,
+/// the other once it is at the new height.
+fn layer_scripts(w: &mut Writer, num: u32, z: f64) {
+    let pr = &w.job.printer;
+    if !pr.before_layer_gcode.trim().is_empty() {
+        let s = layer_script(&pr.before_layer_gcode, w.job, num, z);
+        let _ = writeln!(w.chunk, "{}", s.trim_end());
+    }
+    if !pr.layer_gcode.trim().is_empty() {
+        let s = layer_script(&pr.layer_gcode, w.job, num, z);
+        // Above the new layer is as wrong as below it: the script expects the layer's height.
+        if (w.pos.z - z).abs() > 1e-6 {
+            w.retract();
+            let up = DVec3::new(w.pos.x, w.pos.y, z);
+            let first = w.last_written.is_none() && !w.moves.iter().any(|m| matches!(m, Mv::Travel { .. } | Mv::Ext { .. }));
+            if first {
+                // Nothing is written yet, so the writer has no position to move from.
+                w.moves.push(Mv::Raw(format!("G1 Z{z:.3} F1800")));
+            } else {
+                w.moves.push(Mv::Travel { to: up, speed: 30.0 });
+            }
+            w.pos = up;
+        }
+        w.moves.push(Mv::Raw(s.trim_end().to_string()));
+    }
+}
+
 fn apply_layer_action(w: &mut Writer, action: &LayerAction, printer: &crate::profiles::FdmPrinter, layer: u32) {
     let (what, text) = match &action.kind {
         LayerActionKind::Pause => {
@@ -270,6 +374,7 @@ fn apply_z_change(w: &mut Writer, change: ZChange, firmware: Firmware) {
             let _ = match firmware {
                 Firmware::Klipper => writeln!(w.chunk, "SET_INPUT_SHAPER SHAPER_FREQ_X={f:.1} SHAPER_FREQ_Y={f:.1} ; calibration step"),
                 Firmware::Marlin | Firmware::RepRap => writeln!(w.chunk, "M593 F{f:.1} ; calibration step"),
+                _ => writeln!(w.chunk, "; calibration step: this firmware has no input shaping"),
             };
         }
         ZChange::ShaperDamping(d) => {
@@ -277,6 +382,7 @@ fn apply_z_change(w: &mut Writer, change: ZChange, firmware: Firmware) {
                 Firmware::Klipper => writeln!(w.chunk, "SET_INPUT_SHAPER DAMPING_RATIO_X={d:.3} DAMPING_RATIO_Y={d:.3} ; calibration step"),
                 Firmware::Marlin => writeln!(w.chunk, "M593 D{d:.3} ; calibration step"),
                 Firmware::RepRap => writeln!(w.chunk, "M593 S{d:.3} ; calibration step"),
+                _ => writeln!(w.chunk, "; calibration step: this firmware has no input shaping"),
             };
         }
         ZChange::Cornering(v) => {
@@ -288,6 +394,12 @@ fn apply_z_change(w: &mut Writer, change: ZChange, firmware: Firmware) {
                     writeln!(w.chunk, "M205 X{v:.1} Y{v:.1} J{:.3} ; calibration step", 0.4 * v * v / accel)
                 }
                 Firmware::RepRap => writeln!(w.chunk, "M566 X{:.0} Y{:.0} ; calibration step, mm/min", v * 60.0, v * 60.0),
+                Firmware::MarlinLegacy => writeln!(w.chunk, "M205 X{v:.1} Y{v:.1} ; calibration step"),
+                Firmware::Repetier => writeln!(w.chunk, "M207 X{v:.1} ; calibration step"),
+                Firmware::Smoothie => {
+                    let accel = w.job.printer.max_accel.max(100.0);
+                    writeln!(w.chunk, "M205 X{:.3} ; calibration step, junction deviation", 0.4 * v * v / accel)
+                }
             };
         }
     }
@@ -367,7 +479,19 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
 
     let header = file_header(job, plan);
     let mut start = String::new();
-    start.push_str(&substitute(&printer.start_gcode, job));
+    let chamber = chamber_temp(job);
+    if chamber > 0.0 {
+        // Start warming the chamber first; it takes the longest.
+        let _ = writeln!(start, "M141 S{chamber:.0} ; chamber");
+    }
+    let mut script = substitute(&printer.start_gcode, job);
+    if let Some(a) = print_area(job, origin) {
+        script = script.replace("{print_min_x}", &format!("{:.1}", a[0])).replace("{print_min_y}", &format!("{:.1}", a[1])).replace("{print_max_x}", &format!("{:.1}", a[2])).replace("{print_max_y}", &format!("{:.1}", a[3]));
+        if printer.adaptive_mesh {
+            script = adaptive_mesh(&script, printer.firmware, a);
+        }
+    }
+    start.push_str(&script);
     start.push('\n');
     start.push_str("G90\n");
     start.push_str(if printer.relative_e { "M83\n" } else { "M82\n" });
@@ -398,6 +522,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
         w.chunk.clear();
         w.current_feature = None;
         let _ = writeln!(w.chunk, ";LAYER_CHANGE\n;Z:{z:.3}\n;HEIGHT:{h:.3}");
+        layer_scripts(&mut w, ri as u32 + 1, *z);
         for path in paths {
             w.emit_path(path, *z, *h, 1.0, None);
         }
@@ -465,6 +590,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
             let display_layer = li as u32 + raft_layers;
             let _ = writeln!(w.chunk, ";LAYER_CHANGE\n;Z:{z:.3}\n;HEIGHT:{h:.3}");
             w.current_feature = None;
+            layer_scripts(&mut w, display_layer + 1, z);
             if printer.firmware == Firmware::Klipper {
                 let _ = writeln!(w.chunk, "SET_PRINT_STATS_INFO CURRENT_LAYER={}", display_layer + 1);
             }
@@ -668,6 +794,10 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
     let mut result = std::mem::take(&mut w.result);
     result.tool_changes = w.tool_changes;
     finish_totals(job, &mut result);
+    if !job.printer.file_name.trim().is_empty() {
+        let first = job.objects.first().map(|o| o.name.as_str()).unwrap_or("print");
+        result.file_name = file_name(job, result.total_time, first);
+    }
     gather_layers(&mut result);
 
     // Stitch the file together, now that the total time is known.
@@ -767,10 +897,10 @@ fn object_marker(out: &mut String, fw: Firmware, index: usize, name: &str, start
             let _ = writeln!(out, "M486 S{index}");
         }
         (Firmware::Marlin, false) => out.push_str("M486 S-1\n"),
-        (Firmware::RepRap, true) => {
+        (_, true) => {
             let _ = writeln!(out, "; printing object {name} id:{index}");
         }
-        (Firmware::RepRap, false) => {
+        (_, false) => {
             let _ = writeln!(out, "; stop printing object {name} id:{index}");
         }
     }
@@ -799,6 +929,23 @@ fn limit_lines(out: &mut String, p: &crate::profiles::FdmPrinter) {
         }
         Firmware::Klipper => {
             let _ = writeln!(out, "SET_VELOCITY_LIMIT VELOCITY={speed:.0} ACCEL={accel:.0} SQUARE_CORNER_VELOCITY={corner:.1}");
+        }
+        Firmware::MarlinLegacy => {
+            let _ = writeln!(out, "M203 X{speed:.0} Y{speed:.0}{} ; speed limits", extra(p.max_speed_z, p.max_speed_e, 1.0));
+            let _ = writeln!(out, "M201 X{accel:.0} Y{accel:.0}{} ; acceleration limits", extra(p.max_accel_z, p.max_accel_e, 1.0));
+            let _ = writeln!(out, "M204 P{accel:.0} T{accel:.0} ; print and travel acceleration");
+            let _ = writeln!(out, "M205 X{corner:.1} Y{corner:.1} ; jerk");
+        }
+        Firmware::Repetier => {
+            // Top speeds live in the printer's own memory; acceleration and jerk can be set.
+            let _ = writeln!(out, "M201 X{accel:.0} Y{accel:.0} ; print acceleration");
+            let _ = writeln!(out, "M202 X{accel:.0} Y{accel:.0} ; travel acceleration");
+            let _ = writeln!(out, "M207 X{corner:.1} ; jerk");
+        }
+        Firmware::Smoothie => {
+            let _ = writeln!(out, "M203 X{speed:.0} Y{speed:.0}{} ; speed limits", extra(p.max_speed_z, p.max_speed_e, 1.0));
+            let _ = writeln!(out, "M204 S{accel:.0} ; acceleration");
+            let _ = writeln!(out, "M205 X{:.3} ; junction deviation", 0.4 * corner * corner / accel.max(100.0));
         }
         Firmware::RepRap => {
             let _ = writeln!(out, "M203 X{:.0} Y{:.0}{} ; speed limits, mm/min", speed * 60.0, speed * 60.0, extra(p.max_speed_z, p.max_speed_e, 60.0));
@@ -836,13 +983,22 @@ fn shaper_lines(out: &mut String, fw: Firmware, fx: f32, fy: f32) {
             let f = if fx > 0.0 { fx } else { fy };
             let _ = writeln!(out, "M593 P\"zvd\" F{f:.1}");
         }
+        Firmware::MarlinLegacy | Firmware::Repetier | Firmware::Smoothie => {
+            let _ = writeln!(out, "; input shaping left to the printer: this firmware has none");
+        }
     }
 }
 
 pub(super) fn pressure_advance_line(out: &mut String, fw: Firmware, k: f32) {
     match fw {
-        Firmware::Marlin => {
+        Firmware::Marlin | Firmware::MarlinLegacy => {
             let _ = writeln!(out, "M900 K{k:.3}");
+        }
+        Firmware::Repetier => {
+            let _ = writeln!(out, "M233 Y{k:.3}");
+        }
+        Firmware::Smoothie => {
+            let _ = writeln!(out, "; pressure advance {k:.3} left out: this firmware has none");
         }
         Firmware::Klipper => {
             let _ = writeln!(out, "SET_PRESSURE_ADVANCE ADVANCE={k:.4}");
