@@ -269,6 +269,16 @@ pub struct FdmResult {
     pub contoured_lines: u32,
     /// The name to offer when saving, from the printer's template; empty for the default.
     pub file_name: String,
+    /// Purge that went into infill or support instead of the prime tower, in mm³.
+    pub purge_saved: f32,
+}
+
+/// The plastic a path lays down, in mm³.
+pub fn path_volume(p: &ExPath, h: f64) -> f64 {
+    let n = p.pts.len();
+    let segs = if p.closed { n } else { n.saturating_sub(1) };
+    let len: f64 = (0..segs).map(|i| p.pts[i].distance(p.pts[(i + 1) % n])).sum();
+    len * bead_area(p.width, h) * p.flow_mult
 }
 
 /// The bytes to save for a finished print: binary G-code for a `.bgcode` file, the text

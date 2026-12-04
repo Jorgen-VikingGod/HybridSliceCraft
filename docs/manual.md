@@ -345,6 +345,9 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 
 - **Prime tower**: a small tower that clears the old colour after each change. **Tower width**, **Purge per change**, **Tower X / Y**.
 - **Flush volumes**: a table with how much to purge when changing from one filament (row) to another (column). Changing from dark to light purges more than the other way round.
+- **Tower base** and **Tower ribs**: a wider first layer under the tower and thin fins at its corners, so a tall, narrow tower doesn't tip over.
+- **Purge into infill** and **Purge into support**: after a change, the new filament first prints the infill (or the support) of the layer, and the tower only gets what is left of the purge. The old colour ends up hidden inside the model, and the tower uses less plastic. Leave it off when the infill shows through, for example with clear filament.
+- **Interlocking beams**: where two objects of different filaments touch, they reach into each other with short beams, crossing from layer to layer, like woven fingers. This holds filaments together that don't stick to each other, for example PLA and TPU. **Interlocking depth** is how far the beams reach into each object, **Interlocking beam width** how wide each beam is.
 - **Print order**: all objects layer by layer, or one object at a time.
 
 **Hint:** place the prime tower where it can't collide with a model; the program moves it when needed. Fewer colour changes means less waste, so put models of one colour together.
