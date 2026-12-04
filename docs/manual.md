@@ -107,6 +107,8 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
   ![The filament window](manual/images/fdm-filament-editor.png)
 - **Print quality** presets: *0.20 mm Balanced*, *0.20 mm Strong (40% infill)*, *0.20 mm Vase* and more. Change any setting and the preset shows a star; **Save** keeps it as your own preset (named with "(mine)" when it would replace a built-in one).
 - A **Snapmaker U1** is included with four tool heads, five nozzle sizes and the start/end scripts it needs.
+- Popular printers are in the list with their makers' bed size, height and limits: Prusa MK4S, Core One and MINI+; Bambu Lab A1, A1 mini, P1S and X1 Carbon; Creality K1, K2 Plus and Ender-3 V3; Elegoo Neptune 4; Anycubic Kobra 3; Qidi Q1 Pro and Plus4; Sovol SV08; Voron 2.4 (350) and Trident (300). Their start scripts are short and plain (heat, home, prime line; Prusa printers also measure the bed, Voron printers call `PRINT_START`). For the maker's own start routine, paste it in under **Edit**, or add the printer from an installed slicer (see [Printers from an installed slicer](#printers-from-an-installed-slicer)).
+- Besides PLA, PETG, ABS, ASA, TPU, nylon and PC, the filament list has PLA-CF, PETG-CF, PA-CF, PC-ABS, HIPS, PVA and PP. Carbon-filled filaments wear brass nozzles quickly: use a hardened one.
 
 **Scripts** in the printer window can use `{bed_temp}`, `{nozzle_temp}`, `{bed_x}`, `{bed_y}`, `{height}`, `{layer_height}`, `{filament_type}`, `{nozzle_temp-50}` and `{tool}` (in the tool change script).
 
