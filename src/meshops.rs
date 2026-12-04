@@ -12,10 +12,22 @@
 
 use crate::geom::{self, Island, Region};
 use crate::mesh::{Bvh, Mesh};
-use ahash::{AHashMap, AHashSet};
 use glam::{DVec2, DVec3, Vec3};
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
+
+// Hash maps with a fixed seed: the order a map is walked in decides some ties, and the same
+// models must give the same result every time.
+#[derive(Clone, Copy, Default)]
+struct Fixed;
+impl std::hash::BuildHasher for Fixed {
+    type Hasher = ahash::AHasher;
+    fn build_hasher(&self) -> ahash::AHasher {
+        ahash::RandomState::with_seeds(0x243f_6a88, 0x85a3_08d3, 0x1319_8a2e, 0x0370_7344).build_hasher()
+    }
+}
+type AHashMap<K, V> = std::collections::HashMap<K, V, Fixed>;
+type AHashSet<K> = std::collections::HashSet<K, Fixed>;
 
 // ------------------------------------------------------------------ booleans
 
@@ -135,7 +147,7 @@ fn split_face(corners: [u32; 3], edge_points: [Vec<u32>; 3], pieces: &[(u32, u32
         if flip { DVec2::new(q.y, q.x) } else { q }
     };
     // The graph: the triangle's edges cut at their seam points, and the seam pieces.
-    let mut edges: AHashSet<(u32, u32)> = AHashSet::new();
+    let mut edges: AHashSet<(u32, u32)> = AHashSet::default();
     let add = |edges: &mut AHashSet<(u32, u32)>, a: u32, b: u32| {
         if a != b {
             edges.insert((a.min(b), a.max(b)));
@@ -158,7 +170,7 @@ fn split_face(corners: [u32; 3], edge_points: [Vec<u32>; 3], pieces: &[(u32, u32
     }
     // Loose ends inside the triangle (a seam that stops) bound nothing; take them away.
     loop {
-        let mut degree: AHashMap<u32, u32> = AHashMap::new();
+        let mut degree: AHashMap<u32, u32> = AHashMap::default();
         for &(a, b) in &edges {
             *degree.entry(a).or_default() += 1;
             *degree.entry(b).or_default() += 1;
@@ -170,7 +182,7 @@ fn split_face(corners: [u32; 3], edge_points: [Vec<u32>; 3], pieces: &[(u32, u32
         }
     }
     // Neighbours of each point in anticlockwise order.
-    let mut around: AHashMap<u32, Vec<u32>> = AHashMap::new();
+    let mut around: AHashMap<u32, Vec<u32>> = AHashMap::default();
     for &(a, b) in &edges {
         around.entry(a).or_default().push(b);
         around.entry(b).or_default().push(a);
@@ -184,7 +196,7 @@ fn split_face(corners: [u32; 3], edge_points: [Vec<u32>; 3], pieces: &[(u32, u32
         });
     }
     // Walk every face of the graph, keeping it on the left.
-    let mut used: AHashSet<(u32, u32)> = AHashSet::new();
+    let mut used: AHashSet<(u32, u32)> = AHashSet::default();
     let mut loops: Vec<Vec<u32>> = Vec::new();
     for &(a, b) in &edges {
         for (s, e) in [(a, b), (b, a)] {
@@ -230,10 +242,10 @@ fn split_face(corners: [u32; 3], edge_points: [Vec<u32>; 3], pieces: &[(u32, u32
             holes[k].push(ring);
         }
     }
-    // Triangulate each face, with points kept in fine fixed-point units so each one maps back
-    // to its corner number.
-    let scale = 1e6 / geom::SCALE;
-    let mut by_point: AHashMap<(i64, i64), u32> = AHashMap::new();
+    // Triangulate each face, with points kept in fixed-point units of 1e-10 mm so each one
+    // maps back to its corner number: two seam points can be as little as 1e-7 mm apart.
+    let scale = 1e10 / geom::SCALE;
+    let mut by_point: AHashMap<(i64, i64), u32> = AHashMap::default();
     let to_path = |ring: &[u32], by_point: &mut AHashMap<(i64, i64), u32>| -> clipper2_rust::Path64 {
         ring.iter()
             .map(|i| {
@@ -348,7 +360,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
         (size.x.max(size.y).max(size.z) / (near_b.len() as f64).cbrt().max(1.0)).max(0.05)
     };
     let key = |p: DVec3| ((p.x / cell).floor() as i64, (p.y / cell).floor() as i64, (p.z / cell).floor() as i64);
-    let mut grid: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::new();
+    let mut grid: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::default();
     for &f in &near_b {
         let (lo, hi) = tri_box(&pair, 1, f);
         let (l, h) = (key(lo), key(hi));
@@ -368,7 +380,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
             .flat_map_iter(|&fa| {
                 let (lo, hi) = tri_box(&pair, 0, fa);
                 let (l, h) = (key(lo), key(hi));
-                let mut seen = AHashSet::new();
+                let mut seen = AHashSet::default();
                 let mut found = Vec::new();
                 for x in l.0..=h.0 {
                     for y in l.1..=h.1 {
@@ -391,11 +403,11 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
     // the very place of another point (a corner, or the same crossing named from the face on
     // the other side of an edge it passes through) takes that point's number.
     let mut v: Vec<DVec3> = pair.pos[0].iter().chain(pair.pos[1].iter()).copied().collect();
-    let mut ids: AHashMap<Key, u32> = AHashMap::new();
+    let mut ids: AHashMap<Key, u32> = AHashMap::default();
     let offset = [0u32, a.v.len() as u32];
     let same = 1e-7f64;
     let gkey = |p: DVec3| ((p.x / 1e-3).floor() as i64, (p.y / 1e-3).floor() as i64, (p.z / 1e-3).floor() as i64);
-    let mut spots: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::new();
+    let mut spots: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::default();
     for (i, p) in v.iter().enumerate() {
         spots.entry(gkey(*p)).or_default().push(i as u32);
     }
@@ -430,9 +442,9 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
         i
     };
     // Seam pieces and edge points per cut face, for both models.
-    let mut cut: [AHashMap<u32, (Vec<(u32, u32)>, [Vec<u32>; 3])>; 2] = [AHashMap::new(), AHashMap::new()];
+    let mut cut: [AHashMap<u32, (Vec<(u32, u32)>, [Vec<u32>; 3])>; 2] = [AHashMap::default(), AHashMap::default()];
     // Each seam piece, with the two faces that made it.
-    let mut seam: AHashMap<(u32, u32), (u32, u32)> = AHashMap::new();
+    let mut seam: AHashMap<(u32, u32), (u32, u32)> = AHashMap::default();
     for (fa, fb, [p, q]) in &pieces {
         let (i, j) = (id_of(p.0, p.1, &mut v), id_of(q.0, q.1, &mut v));
         if i == j {
@@ -462,7 +474,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
     }
     // A face's edge is cut wherever the neighbour across it was, too.
     for m in 0..2 {
-        let mut by_edge: AHashMap<(u32, u32), Vec<u32>> = AHashMap::new();
+        let mut by_edge: AHashMap<(u32, u32), Vec<u32>> = AHashMap::default();
         for (f, (_, pts)) in &cut[m] {
             let t = pair.tri(m, *f).map(|x| offset[m] + x);
             for k in 0..3 {
@@ -513,14 +525,17 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
         }
         i
     }
-    let mut by_edge: AHashMap<(u32, u32), u32> = AHashMap::with_capacity(tris.len() * 2);
-    for (ti, (_, t)) in tris.iter().enumerate() {
+    // Only within one model: two models' pieces can share an edge between seam points that
+    // is no seam piece itself (where both faces drew the same line across), and must not join.
+    let mut by_edge: AHashMap<(u8, u32, u32), u32> = AHashMap::with_capacity_and_hasher(tris.len() * 2, Fixed::default());
+    for (ti, (m, t)) in tris.iter().enumerate() {
         for k in 0..3 {
             let (x, y) = (t[k], t[(k + 1) % 3]);
             let e = (x.min(y), x.max(y));
             if seam.contains_key(&e) {
                 continue;
             }
+            let e = (*m, e.0, e.1);
             match by_edge.get(&e) {
                 Some(&other) => {
                     let (r1, r2) = (root(&mut parent, ti as u32), root(&mut parent, other));
@@ -560,7 +575,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
             })
             .collect()
     };
-    let mut pick: AHashMap<u32, usize> = AHashMap::new();
+    let mut pick: AHashMap<u32, usize> = AHashMap::default();
     for ti in 0..tris.len() {
         let r = root(&mut parent, ti as u32);
         if flat_on[ti].is_some() {
@@ -574,7 +589,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
     }
     // Next to the seam, a part is outside the other model where its triangles stand in front
     // of the other model's face there: exact, where a ray from close by could miscount.
-    let mut lean: AHashMap<u32, f64> = AHashMap::new();
+    let mut lean: AHashMap<u32, f64> = AHashMap::default();
     for ti in 0..tris.len() {
         let (m, t) = tris[ti];
         if flat_on[ti].is_some() {
@@ -634,7 +649,7 @@ pub fn boolean(a: &Mesh, b: &Mesh, op: BoolOp) -> Mesh {
 /// Remove triangles with a repeated corner, and pairs of the same triangle facing both ways
 /// (a fold of no thickness); of two copies facing the same way, one stays.
 fn drop_folds(m: &mut Mesh) {
-    let mut seen: AHashMap<[u32; 3], (usize, bool)> = AHashMap::with_capacity(m.t.len());
+    let mut seen: AHashMap<[u32; 3], (usize, bool)> = AHashMap::with_capacity_and_hasher(m.t.len(), Fixed::default());
     let mut keep = vec![true; m.t.len()];
     for (i, t) in m.t.iter().enumerate() {
         if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
@@ -669,7 +684,7 @@ fn drop_folds(m: &mut Mesh) {
 pub fn weld_near(m: &mut Mesh, eps: f32) {
     let k = 1.0 / eps;
     let cell = |p: Vec3| ((p.x * k).floor() as i64, (p.y * k).floor() as i64, (p.z * k).floor() as i64);
-    let mut grid: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::with_capacity(m.v.len());
+    let mut grid: AHashMap<(i64, i64, i64), Vec<u32>> = AHashMap::with_capacity_and_hasher(m.v.len(), Fixed::default());
     let mut kept: Vec<Vec3> = Vec::with_capacity(m.v.len());
     let mut remap = Vec::with_capacity(m.v.len());
     for p in &m.v {
@@ -705,7 +720,7 @@ pub fn fix_t_junctions(m: &mut Mesh) -> usize {
     let tol = 1e-4f64;
     let mut fixed = 0;
     for _ in 0..4 {
-        let mut count: AHashMap<(u32, u32), u32> = AHashMap::with_capacity(m.t.len() * 2);
+        let mut count: AHashMap<(u32, u32), u32> = AHashMap::with_capacity_and_hasher(m.t.len() * 2, Fixed::default());
         for t in &m.t {
             for k in 0..3 {
                 let (a, b) = (t[k], t[(k + 1) % 3]);
@@ -725,7 +740,7 @@ pub fn fix_t_junctions(m: &mut Mesh) -> usize {
         };
         let cell = 0.5f32;
         let key = |p: Vec3| ((p.x / cell).floor() as i32, (p.y / cell).floor() as i32, (p.z / cell).floor() as i32);
-        let mut grid: AHashMap<(i32, i32, i32), Vec<u32>> = AHashMap::new();
+        let mut grid: AHashMap<(i32, i32, i32), Vec<u32>> = AHashMap::default();
         for &c in &corners {
             grid.entry(key(m.v[c as usize])).or_default().push(c);
         }
@@ -865,7 +880,7 @@ pub fn simplify(mesh: &Mesh, max_error: f32) -> Mesh {
     let mut alive = vec![true; faces.len()];
     let mut vf: Vec<Vec<u32>> = vec![Vec::new(); nv];
     let mut q = vec![Quadric::default(); nv];
-    let mut edge_faces: AHashMap<(u32, u32), u32> = AHashMap::new();
+    let mut edge_faces: AHashMap<(u32, u32), u32> = AHashMap::default();
     for (fi, f) in faces.iter().enumerate() {
         let (a, b, c) = (pos[f[0] as usize], pos[f[1] as usize], pos[f[2] as usize]);
         let n = (b - a).cross(c - a);
