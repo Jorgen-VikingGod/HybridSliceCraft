@@ -418,6 +418,27 @@ pub fn find_points(mesh: &Mesh, p: &ResinProcess) -> Vec<Target> {
     out
 }
 
+/// A model of this volume, in mm³ (20 cm³, about 22 g of resin), or less
+/// gets the sizes the settings give.
+const SIZE_FROM_VOLUME: f32 = 20_000.0;
+/// A model this tall, in mm, or less gets the sizes the settings give.
+const SIZE_FROM_HEIGHT: f32 = 60.0;
+/// The most supports grow for a large model.
+const MOST_GROWTH: f32 = 1.6;
+
+/// How much thicker supports are for this model: from 1 for a small model up
+/// to `MOST_GROWTH` for a heavy one (growing with the cube root of its volume,
+/// so like its width) or a tall one (a third more per 100 mm above 60 mm).
+pub fn size_factor(model: &Mesh) -> f32 {
+    if model.is_empty() {
+        return 1.0;
+    }
+    let (mn, mx) = model.bounds();
+    let heavy = (model.volume().abs() / SIZE_FROM_VOLUME).cbrt();
+    let tall = 1.0 + (mx.z - mn.z - SIZE_FROM_HEIGHT).max(0.0) / 300.0;
+    heavy.max(tall).clamp(1.0, MOST_GROWTH)
+}
+
 /// The widest a tip may be, as a share of the part's width where it touches.
 pub const TIP_OF_WIDTH: f32 = 0.8;
 
@@ -905,8 +926,13 @@ pub fn build_structure(points: &[Target], model: &Mesh, p: &ResinProcess) -> Str
     let bvh = Bvh::new(model);
     // Tip, contact depth, shaft, neck and foot of one support: its own kept
     // sizes, or the print settings.
+    let grow = if p.support_auto_size { size_factor(model) } else { 1.0 };
     let sizes = |t: &Target| {
-        let s = t.size.unwrap_or_else(|| SupportSize::of(p));
+        // Kept sizes stay as they are; the settings' sizes grow with the model.
+        let s = t.size.unwrap_or_else(|| {
+            let s = SupportSize::of(p);
+            SupportSize { tip_diameter: s.tip_diameter * (1.0 + (grow - 1.0) * 0.5), pillar_diameter: s.pillar_diameter * grow, base_diameter: s.base_diameter * grow, ..s }
+        });
         let thick = if t.tooth { TOOTH_THICKER } else { 1.0 };
         // Under a finger, a sword or an antenna the tip is no wider than the
         // part, so its scar is no bigger than the detail it holds.
@@ -2073,6 +2099,34 @@ mod tests {
         let bottom = m.bounds().0.z;
         let inside = s.mesh.v.iter().filter(|v| points.iter().all(|t| t.pos.distance(**v) > full.tip_length * 0.6) && solid_at(&bvh, **v, bottom)).count();
         assert_eq!(inside, 0);
+    }
+
+    #[test]
+    fn large_models_get_thicker_supports_small_ones_the_settings() {
+        let p = proc();
+        let small = make_box(Vec3::new(20.0, 20.0, 15.0)).transformed(&Mat4::from_translation(Vec3::new(40.0, 40.0, 6.0)));
+        let big = make_box(Vec3::new(60.0, 60.0, 40.0)).transformed(&Mat4::from_translation(Vec3::new(20.0, 20.0, 6.0)));
+        assert_eq!(size_factor(&small), 1.0);
+        // The same model at twice the size: eight times as heavy.
+        assert!(size_factor(&small.transformed(&Mat4::from_scale(Vec3::splat(2.0)))) > 1.3);
+        let f = size_factor(&big);
+        assert!(f > 1.5 && f <= MOST_GROWTH, "{f}");
+        let tall = make_box(Vec3::new(10.0, 10.0, 160.0));
+        assert!((size_factor(&tall) - (1.0 + 100.0 / 300.0)).abs() < 1e-3);
+        // One support under each: the pillar under the big model is thicker by
+        // the factor, the one under the small model is as set.
+        let under = |m: &Mesh, q: &ResinProcess| {
+            let t = Target { pos: Vec3::new(45.0, 45.0, 6.0), normal: -Vec3::Z, critical: false, size: None, tooth: false };
+            let s = build_structure(&[t], m, q);
+            // Widest point of the shaft half way down.
+            s.mesh.v.iter().filter(|v| (v.z - 2.5).abs() < 1.6 && v.truncate().distance(Vec2::new(45.0, 45.0)) < 3.0).map(|v| v.truncate().distance(Vec2::new(45.0, 45.0))).fold(0.0f32, f32::max)
+        };
+        let raftless = ResinProcess { raft: false, ..p.clone() };
+        let (rs, rb) = (under(&small, &raftless), under(&big, &raftless));
+        assert!(rs > 0.3 && (rb / rs - f).abs() < 0.05, "{rs} small, {rb} big, factor {f}");
+        // Turned off, both are as set.
+        let off = ResinProcess { support_auto_size: false, ..raftless };
+        assert!((under(&big, &off) - rs).abs() < 1e-3);
     }
 
     #[test]

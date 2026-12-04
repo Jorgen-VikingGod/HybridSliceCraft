@@ -1168,6 +1168,8 @@ pub struct ResinProcess {
     pub stabilizers: bool,
     /// How far up the part, in percent of its height, those teeth reach.
     pub stabilizer_height: f32,
+    /// Thicker supports for tall, large or heavy models; the sizes set stay the smallest.
+    pub support_auto_size: bool,
     pub branch_merge: f32,
     /// Allow supports to stand on the model when nothing else can hold a part.
     pub supports_on_model: bool,
@@ -1298,6 +1300,7 @@ impl Default for ResinProcess {
             island_ring_radius: 1.2,
             stabilizers: true,
             stabilizer_height: 10.0,
+            support_auto_size: true,
             branch_merge: 8.0,
             supports_on_model: true,
             bracing: Bracing::Light,

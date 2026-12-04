@@ -1003,6 +1003,7 @@ fn resin_tab(ui: &mut egui::Ui, r: &mut Rows, tab: usize, p: &mut ResinProcess, 
             r.num(ui, "Contact depth", "How far a tip sinks into the surface. Shallower snaps off more cleanly; deeper holds better.", &mut p.contact_depth, b.contact_depth, 0.0..=0.6, "mm", 2, false);
             r.num(ui, "Tip length", "", &mut p.tip_length, b.tip_length, 0.5..=8.0, "mm", 1, true);
             r.num(ui, "Pillar diameter", "", &mut p.pillar_diameter, b.pillar_diameter, 0.4..=6.0, "mm", 1, false);
+            r.flag(ui, "Thicker for large models", "Tall, large or heavy models get thicker supports, up to 1.6 times. The sizes set here stay the smallest.", &mut p.support_auto_size, b.support_auto_size, true);
             r.num(ui, "Base diameter", "", &mut p.base_diameter, b.base_diameter, 1.0..=15.0, "mm", 1, true);
             r.num(ui, "Join pillars within", "Nearby supports share a pillar, like a tree.", &mut p.branch_merge, b.branch_merge, 0.0..=30.0, "mm", 1, true);
             r.pick(ui, "Cross-bracing", "Ties tall pillars together so they don't sway: each to its nearest neighbour, or each in two directions, with a kickstand for a pillar that can't be tied both ways.", &mut p.bracing, b.bracing, &crate::profiles::Bracing::ALL, crate::profiles::Bracing::label, false);
