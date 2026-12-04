@@ -686,6 +686,20 @@ pub struct FdmProcess {
     /// Print a single wall on islands that are completely open to the sky.
     pub one_wall_on_top: bool,
     pub extra_wall_on_overhang: bool,
+    /// Fill steep overhangs from below with a slope, so they print without support.
+    pub make_printable: bool,
+    /// The steepest overhang left after that, in degrees from upright.
+    pub printable_angle: f32,
+    /// Holes larger than this (mm²) are left open instead of filled from below.
+    pub printable_hole: f32,
+    /// On every other layer, print wall loops that hang the other way round.
+    pub reverse_overhangs: bool,
+    /// How much of a line must hang, in percent, before its loop is reversed.
+    pub reverse_threshold: f32,
+    /// Slow walls that print over the layer below's overhang, where its edge may have curled up.
+    pub slow_curled: bool,
+    /// The overhang fan comes on where at least this much of a line hangs, in percent.
+    pub overhang_fan_from: f32,
     pub thin_walls: bool,
     pub gap_fill: bool,
     /// How walls are made: loops of one width, or lines that follow the part's real width.
@@ -857,6 +871,13 @@ impl Default for FdmProcess {
             reverse_walls: false,
             one_wall_on_top: false,
             extra_wall_on_overhang: false,
+            make_printable: false,
+            printable_angle: 55.0,
+            printable_hole: 0.0,
+            reverse_overhangs: false,
+            reverse_threshold: 50.0,
+            slow_curled: false,
+            overhang_fan_from: 100.0,
             thin_walls: true,
             gap_fill: true,
             wall_generator: WallGenerator::Classic,

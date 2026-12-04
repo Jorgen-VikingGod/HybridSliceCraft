@@ -8,6 +8,10 @@ use crate::profiles::{Firmware, SeamMode, ZHopType};
 use glam::{DVec2, DVec3};
 use std::fmt::Write as _;
 
+/// Marks in the move list, never written: the overhang fan comes on or goes off here.
+const FAN_ON: &str = ";overhang fan on";
+const FAN_OFF: &str = ";overhang fan off";
+
 #[derive(Clone, Debug)]
 pub(super) enum Mv {
     Travel { to: DVec3, speed: f64 },
@@ -108,6 +112,8 @@ pub(super) struct Writer<'a> {
     pub last_written: Option<DVec3>,
     /// Overhang tier of the segment being written, when speeds follow it.
     pub tier_speed: Option<u8>,
+    /// The segment being written runs over the layer below's overhang, which may have curled.
+    pub curled: bool,
     /// With Z contouring: Z changes up to this size are moves within a layer,
     /// not layer changes. 0 when contouring is off.
     pub contour_slack: f64,
@@ -312,6 +318,12 @@ impl<'a> Writer<'a> {
                 speed = speed.min(own);
             }
         }
+        if self.curled {
+            // Over a curled edge: as slow as a line that hangs entirely.
+            let p = &self.job.process;
+            let own = if p.speed_overhang_4 > 0.0 { p.speed_overhang_4 } else { p.speed_overhang };
+            speed = speed.min(own as f64);
+        }
         let cap = self.filament().max_volumetric as f64 / area.max(1e-4);
         if let (Some(v), true) = (self.volumetric_override, feature != Feature::Ironing) {
             speed = v / area.max(1e-4);
@@ -428,6 +440,7 @@ impl<'a> Writer<'a> {
             let hang = path.overhang.get(i).copied().unwrap_or(false);
             let f = if hang { Feature::OverhangWall } else { path.feature };
             self.tier_speed = self.job.process.overhang_tiers.then(|| path.tier.get(i).copied().unwrap_or(0));
+            self.curled = path.curl.get(i).copied().unwrap_or(false);
             let pieces = (seg / step).ceil().max(1.0) as usize;
             for q in 0..pieces {
                 let t = (q + 1) as f64 / pieces as f64;
@@ -470,6 +483,7 @@ impl<'a> Writer<'a> {
 
     pub fn emit_path(&mut self, path: &ExPath, z: f64, h: f64, flow: f64, comb: Option<&EdgeIndex>) {
         self.tier_speed = None;
+        self.curled = false;
         if path.pts.len() < 2 {
             return;
         }
@@ -495,12 +509,21 @@ impl<'a> Writer<'a> {
                 0.0
             };
             let mut left = total - gap;
+            // The overhang fan from a share of the line hanging, below a full overhang.
+            let fan_tier = super::plan::tier_from(self.job.process.overhang_fan_from);
+            let mut fanned = false;
             for k in 0..n {
                 let i = (seam + k) % n;
                 let j = (i + 1) % n;
                 let hang = path.overhang.get(i).copied().unwrap_or(false);
                 let f = if hang { Feature::OverhangWall } else { path.feature };
+                let fan = !hang && path.tier.get(i).is_some_and(|&t| t >= fan_tier);
+                if fan != fanned {
+                    self.moves.push(Mv::Raw(if fan { FAN_ON } else { FAN_OFF }.into()));
+                    fanned = fan;
+                }
                 self.tier_speed = self.job.process.overhang_tiers.then(|| path.tier.get(i).copied().unwrap_or(0));
+                self.curled = path.curl.get(i).copied().unwrap_or(false);
                 let seg = path.pts[i].distance(path.pts[j]);
                 if seg >= left {
                     let t = (left / seg.max(1e-9)).min(1.0);
@@ -512,6 +535,10 @@ impl<'a> Writer<'a> {
                 self.ext_seg(path.pts[j], z + off(j), path.width, thick(off(j)), flow * path.flow_mult, f);
                 left -= seg;
             }
+            if fanned {
+                self.moves.push(Mv::Raw(FAN_OFF.into()));
+            }
+            self.curled = false;
         } else {
             let last = path.pts.len() - 1;
             let start = path.pts[0];
@@ -720,9 +747,13 @@ impl<'a> Writer<'a> {
         });
         let mut i = 0usize;
         let mut boosted: Option<f64> = None;
+        let mut overhang_fan = false;
         let mut print_tool = self.tool_before;
         while i < moves.len() {
             match &moves[i] {
+                Mv::Raw(s) if s == FAN_ON || s == FAN_OFF => {
+                    overhang_fan = s == FAN_ON;
+                }
                 Mv::Raw(s) => {
                     self.chunk.push_str(s);
                     if !s.ends_with('\n') {
@@ -819,23 +850,24 @@ impl<'a> Writer<'a> {
                     let feature = *feature;
                     if self.current_feature != Some(feature) {
                         let _ = writeln!(self.chunk, ";TYPE:{}", feature.gcode_type());
-                        // Overhangs and bridges cool hard while they print; support
-                        // interface and ironing can have their own fan speed too.
-                        let want: Option<f64> = if fan > 0.0 {
-                            match feature {
-                                Feature::Bridge | Feature::OverhangWall => Some(fil.fan_bridge as f64),
-                                Feature::SupportInterface if fil.fan_interface >= 0.0 => Some(fil.fan_interface as f64),
-                                Feature::Ironing if fil.fan_ironing >= 0.0 => Some(fil.fan_ironing as f64),
-                                _ => None,
-                            }
-                        } else {
-                            None
-                        };
-                        if want != boosted {
-                            self.chunk.push_str(&fan_cmd(want.unwrap_or(fan)));
-                            boosted = want;
-                        }
                         self.current_feature = Some(feature);
+                    }
+                    // Overhangs and bridges cool hard while they print; support
+                    // interface and ironing can have their own fan speed too.
+                    let want: Option<f64> = if fan > 0.0 {
+                        match feature {
+                            Feature::Bridge | Feature::OverhangWall => Some(fil.fan_bridge as f64),
+                            Feature::SupportInterface if fil.fan_interface >= 0.0 => Some(fil.fan_interface as f64),
+                            Feature::Ironing if fil.fan_ironing >= 0.0 => Some(fil.fan_ironing as f64),
+                            _ if overhang_fan => Some(fil.fan_bridge as f64),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    };
+                    if want != boosted {
+                        self.chunk.push_str(&fan_cmd(want.unwrap_or(fan)));
+                        boosted = want;
                     }
                     let a = self.accel_for(feature);
                     self.write_accel(a);
