@@ -347,13 +347,19 @@ pub fn list_catalog(args: &Value) -> Result<Output, String> {
     Output::data(Value::Object(out))
 }
 
-const CALIBRATIONS: [&str; 8] = [
+const CALIBRATIONS: [&str; 14] = [
     "temperature_tower",
     "flow_test",
+    "flow_test_fine",
     "retraction_test",
     "pressure_advance_tower",
+    "pressure_advance_lines",
+    "pressure_advance_pattern",
     "max_flow_tower",
     "speed_ripple_tower",
+    "input_shaper_frequency_tower",
+    "input_shaper_damping_tower",
+    "cornering_tower",
     "first_layer_test",
     "resin_exposure_test",
 ];
@@ -436,17 +442,23 @@ pub fn inspect_model(args: &Value) -> Result<Output, String> {
     }))
 }
 
-fn calibration_parts(name: &str, filament: &Filament) -> Result<crate::shapes::Calibration, String> {
+fn calibration_parts(name: &str, filament: &Filament, printer: &FdmPrinter) -> Result<crate::shapes::Calibration, String> {
     use crate::shapes::*;
     Ok(match name {
         "temperature_tower" => temperature_tower(filament),
         "flow_test" => flow_test(),
+        "flow_test_fine" => flow_test_fine(),
+        "pressure_advance_lines" => CalTest::PressureAdvanceLines.setup(printer).build(),
+        "pressure_advance_pattern" => CalTest::PressureAdvancePattern.setup(printer).build(),
+        "input_shaper_frequency_tower" => CalTest::ShaperFrequency.setup(printer).build(),
+        "input_shaper_damping_tower" => CalTest::ShaperDamping.setup(printer).build(),
+        "cornering_tower" => CalTest::Cornering.setup(printer).build(),
         "retraction_test" => retraction_test(0.5),
         "pressure_advance_tower" => pressure_advance_tower(0.1),
         "max_flow_tower" => max_volumetric_tower(5.0),
         "speed_ripple_tower" => speed_ripple_tower(60.0),
         "first_layer_test" => first_layer_test(),
-        other => return Err(format!("unknown calibration \"{other}\"; the filament ones are {}", CALIBRATIONS[..7].join(", "))),
+        other => return Err(format!("unknown calibration \"{other}\"; the filament ones are {}", CALIBRATIONS[..13].join(", "))),
     })
 }
 
@@ -490,17 +502,11 @@ pub fn slice_filament(state: &mut State, args: &Value) -> Result<Output, String>
     let mut notes: Vec<String> = Vec::new();
     let bed = (printer.bed_x, printer.bed_y);
     let (objects, calibration_note, z_changes) = if let Some(c) = text(args, "calibration") {
-        let c = calibration_parts(c, &filaments[0])?;
-        let mut list: Vec<PlateObject> = Vec::new();
-        for part in c.parts {
-            let mut o = PlateObject::new(part.name, part.mesh);
-            o.flow = part.flow;
-            o.walls = part.walls;
-            o.infill = part.infill;
-            o.drop_to_plate(0.0);
-            list.push(o);
+        let c = calibration_parts(c, &filaments[0], &printer)?;
+        let mut list = scene::calibration_objects(c.parts, c.fixed_layout, Vec2::new(bed.0, bed.1));
+        if !c.fixed_layout {
+            scene::arrange_avoiding(&mut list, Vec2::new(bed.0, bed.1), 5.0, &printer.exclude_areas);
         }
-        scene::arrange_avoiding(&mut list, Vec2::new(bed.0, bed.1), 5.0, &printer.exclude_areas);
         (list, Some(c.note), c.z_changes)
     } else {
         (make_plate(args, bed, &printer.exclude_areas, 0.0, &mut notes)?, None, Vec::new())
@@ -521,6 +527,7 @@ pub fn slice_filament(state: &mut State, args: &Value) -> Result<Output, String>
                 flow: o.flow,
                 infill: o.infill,
                 walls: o.walls,
+                pressure_advance: o.pressure_advance,
                 ..Default::default()
             })
             .collect(),

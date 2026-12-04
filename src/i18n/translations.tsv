@@ -650,3 +650,22 @@ nozzle	Düse	buse	boquilla
 No printers match.	Keine Drucker passen.	Aucune imprimante ne correspond.	Ninguna impresora coincide.
 No printer profiles were found in that folder.	In diesem Ordner wurden keine Druckerprofile gefunden.	Aucun profil d'imprimante n'a été trouvé dans ce dossier.	No se encontraron perfiles de impresora en esa carpeta.
 Choose the profiles folder of a slicer	Profilordner eines Slicers wählen	Choisir le dossier des profils d'un trancheur	Elegir la carpeta de perfiles de un laminador
+Flow test, fine	Flusstest, fein	Test de débit, fin	Prueba de flujo, fina
+Pressure advance lines…	Pressure-Advance-Linien…	Lignes d'avance de pression…	Líneas de avance de presión…
+Pressure advance pattern…	Pressure-Advance-Muster…	Motif d'avance de pression…	Patrón de avance de presión…
+Speed ripple tower…	Geschwindigkeits-Wellenturm…	Tour d'ondulations de vitesse…	Torre de ondulaciones por velocidad…
+Input shaper frequency tower…	Input-Shaper-Frequenzturm…	Tour de fréquence de l'input shaper…	Torre de frecuencia del input shaper…
+Input shaper damping tower…	Input-Shaper-Dämpfungsturm…	Tour d'amortissement de l'input shaper…	Torre de amortiguación del input shaper…
+Cornering tower…	Kurventurm…	Tour de virages…	Torre de esquinas…
+Pressure advance lines	Pressure-Advance-Linien	Lignes d'avance de pression	Líneas de avance de presión
+Pressure advance pattern	Pressure-Advance-Muster	Motif d'avance de pression	Patrón de avance de presión
+Input shaper frequency tower	Input-Shaper-Frequenzturm	Tour de fréquence de l'input shaper	Torre de frecuencia del input shaper
+Input shaper damping tower	Input-Shaper-Dämpfungsturm	Tour d'amortissement de l'input shaper	Torre de amortiguación del input shaper
+Cornering tower	Kurventurm	Tour de virages	Torre de esquinas
+Put on the plate	Auf die Platte legen	Mettre sur le plateau	Poner en la placa
+Choose the values to try. Each step of the piece prints with the next value; the note on the plate says which is which.	Wähle die Werte zum Ausprobieren. Jede Stufe des Teils druckt mit dem nächsten Wert; die Notiz zur Platte sagt, welche welche ist.	Choisissez les valeurs à essayer. Chaque palier de la pièce s'imprime avec la valeur suivante ; la note du plateau dit laquelle est laquelle.	Elige los valores que probar. Cada escalón de la pieza se imprime con el valor siguiente; la nota de la placa dice cuál es cuál.
+To	Bis	À	Hasta
+Step	Schritt	Pas	Paso
+Print speed	Druckgeschwindigkeit	Vitesse d'impression	Velocidad de impresión
+Shaper frequency	Shaper-Frequenz	Fréquence du shaper	Frecuencia del shaper
+{n} steps, at most {most}.	{n} Stufen, höchstens {most}.	{n} paliers, au plus {most}.	{n} escalones, como máximo {most}.

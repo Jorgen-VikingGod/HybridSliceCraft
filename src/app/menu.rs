@@ -24,13 +24,19 @@ const VIEWS: [(&str, f32, f32); 4] = [
 ];
 
 /// The calibration pieces for each kind of printer: command id and label.
-const FDM_CALIBRATIONS: [(&str, &str); 7] = [
+const FDM_CALIBRATIONS: [(&str, &str); 13] = [
     ("calibrate.temperature", "Temperature tower"),
     ("calibrate.flow", "Flow test"),
+    ("calibrate.flow_fine", "Flow test, fine"),
     ("calibrate.retraction", "Retraction test"),
     ("calibrate.pressure_advance", "Pressure advance tower"),
+    ("calibrate.pa_lines", "Pressure advance lines…"),
+    ("calibrate.pa_pattern", "Pressure advance pattern…"),
     ("calibrate.max_flow", "Max flow tower"),
-    ("calibrate.speed_ripple", "Speed ripple tower"),
+    ("calibrate.speed_ripple", "Speed ripple tower…"),
+    ("calibrate.shaper_frequency", "Input shaper frequency tower…"),
+    ("calibrate.shaper_damping", "Input shaper damping tower…"),
+    ("calibrate.cornering", "Cornering tower…"),
     ("calibrate.first_layer", "First layer test"),
 ];
 
@@ -272,7 +278,13 @@ impl App {
             }
             "calibrate.pressure_advance" => self.apply_calibration(shapes::pressure_advance_tower(0.1)),
             "calibrate.max_flow" => self.apply_calibration(shapes::max_volumetric_tower(5.0)),
-            "calibrate.speed_ripple" => self.apply_calibration(shapes::speed_ripple_tower(60.0)),
+            "calibrate.speed_ripple" => self.ask_calibration(shapes::CalTest::SpeedRipple),
+            "calibrate.flow_fine" => self.apply_calibration(shapes::flow_test_fine()),
+            "calibrate.pa_lines" => self.ask_calibration(shapes::CalTest::PressureAdvanceLines),
+            "calibrate.pa_pattern" => self.ask_calibration(shapes::CalTest::PressureAdvancePattern),
+            "calibrate.shaper_frequency" => self.ask_calibration(shapes::CalTest::ShaperFrequency),
+            "calibrate.shaper_damping" => self.ask_calibration(shapes::CalTest::ShaperDamping),
+            "calibrate.cornering" => self.ask_calibration(shapes::CalTest::Cornering),
             "calibrate.first_layer" => self.apply_calibration(shapes::first_layer_test()),
             "help.shortcuts" => self.show_shortcuts = true,
             "help.update" => {

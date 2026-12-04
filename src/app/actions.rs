@@ -562,20 +562,16 @@ impl App {
 
     pub fn apply_calibration(&mut self, c: crate::shapes::Calibration) {
         self.push_undo();
+        let (bx, by) = self.bed();
+        let fixed = c.fixed_layout;
         let plate = self.plate_mut();
-        plate.objects.clear();
-        for part in c.parts {
-            let mut o = PlateObject::new(part.name, part.mesh);
-            o.flow = part.flow;
-            o.walls = part.walls;
-            o.infill = part.infill;
-            o.drop_to_plate(0.0);
-            plate.objects.push(o);
-        }
+        plate.objects = crate::scene::calibration_objects(c.parts, fixed, Vec2::new(bx, by));
         plate.z_changes = c.z_changes;
         plate.note = format!("{}\n\n{}", c.name, c.note);
         self.selection.clear();
-        self.place_new_objects();
+        if !fixed {
+            self.place_new_objects();
+        }
         self.show_note = true;
         self.frame_all();
     }
@@ -768,7 +764,7 @@ impl App {
                     o.flow,
                     o.infill,
                     o.walls,
-                    o.brim,
+                    (o.brim, o.pressure_advance),
                     o.support_points.len(),
                     o.holes.len(),
                     o.cavity_id,
@@ -847,6 +843,7 @@ impl App {
                     flow: o.flow,
                     infill: o.infill,
                     walls: o.walls,
+                    pressure_advance: o.pressure_advance,
                     brim: o.brim,
                     ranges: o.ranges.clone(),
                     paint: o.paint.clone().filter(|p| p.len() == o.mesh.t.len()),

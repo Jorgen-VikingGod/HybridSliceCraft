@@ -270,6 +270,30 @@ fn apply_z_change(w: &mut Writer, change: ZChange, firmware: Firmware) {
             let _ = writeln!(w.chunk, "; calibration: {v:.0} mm/s");
             w.speed_override = Some(v as f64);
         }
+        ZChange::ShaperFrequency(f) => {
+            let _ = match firmware {
+                Firmware::Klipper => writeln!(w.chunk, "SET_INPUT_SHAPER SHAPER_FREQ_X={f:.1} SHAPER_FREQ_Y={f:.1} ; calibration step"),
+                Firmware::Marlin | Firmware::RepRap => writeln!(w.chunk, "M593 F{f:.1} ; calibration step"),
+            };
+        }
+        ZChange::ShaperDamping(d) => {
+            let _ = match firmware {
+                Firmware::Klipper => writeln!(w.chunk, "SET_INPUT_SHAPER DAMPING_RATIO_X={d:.3} DAMPING_RATIO_Y={d:.3} ; calibration step"),
+                Firmware::Marlin => writeln!(w.chunk, "M593 D{d:.3} ; calibration step"),
+                Firmware::RepRap => writeln!(w.chunk, "M593 S{d:.3} ; calibration step"),
+            };
+        }
+        ZChange::Cornering(v) => {
+            let _ = match firmware {
+                Firmware::Klipper => writeln!(w.chunk, "SET_VELOCITY_LIMIT SQUARE_CORNER_VELOCITY={v:.1} ; calibration step"),
+                Firmware::Marlin => {
+                    // Jerk for printers that use it; junction deviation, its counterpart, for those that don't.
+                    let accel = w.job.printer.max_accel.max(100.0);
+                    writeln!(w.chunk, "M205 X{v:.1} Y{v:.1} J{:.3} ; calibration step", 0.4 * v * v / accel)
+                }
+                Firmware::RepRap => writeln!(w.chunk, "M566 X{:.0} Y{:.0} ; calibration step, mm/min", v * 60.0, v * 60.0),
+            };
+        }
     }
 }
 
@@ -296,6 +320,7 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
         fan_override: None,
         volumetric_override: None,
         speed_override: None,
+        object_pa: None,
         last_fan: -1.0,
         last_accel: -1.0,
         feed: -1.0,
@@ -565,14 +590,28 @@ pub fn write(job: &FdmJob, plan: &Plan, progress: &Progress) -> Result<FdmResult
                     if spiral_active {
                         w.emit_spiral(island, z, h, flow, first_spiral);
                     } else {
+                        // Text that belongs among this object's moves goes into the move list,
+                        // which becomes text only when the layer is finished.
                         let labelled = printer.label_objects;
+                        let mut before = String::new();
                         if labelled {
-                            object_marker(&mut w.chunk, printer.firmware, oi, &job.objects[oi].name, true);
+                            object_marker(&mut before, printer.firmware, oi, &job.objects[oi].name, true);
                         }
                         let obj = &job.objects[oi];
+                        if let Some(k) = obj.pressure_advance {
+                            if w.object_pa != Some(k) {
+                                pressure_advance_line(&mut before, printer.firmware, k);
+                                w.object_pa = Some(k);
+                            }
+                        }
+                        if !before.is_empty() {
+                            w.moves.push(Mv::Raw(before));
+                        }
                         w.emit_island(island, z, h, flow, &|f| obj.tool_for(f, last_tool) == *tool);
                         if labelled {
-                            object_marker(&mut w.chunk, printer.firmware, oi, &job.objects[oi].name, false);
+                            let mut after = String::new();
+                            object_marker(&mut after, printer.firmware, oi, &job.objects[oi].name, false);
+                            w.moves.push(Mv::Raw(after));
                         }
                     }
                 }

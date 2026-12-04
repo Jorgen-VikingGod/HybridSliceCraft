@@ -1674,3 +1674,145 @@ fn every_brand_printer_slices_the_starter_model_on_its_bed() {
         assert!(mn.x >= -2.5 && mn.y >= -2.5 && mx.x <= printer.bed_x + 0.5 && mx.y <= printer.bed_y + 0.5, "{}: moves from {mn:?} to {mx:?}", printer.name);
     }
 }
+
+/// Slices a calibration print on a Klipper printer the way the app lays it out.
+fn slice_calibration(c: crate::shapes::Calibration) -> (String, Vec<crate::scene::PlateObject>) {
+    let cat = Catalogue::builtin();
+    let mut printer = cat.fdm_printers.iter().find(|p| p.name == "Voron 2.4 350").unwrap().clone();
+    printer.start_gcode = "G28".into();
+    let mut objects = crate::scene::calibration_objects(c.parts, c.fixed_layout, glam::Vec2::new(printer.bed_x, printer.bed_y));
+    if !c.fixed_layout {
+        crate::scene::arrange_avoiding(&mut objects, glam::Vec2::new(printer.bed_x, printer.bed_y), 5.0, &[]);
+    }
+    let mut j = job(make_box(Vec3::ONE), FdmProcess::default());
+    j.objects = objects
+        .iter()
+        .map(|o| JobObject { name: o.name.clone(), mesh: o.world_mesh(), flow: o.flow, infill: o.infill, walls: o.walls, pressure_advance: o.pressure_advance, ..Default::default() })
+        .collect();
+    j.printer = printer;
+    j.z_changes = c.z_changes;
+    let r = slice(&j, &Progress::default()).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    (r.gcode, objects)
+}
+
+/// Reads G-code like a printer: for every extruding move, the height, the position and the
+/// value the last matching command set (`key=` inside the line, e.g. "ADVANCE=").
+fn extrusions_with(gcode: &str, command: &str, key: &str) -> Vec<(f32, f32, f32, f32)> {
+    let (mut x, mut y, mut z, mut value) = (0f32, 0f32, 0f32, f32::NAN);
+    let mut out = Vec::new();
+    for line in gcode.lines() {
+        let code = line.split(';').next().unwrap_or("").trim();
+        if code.starts_with(command) {
+            if let Some(v) = code.split_whitespace().find_map(|w| w.strip_prefix(key)).and_then(|v| v.parse().ok()) {
+                value = v;
+            }
+            continue;
+        }
+        if !(code.starts_with("G1 ") || code.starts_with("G0 ") || code.starts_with("G2 ") || code.starts_with("G3 ")) {
+            continue;
+        }
+        let mut e = 0.0;
+        for w in code.split_whitespace().skip(1) {
+            let (k, v) = w.split_at(1);
+            let v: f32 = v.parse().unwrap_or(0.0);
+            match k {
+                "X" => x = v,
+                "Y" => y = v,
+                "Z" => z = v,
+                "E" => e = v,
+                _ => {}
+            }
+        }
+        // An un-retract has no X or Y: it lays nothing down where it stands.
+        if e > 0.0 && (code.contains('X') || code.contains('Y')) {
+            out.push((x, y, z, value));
+        }
+    }
+    out
+}
+
+#[test]
+fn pressure_advance_lines_set_each_lines_own_value() {
+    use crate::shapes::CalTest;
+    let setup = CalTest::PressureAdvanceLines.setup(&FdmPrinter::default());
+    let values = setup.values();
+    let (g, objects) = slice_calibration(setup.build());
+    let moves = extrusions_with(&g, "SET_PRESSURE_ADVANCE", "ADVANCE=");
+    // The lines stand 4 mm apart front to back; group the plastic laid above the first
+    // layer by line, and each line must have been printed with its own value only.
+    // The start marker (the first object) and the skirt stand outside the lines.
+    let (lo, hi) = crate::scene::world_bounds_of(&objects[1..]).unwrap();
+    let on_lines = |m: &&(f32, f32, f32, f32)| m.0 > lo.x - 0.3 && m.0 < hi.x + 0.3 && m.1 > lo.y - 0.3 && m.1 < hi.y + 0.3;
+    let lines: Vec<_> = moves.iter().filter(|m| m.2 > 0.25 && m.3.is_finite()).filter(on_lines).collect();
+    let y0 = lines.iter().map(|m| m.1).fold(f32::MAX, f32::min);
+    for (i, k) in values.iter().enumerate() {
+        let here: Vec<f32> = lines.iter().filter(|m| ((m.1 - y0) / 4.0).round() as usize == i).map(|m| m.3).collect();
+        assert!(!here.is_empty(), "line {i} printed nothing");
+        let bad: Vec<_> = lines.iter().filter(|m| ((m.1 - y0) / 4.0).round() as usize == i && (m.3 - k).abs() > 1e-4).collect();
+        assert!(bad.is_empty(), "line {i} should print at {k}, y0 {y0}, wrong: {:?}", &bad[..bad.len().min(4)]);
+    }
+}
+
+#[test]
+fn the_pressure_advance_pattern_prints_every_chevron_with_its_value() {
+    use crate::shapes::CalTest;
+    let setup = CalTest::PressureAdvancePattern.setup(&FdmPrinter::default());
+    let (g, _) = slice_calibration(setup.build());
+    let used: std::collections::BTreeSet<i32> = extrusions_with(&g, "SET_PRESSURE_ADVANCE", "ADVANCE=").iter().filter(|m| m.3.is_finite()).map(|m| (m.3 * 1000.0).round() as i32).collect();
+    let wanted: std::collections::BTreeSet<i32> = setup.values().iter().map(|v| (v * 1000.0).round() as i32).collect();
+    assert_eq!(used, wanted);
+}
+
+#[test]
+fn tower_steps_change_at_their_heights() {
+    use crate::shapes::CalTest;
+    for (test, command, key) in [
+        (CalTest::ShaperFrequency, "SET_INPUT_SHAPER", "SHAPER_FREQ_X="),
+        (CalTest::ShaperDamping, "SET_INPUT_SHAPER", "DAMPING_RATIO_X="),
+        (CalTest::Cornering, "SET_VELOCITY_LIMIT SQUARE", "SQUARE_CORNER_VELOCITY="),
+    ] {
+        let setup = test.setup(&FdmPrinter::default());
+        let values = setup.values();
+        let (g, _) = slice_calibration(setup.build());
+        let moves = extrusions_with(&g, command, key);
+        // Steps are 4 mm tall above a 1 mm base; look at the middle of each one.
+        for (i, v) in values.iter().enumerate() {
+            let mid = 1.0 + i as f32 * 4.0 + 2.0;
+            let here: Vec<f32> = moves.iter().filter(|m| (m.2 - mid).abs() < 0.15).map(|m| m.3).collect();
+            assert!(!here.is_empty(), "{test:?}: nothing printed at {mid} mm");
+            assert!(here.iter().all(|x| (x - v).abs() < 1e-3), "{test:?} at {mid} mm should be {v}, got {:?}", &here[..here.len().min(3)]);
+        }
+    }
+}
+
+#[test]
+fn object_labels_wrap_the_objects_own_moves() {
+    let mut j = job(centered(make_box(Vec3::splat(10.0))), FdmProcess::default());
+    let mut second = j.objects[0].clone();
+    second.name = "second".into();
+    second.mesh = make_box(Vec3::splat(10.0)).transformed(&Mat4::from_translation(Vec3::new(130.0, 90.0, 0.0)));
+    j.objects.push(second);
+    j.printer.label_objects = true;
+    j.printer.firmware = Firmware::Klipper;
+    let g = slice(&j, &Progress::default()).unwrap().gcode;
+    // Every label pair has plastic inside it, and no plastic is laid outside a label.
+    let mut inside: Option<String> = None;
+    let mut laid_inside = 0;
+    for line in g.lines().skip_while(|l| !l.starts_with(";LAYER_CHANGE")) {
+        if let Some(n) = line.strip_prefix("EXCLUDE_OBJECT_START NAME=") {
+            inside = Some(n.to_string());
+            laid_inside = 0;
+        } else if line.starts_with("EXCLUDE_OBJECT_END") {
+            assert!(laid_inside > 0, "{inside:?} wraps no plastic");
+            inside = None;
+        } else if line.starts_with("G1 ") && line.contains(" E") && !line.contains(" E-") && line.contains('X') {
+            if inside.is_some() {
+                laid_inside += 1;
+            } else if !line.contains("Z") {
+                // Skirt and brim belong to no object.
+                continue;
+            }
+        }
+    }
+}

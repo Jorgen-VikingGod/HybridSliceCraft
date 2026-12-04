@@ -33,6 +33,7 @@ struct SavedObject {
     flow: f32,
     infill: Option<f32>,
     walls: Option<u32>,
+    pressure_advance: Option<f32>,
     #[serde(default)]
     brim: Option<f32>,
     #[serde(default)]
@@ -120,6 +121,7 @@ fn write_project(file: &mut std::fs::File, plates: &[Plate], s: &ProjectSettings
                 flow: o.flow,
                 infill: o.infill,
                 walls: o.walls,
+                pressure_advance: o.pressure_advance,
                 brim: o.brim,
                 ranges: o.ranges.clone(),
                 visible: o.visible,
@@ -204,6 +206,7 @@ pub fn load(path: &Path) -> Result<(Vec<Plate>, ProjectSettings), String> {
             o.flow = s.flow;
             o.infill = s.infill;
             o.walls = s.walls;
+            o.pressure_advance = s.pressure_advance;
             o.brim = s.brim;
             o.ranges = s.ranges;
             o.visible = s.visible;

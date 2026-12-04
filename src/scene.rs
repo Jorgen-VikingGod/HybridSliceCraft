@@ -69,6 +69,8 @@ pub struct PlateObject {
     pub flow: f32,
     pub infill: Option<f32>,
     pub walls: Option<u32>,
+    /// Pressure advance for this model alone; set by calibration prints.
+    pub pressure_advance: Option<f32>,
     /// This model's own brim width in mm, 0 for none; `None` follows the print settings.
     pub brim: Option<f32>,
     /// Settings that change between two heights of this model.
@@ -120,6 +122,7 @@ impl PlateObject {
             flow: 1.0,
             infill: None,
             walls: None,
+            pressure_advance: None,
             brim: None,
             ranges: Vec::new(),
             paint: None,
@@ -350,6 +353,36 @@ pub struct Plate {
     /// Pauses, filament changes and G-code the user added at layers.
     pub layer_actions: Vec<crate::fdm::LayerAction>,
     pub note: String,
+}
+
+/// Plate objects for the parts of a calibration print, standing on the plate. With a fixed
+/// layout each part keeps its place in the group and the group sits in the middle of the bed.
+pub fn calibration_objects(parts: Vec<crate::shapes::CalPart>, fixed_layout: bool, bed: Vec2) -> Vec<PlateObject> {
+    let mut list: Vec<PlateObject> = parts
+        .into_iter()
+        .map(|part| {
+            let mut o = PlateObject::new(part.name, part.mesh);
+            o.flow = part.flow;
+            o.walls = part.walls;
+            o.infill = part.infill;
+            o.pressure_advance = part.pressure_advance;
+            if fixed_layout {
+                o.pos = o.pivot;
+            }
+            o.drop_to_plate(0.0);
+            o
+        })
+        .collect();
+    if fixed_layout {
+        if let Some((lo, hi)) = world_bounds_of(&list) {
+            let shift = bed * 0.5 - Vec2::new(lo.x + hi.x, lo.y + hi.y) * 0.5;
+            for o in &mut list {
+                o.pos.x += shift.x;
+                o.pos.y += shift.y;
+            }
+        }
+    }
+    list
 }
 
 pub fn world_bounds_of(objects: &[PlateObject]) -> Option<(Vec3, Vec3)> {
