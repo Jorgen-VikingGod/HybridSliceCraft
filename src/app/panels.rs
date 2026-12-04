@@ -918,7 +918,7 @@ impl App {
         if ui.add_enabled(self.job.is_none(), egui::Button::new(crate::i18n::tr("Save print"))).clicked() {
             self.export_print(&ctx);
         }
-        if matches!(self.resin_format, ResinFormat::Ctb | ResinFormat::Goo | ResinFormat::Anycubic) {
+        if matches!(self.resin_format, ResinFormat::Ctb | ResinFormat::Goo | ResinFormat::Anycubic | ResinFormat::NanoDlp) {
             ui.label(RichText::new(crate::i18n::tr("This format hasn't been tried on a real printer yet. Check the file on your printer before a long print.")).small().color(ui_yellow()));
         }
     }

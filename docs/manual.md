@@ -592,7 +592,7 @@ The **cut view** slices the model open so you can look at supports, walls and th
 
 ## Saving the print
 
-**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB (unencrypted) or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
+**Save print** (Ctrl+E) writes SL1, a PNG layer stack (zip), CTB (unencrypted) or the Anycubic type for your printer, including the newer zip-based files of the Photon Mono M7, M7 Pro, M7 Max, Mono 4 Ultra, P1 and P1 Max (`.pm7`, `.pwsz`, `.pm7m`, `.pm4u`, `.pp1`, `.pp1m`). It also writes **NanoDLP** plates (`.nanodlp`): the numbered layer pictures with their areas, for printers run by NanoDLP. A NanoDLP plate carries no exposure or movement settings; NanoDLP prints it with the resin profile chosen on the printer. A note tells you when a format hasn't been tried on a real printer; check the file in a slicer such as UVtools and print a small test first.
 
 ---
 
@@ -620,7 +620,7 @@ For Claude Code: `claude mcp add hybridslicecraft -- hybridslicecraft --mcp`. If
 | `describe_settings` | Lists every setting of a group (print profile, printer, filament, resin profile, resin printer, resin material) with its default and the allowed values of choice settings. |
 | `inspect_model` | Reads a model file: size, volume, triangles, and whether it is solid and watertight. |
 | `slice_filament` | Slices models (or a calibration model) for a filament printer and writes the G-code. Returns print time, filament use, cost, warnings and a `slice_id`. |
-| `slice_resin` | Slices models for a resin printer and writes SL1, PNG zip, CTB, GOO or an Anycubic file. Can add supports, hollow the model and add drain holes. Returns time, resin use, floating parts and trapped resin. |
+| `slice_resin` | Slices models for a resin printer and writes SL1, PNG zip, CTB, GOO, NanoDLP or an Anycubic file. Can add supports, hollow the model and add drain holes. Returns time, resin use, floating parts and trapped resin. |
 | `render_layer` | A picture of one layer of a slice: filament layers from above with the line types coloured, resin layers as the exposure picture. |
 
 The manual you are reading is also offered to the agent as the resource `hybridslicecraft://manual`.
