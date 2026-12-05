@@ -12,6 +12,7 @@ One native program written in Rust that draws on the graphics card.
 <img src="https://img.shields.io/badge/languages-en%20%7C%20de%20%7C%20fr%20%7C%20es-3d7a3d" alt="English, German, French, Spanish">
 <img src="https://img.shields.io/badge/MCP-for%20AI%20agents-555" alt="MCP server for AI agents">
 <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-b5592f" alt="MIT or Apache-2.0 license"></a>
+<a href="https://buymeacoffee.com/jorgenvikinggod"><img src="https://img.shields.io/badge/buy%20me%20a-beer%20or%20coffee-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy me a beer or a coffee"></a>
 </p>
 
 <p align="center">
@@ -352,6 +353,15 @@ Bug reports, ideas and pull requests are welcome in the
   from other slicers.
 
 [AGENTS.md](AGENTS.md) describes the code's conventions in detail.
+
+## Support
+
+HybridSliceCraft is free and made in spare time. If it saves you a print or two and you'd like to give
+something back, you can [buy me a beer or a coffee](https://buymeacoffee.com/jorgenvikinggod).
+
+**Thanks for your support!** Every beer, coffee, bug report and idea helps to keep the project going.
+
+<a href="https://buymeacoffee.com/jorgenvikinggod"><img src="https://img.shields.io/badge/Buy%20me%20a%20beer%20or%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a beer or a coffee"></a>
 
 ## License
 
