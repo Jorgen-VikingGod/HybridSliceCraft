@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.27.0" date="2026-12-05">
+      <description>
+        <p>Automatic resin supports now cover the undersides, ring the lowest points, share pillars and grow with large models; rafts can drain and models lift themselves. Filament printing gains variable-width walls, organic tree supports, modifier parts, more infill, fuzzy skin, overhang, bridge, shell and flow settings, and less waste with several filaments. There are many more printers, resin presets and file formats, sending to more printers over the network, and tools to join and cut models and put text or drawings on them. Automatic resin supports, the object labels of Klipper printers and some Elegoo and Anycubic files change; other printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.27.0</url>
+    </release>
     <release version="0.26.0" date="2026-12-03">
       <description>
         <p>The menus, the Filament and Resin switch and Slice sit in the window's title bar, so the plate gets a row more room. Every dialog moves when its title is dragged, closes with a small button or Escape, and keeps its buttons at the bottom while only the middle scrolls. In a narrow window the top row makes room instead of covering the switches. Printer instructions are unchanged.</p>
