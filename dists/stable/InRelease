@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Sat, 05 Dec 2026 10:53:42 +0000
+Label: HybridSliceCraft
+Origin: HybridSliceCraft
+Suite: stable
+MD5Sum:
+ 98d4e1c864fa95b1240227e7f270bcd2              156 Release
+ c3de54f1658e5b9f778b5fe3d7537171             3570 main/binary-amd64/Packages
+ 6f07280097cd162c3443b6225fe28fa8             1311 main/binary-amd64/Packages.gz
+SHA1:
+ 761c560cdb07285820032a689b8c0e8114acd3e9              156 Release
+ 9ff5f906efdb34e636eecdf8f2469f43eda17b6b             3570 main/binary-amd64/Packages
+ 668c45ada24258e3d93e646be28e7ea0bc6d7d4b             1311 main/binary-amd64/Packages.gz
+SHA256:
+ f214476a2d0197f251b3ca12c6f17d952be6d0478e7346aabf2d2c5b35d5808c              156 Release
+ cf36aa678b536a8f4a391b88b583cbc62b6d1887aa5169c675c1319fc8bfb3ed             3570 main/binary-amd64/Packages
+ d2ac33675e89af8ae43e55dba9af01f8f7143120ef1537e3515b6277ed8833ef             1311 main/binary-amd64/Packages.gz
+SHA512:
+ 55252b65cb104fb161272994e28d1c7c9842e08954f26eb1c7f844b5997e126c42eb05d235b93cfc85b0ff310c4aad78990dbd030309738cfec988ae253efd85              156 Release
+ 39fd637dc743cffa140932f4677a513b10f6fdfef6bf43cb07efda805d307303bd67ad7e4aa74ffb0be735ad1b8dd5bf1decbac6b5f237282d06bfa604280762             3570 main/binary-amd64/Packages
+ 7ea5117f7a21b091916858bae749dc2d4cd3159d1f0d71dd25aa2b46e6353d5ef34aeff0940c8d15aba471e252e8e21c87588b4fa15d826e6aceee47bd2b111f             1311 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEQMC6jGHgk4uzzOD8Hybws6dxEZ8FAmsT7TYACgkQHybws6dx
+EZ/kpRAApEe+saQ2fU1yXMElww2hZSaiyIS1ElXgfjldGUo6JcQDWJLVdYHfrAYW
+BONRLApTQYx1WYoUbq7nrqi+0fzhzVmJQ2OcIgQHmhYezqr3M7+x2G6ItW9WPEFu
+nYuByXdxvkwY33DwpMYb6iE/j3JGPagoH3MdxvdIy/MUgmsohSH945XgETrqw1iw
+XeCyfV0zvLY7tFtq4xheUnm6VfiRkVUV724ke+qnA/K+z1ZvbQTUoQiVJdLvXipH
+eY9WhZVLOcnLchu099/upYKHXF9nOmw+tFJJ0CuO61+IAZcbUZuPqMGzeZSkCc2C
+1hvJWH6hqV3IO7UqTvebwVZoTz24PlHBEPzW/jKzsQpKwBELGDqNUq3NKxjTazfA
+CHqVnxtqI2orXK+9uZDGh5/96idfkRQewPwehOMB5qbOyUabArfvWrTxcB8dc4Vn
+kfOdGNheBQDEVNw084f+6yh+RwN38NyjutLhJs8f0PNx6MuNtTmykqu7VIDagX95
+TI6ov/VHyen/D6rYPYo/Oze8RfqucZKYJ0Js0+upB32mn6LUGJx350i/ThmR4zds
+TTxFM9OFe6XBw1wu2eFJKe3JltZuMxBSnY2aGYkTAGBBTCCDiNg9OUamKVSc6lzE
+RYqBE0kEML0pzd4/J3fZxYguUXqmeRQLzyBJJ2o7TUrz6h+jnw0=
+=uvOQ
+-----END PGP SIGNATURE-----

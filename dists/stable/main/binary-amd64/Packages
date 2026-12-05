@@ -1,0 +1,85 @@
+Package: hybrid-slice-craft
+Architecture: amd64
+Version: 0.24.0
+Priority: optional
+Maintainer: Jürgen Könnemann
+Installed-Size: 55829
+Depends: libxkbcommon0, libwayland-client0, libvulkan1 | libgl1
+Filename: pool/main/hybridslicecraft_0.24.0_amd64.deb
+Size: 19727702
+MD5sum: 46eddd78654ac0a4e00d8a300b0044ae
+SHA1: d6490e2637b7a77176af138ffcd6626144016ab4
+SHA256: 9b6928bba2c39d11a3c80a55905aa9fc09f52eaea66d422c323bec9fe33c0888
+SHA512: c9af2813fa59aecffddd2cb3ff7ded6256ee89796f563edae200cde272b93d01c163b2e328c80ce0b71e7f6071764466afffdd681bf4fe410ca6f3b296e39350
+Homepage: https://github.com/Jorgen-VikingGod/HybridSliceCraft
+Description: Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers
+ (none)
+
+Package: hybrid-slice-craft
+Architecture: amd64
+Version: 0.25.1
+Priority: optional
+Maintainer: Jürgen Könnemann
+Installed-Size: 55854
+Depends: libxkbcommon0, libwayland-client0, libvulkan1 | libgl1
+Filename: pool/main/hybridslicecraft_0.25.1_amd64.deb
+Size: 19741288
+MD5sum: 1d5c0e1d28412cff1a437da2aeb45c16
+SHA1: 6cd5e81876993f47996768d2cdc76c10faf46c58
+SHA256: 4ea956971cdb394eb1483640694059b2edcbcfc19f93138a2132dd4f539fb74e
+SHA512: a8992708676f4928ea8ae269fd622f98fe8b6b96c753b028e7586ae8864d41906874be73844b3f64ce99f3ddada5f520dd90ad719f501cb5cd2289a1ca8a5f81
+Homepage: https://github.com/Jorgen-VikingGod/HybridSliceCraft
+Description: Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers
+ (none)
+
+Package: hybrid-slice-craft
+Architecture: amd64
+Version: 0.26.0
+Priority: optional
+Maintainer: Jürgen Könnemann
+Installed-Size: 57357
+Depends: libxkbcommon0, libwayland-client0, libvulkan1 | libgl1
+Filename: pool/main/hybridslicecraft_0.26.0_amd64.deb
+Size: 20365214
+MD5sum: fe0bb7931d66d529aad3893b90e991de
+SHA1: 7987af05ab196ccd0bcd39f2c4f191f25a8f910a
+SHA256: 3ceff9b299ad60de66b77a7fc14e5c0e2fbde05ee99539c1241cdc58f311e93b
+SHA512: 06b136ddef755eaa3b2f9286da9a0c6febe566ed515462b72632009bef4e1fe03733b04e54d05b31837545dc167d46b1a4f1d585d08464e334d2464c0d75bc6d
+Homepage: https://github.com/Jorgen-VikingGod/HybridSliceCraft
+Description: Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers
+ (none)
+
+Package: hybrid-slice-craft
+Architecture: amd64
+Version: 0.27.0
+Priority: optional
+Maintainer: Jürgen Könnemann
+Installed-Size: 62894
+Depends: libxkbcommon0, libwayland-client0, libvulkan1 | libgl1
+Filename: pool/main/hybridslicecraft_0.27.0_amd64.deb
+Size: 22431174
+MD5sum: ec08e32b1ace0ee4c7f53baa67030b6d
+SHA1: e01523d61369fd21b622443a2c45bc0bbb78eaa4
+SHA256: ba46c585c5bebfca5feaf792f7abac9c241ba01131add8e40635d7f237b74f67
+SHA512: c8fc495120189360978573bd3a760ceb71b19e570cf43021221818e28884672ecf79171d3d3f16c2b0c7a9242bf26ee491d53dbac75912839ac506c1a0182725
+Homepage: https://github.com/Jorgen-VikingGod/HybridSliceCraft
+Description: Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers
+ (none)
+
+Package: hybrid-slice-craft
+Architecture: amd64
+Version: 0.27.1
+Priority: optional
+Maintainer: Jürgen Könnemann
+Installed-Size: 62896
+Depends: libxkbcommon0, libwayland-client0, libvulkan1 | libgl1
+Filename: pool/main/hybridslicecraft_0.27.1_amd64.deb
+Size: 22434064
+MD5sum: b82d7bd1f6d4c2ec4492b395d87a88b3
+SHA1: 582fa682943de49a76d1f8c199108ffd558f9ce9
+SHA256: 3b256af95cdc8dae841415d18aafe814b3bef51779efd8c06820e89d9d8c9fb5
+SHA512: dd3ed37ec604923653ba1eb191e457fe7457962abc63400619ebe3c191845477e14cf8e30079b4870098195c976cc387f04266ddf3168247df8ac1bb2d752b8f
+Homepage: https://github.com/Jorgen-VikingGod/HybridSliceCraft
+Description: Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers
+ (none)
+
