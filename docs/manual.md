@@ -681,6 +681,8 @@ You can change the keys in **Help → Keyboard shortcuts**. Each command has a r
 
 **F10** or **Alt** goes to the menu bar; **Alt** and a letter opens that menu. Right-click a model or the plate for a menu of what you can do with it, and right-click a card's title to fold or move the card.
 
+**Finding a command.** The **Help** menu starts with a search field. Type a few letters, and up to 15 commands from any menu show below it, each with the menu it is in. Click one, or pick it with the arrow keys and Enter, to run it.
+
 **Updates.** **Help → Check for updates…** looks for a newer release, and installs it where the program can (AppImage, Windows, macOS). It also looks once at start, quietly; the dialog has a switch to turn that off.
 
 # Command line
