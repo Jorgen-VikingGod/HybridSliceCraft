@@ -210,15 +210,17 @@ enum CardAction {
 
 impl App {
     /// Both side panels. The right one leads with print results in preview.
+    /// The narrowest widths are the ones at which every card's widest row
+    /// still fits, so no card pushes out wider than the others.
     pub fn dock_panels(&mut self, ui: &mut egui::Ui) {
         egui::Panel::left("dock_left")
-            .default_size(318.0)
-            .size_range(260.0..=480.0)
+            .default_size(360.0)
+            .size_range(360.0..=520.0)
             .frame(egui::Frame::new().fill(ui_panel()).inner_margin(egui::Margin::same(8)))
             .show(ui, |ui| self.dock_side(ui, true));
         egui::Panel::right("dock_right")
-            .default_size(318.0)
-            .size_range(240.0..=480.0)
+            .default_size(330.0)
+            .size_range(320.0..=520.0)
             .frame(egui::Frame::new().fill(ui_panel()).inner_margin(egui::Margin::same(8)))
             .show(ui, |ui| self.dock_side(ui, false));
         self.editor_windows(ui);
