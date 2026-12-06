@@ -72,6 +72,7 @@ impl App {
     /// The menus as they are now, before craft-menu lays them out.
     pub(super) fn menu_bar(&self, fullscreen: bool) -> MenuBar {
         let selected = !self.selection.is_empty();
+        let has_result = if self.resin() { self.resin_result.is_some() } else { self.fdm_result.is_some() };
         let mut file = vec![
             item("file.new", "New project").into(),
             self.keyed(Command::AddModels, "Add models…").into(),
@@ -104,9 +105,27 @@ impl App {
             self.keyed(Command::ArrangeSelection, "Arrange the selection").enabled(selected).into(),
             self.keyed(Command::Arrange, "Arrange the plate").into(),
             item("edit.clear", "Clear the plate").into(),
+            Node::Separator,
+            // The same as the Slice plate and Save G-code buttons at the top, so the Help search finds them too.
+            self.keyed(Command::Slice, "Slice plate").enabled(self.job.is_none()).into(),
+            // Its own id: the File menu already holds the keyed Save print command, and an id is only allowed once.
+            item("edit.save_print", if self.resin() { "Save print…" } else { "Save G-code…" }).enabled(self.job.is_none() && has_result).into(),
+            Node::Separator,
+            // The same dialogs as the Edit buttons beside the printer and the material.
+            item("edit.printer", "Edit printer…").into(),
+            item("edit.material", if self.resin() { "Edit resin…" } else { "Edit filament…" }).into(),
         ];
 
-        let mut view: Vec<Node> = vec![self.keyed(Command::HomeView, "Home view").into()];
+        // The same as the Filament and Resin switch and the Prepare and Preview switch at the top.
+        let mut view: Vec<Node> = [(Mode::Filament, "Filament"), (Mode::Resin, "Resin")]
+            .iter()
+            .enumerate()
+            .map(|(k, (mode, name))| with("view.mode", k, name).radio(self.mode == *mode).into())
+            .collect();
+        view.push(Node::Separator);
+        view.extend([(Stage::Prepare, "Prepare"), (Stage::Preview, "Preview")].iter().enumerate().map(|(k, (stage, name))| Node::from(with("view.stage", k, name).radio(self.stage == *stage))));
+        view.push(Node::Separator);
+        view.push(self.keyed(Command::HomeView, "Home view").into());
         view.extend(VIEWS.iter().enumerate().map(|(k, (name, ..))| with("view.from", k, name).into()));
         view.push(Node::Separator);
         view.push(item("view.overhangs", "Highlight overhangs").check(self.show_overhang).into());
@@ -156,7 +175,9 @@ impl App {
         ])
     }
 
-    /// Draw the menu bar in the current row. It gets the room its titles took last frame, so the
+    /// Draw the menu bar in the current row. The Help menu starts with a search field that finds
+    /// any command of the bar (at most 15 found, above the menu's own entries).
+    /// It gets the room its titles took last frame, so the
     /// mode switches follow right after it; what is chosen comes back through the runtime.
     pub(super) fn menu_bar_ui(&mut self, ui: &mut egui::Ui) {
         let id = egui::Id::NULL.with("menu_bar_width");
@@ -164,7 +185,7 @@ impl App {
         let height = ui.available_height();
         let keyboard = self.capturing.is_none();
         let shown = ui
-            .allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), |ui| MenuBarUi::new(&self.craft.bar).keyboard(keyboard).show(ui))
+            .allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), |ui| MenuBarUi::new(&self.craft.bar).help_search(true).keyboard(keyboard).show(ui))
             .inner;
         let titles = shown.titles.width();
         if titles.is_finite() && titles > 0.0 && (titles - width).abs() > 0.5 {
@@ -233,6 +254,16 @@ impl App {
             "model.split" => self.split_selected(ctx),
             "edit.mirror" => self.mirror_selected(n.min(2)),
             "edit.clear" => self.clear_plate(),
+            "edit.save_print" => self.export_print(ctx),
+            "edit.printer" => self.show_printer = true,
+            "edit.material" => self.show_material = true,
+            "view.mode" => {
+                let mode = if n == 0 { Mode::Filament } else { Mode::Resin };
+                if mode != self.mode {
+                    self.set_mode(mode);
+                }
+            }
+            "view.stage" => self.stage = if n == 0 { Stage::Prepare } else { Stage::Preview },
             "view.from" => {
                 if let Some((_, yaw, pitch)) = VIEWS.get(n) {
                     self.camera.yaw = *yaw;

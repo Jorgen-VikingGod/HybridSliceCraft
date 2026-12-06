@@ -78,6 +78,9 @@ Duplicate	Duplizieren	Dupliquer	Duplicar
 Duplicate  (Ctrl+D)	Duplizieren  (Ctrl+D)	Dupliquer  (Ctrl+D)	Duplicar  (Ctrl+D)
 Edge smoothing	Kantenglättung	Lissage des bords	Suavizado de bordes
 Edit	Bearbeiten	Édition	Editar
+Edit filament…	Filament bearbeiten…	Modifier le filament…	Editar filamento…
+Edit printer…	Drucker bearbeiten…	Modifier l'imprimante…	Editar impresora…
+Edit resin…	Harz bearbeiten…	Modifier la résine…	Editar resina…
 Elephant foot fix	Elefantenfuß-Korrektur	Correction du pied d'éléphant	Corrección de pata de elefante
 End script	Endskript	Script de fin	Script final
 Exposure	Belichtung	Exposition	Exposición
@@ -208,6 +211,7 @@ SUPPORTS	STÜTZEN	SUPPORTS	SOPORTES
 SURFACE	OBERFLÄCHE	SURFACE	SUPERFICIE
 Save	Speichern	Enregistrer	Guardar
 Save G-code	G-Code speichern	Enregistrer le G-code	Guardar G-code
+Save G-code…	G-Code speichern…	Enregistrer le G-code…	Guardar G-code…
 Save plate as STL…	Platte als STL speichern…	Enregistrer le plateau en STL…	Guardar la placa como STL…
 Save print	Druck speichern	Enregistrer l'impression	Guardar impresión
 Save print…  (Ctrl+E)	Druck speichern…  (Ctrl+E)	Enregistrer l'impression…  (Ctrl+E)	Guardar impresión…  (Ctrl+E)
