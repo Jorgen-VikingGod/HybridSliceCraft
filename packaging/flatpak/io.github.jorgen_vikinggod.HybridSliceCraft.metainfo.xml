@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.28.0" date="2026-12-06">
+      <description>
+        <p>The Help menu has a search field that finds any menu command. Slice plate, Save G-code, Edit printer, Edit filament or resin, and the Filament/Resin and Prepare/Preview switches now have menu entries too. The side panels are wide enough for every card, and the shared libraries are updated. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.28.0</url>
+    </release>
     <release version="0.27.1" date="2026-12-05">
       <description>
         <p>The manual says that Elegoo's Neptune 3 Pro, Plus and Max and Neptune 4 screens show no plate picture yet, as they read only Elegoo's own picture form. The manual's pictures are new. Printer instructions are unchanged.</p>
