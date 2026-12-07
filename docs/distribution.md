@@ -26,6 +26,18 @@ changed with the rename. A WiX fragment in `Cargo.toml`
 (`[package.metadata.packager.wix]`) lets the `.msi` find and remove an installed HybridSliceCraft,
 so the two don't sit side by side.
 
+## Release builds and their cache
+
+`release.yml` builds the installers on three machines: Windows, Linux, and one Mac that builds
+both the Apple-silicon and the Intel `.dmg` (one Mac to wait for instead of two). The tests run
+once, on Linux. cargo-packager is downloaded ready-made (`taiki-e/install-action`).
+
+A GitHub cache can only be read from its own branch or tag and from `main`, so a release (a
+tag) can't read what the previous release saved. `cache.yml` therefore builds on `main` what
+the release jobs build, with the same cache keys, when `Cargo.toml`, `Cargo.lock` or the two
+workflows change, once a week, or by hand. Releases only read that cache. Keep the matrix
+(`id`, `os`, `targets`) and the `rust-cache` settings the same in both files.
+
 ## apt repository (automatic once set up)
 
 `.github/workflows/apt-repo.yml` runs after "Release installers" finishes for a

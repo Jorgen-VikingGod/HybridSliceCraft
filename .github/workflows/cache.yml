@@ -1,0 +1,104 @@
+# Fills the build cache the release installers read (release.yml).
+#
+# GitHub lets a run read only the caches of its own branch or tag and those of main. Releases run
+# on their tag, so a cache one release saved is never seen by the next one, and every release
+# compiled everything from nothing. This workflow builds on main what the release jobs build, with
+# the same cache keys, so each release starts from these. It runs when the dependencies or the
+# workflows change, and once a week so the cache doesn't expire (GitHub drops a cache unused for
+# seven days) and follows new stable Rust releases.
+#
+# Keep the matrix (`id`, `os`, `targets`) and the cache settings the same as in release.yml.
+
+name: Build cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/cache.yml
+      - .github/workflows/release.yml
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-cache
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PACKAGER_VERSION: 0.11.8
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            id: windows
+            os: windows-latest
+            targets: x86_64-pc-windows-msvc
+          - name: macOS (Apple silicon and Intel)
+            id: macos
+            os: macos-15
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Linux
+            id: linux
+            os: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+        with:
+          toolchain: stable
+          targets: ${{ matrix.targets }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ${{ matrix.id }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Linux build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev \
+            libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libxkbcommon-x11-0 libxcb-xkb1
+
+      - name: Install cargo-packager
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-packager@${{ env.PACKAGER_VERSION }}
+          fallback: cargo-binstall
+
+      - name: Compile the tests
+        # What the release's test step compiles, on Linux only like there.
+        if: runner.os == 'Linux'
+        env:
+          CARGO_BUILD_TARGET: ${{ matrix.targets }}
+        run: cargo test --release --locked --no-run
+
+      - name: Build the program
+        # What cargo-packager's before-packaging command builds for each target.
+        shell: bash
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: |
+          set -euo pipefail
+          for target in ${TARGETS//,/ }; do
+            CARGO_BUILD_TARGET=$target cargo build --release --locked
+          done
