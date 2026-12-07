@@ -81,8 +81,9 @@ sudo apt install hybridslicer</pre>
 <p>Updates then come with the rest of your system.</p>
 <p>HybridSlicer was called HybridSliceCraft up to version 0.29, and its package
 <code>hybridslicecraft</code> (up to 0.28 <code>hybrid-slice-craft</code>). If you have one of those, the
-next <code>sudo apt upgrade</code> installs <code>hybridslicer</code> in its place and points your apt
-source at this address; afterwards <code>sudo apt remove hybridslicecraft hybrid-slice-craft</code> clears
+next <code>sudo apt upgrade</code> installs <code>hybridslicer</code> in its place, once your apt source
+names this address (<code>sudo sed -i 's#github.io/HybridSliceCraft#github.io/HybridSlicer#'
+/etc/apt/sources.list.d/*.list</code>); afterwards <code>sudo apt remove hybridslicecraft hybrid-slice-craft</code> clears
 away the empty packages that did it.</p>
 <p><a href="https://github.com/Jorgen-VikingGod/HybridSlicer">Project page</a></p>
 HTML

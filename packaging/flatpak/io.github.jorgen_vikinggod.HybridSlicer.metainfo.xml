@@ -67,6 +67,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.30.0" date="2026-12-07">
+      <description>
+        <p>HybridSliceCraft is now called HybridSlicer. Settings are copied over on the first start, old .hscproject files still open, and the Debian package hybridslicer takes over from the old ones. Printer instructions are unchanged apart from the slicer's name in the file headers.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSlicer/releases/tag/v0.30.0</url>
+    </release>
     <release version="0.29.0" date="2026-12-07">
       <description>
         <p>HybridSlicer updates itself: Help › Check for updates… and a quiet check at start find a new version, show what is new and install it with Update and Restart (AppImage, macOS and the Debian package). Check for updates at start is a tick in the Help menu. The Debian package is now called hybridslicer, and the release files have new names. Printer instructions are unchanged.</p>
