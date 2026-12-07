@@ -3,7 +3,7 @@
 //! lists the makers, models and nozzles in them, and reads one printer with the filaments and
 //! print settings made for it, through `import::convert` like any imported preset.
 //!
-//! Nothing is copied into HybridSliceCraft: the profiles are read where they are installed.
+//! Nothing is copied into HybridSlicer: the profiles are read where they are installed.
 
 use crate::import::{convert, Imported};
 use serde_json::Value;
@@ -32,7 +32,7 @@ pub struct Machine {
 fn candidates() -> Vec<(&'static str, PathBuf)> {
     let mut out: Vec<(&'static str, PathBuf)> = Vec::new();
     let env = |k: &str| std::env::var_os(k).map(PathBuf::from);
-    if let Some(d) = env("HYBRIDSLICECRAFT_SLICER_PROFILES") {
+    if let Some(d) = env("HYBRIDSLICER_SLICER_PROFILES") {
         out.push(("Slicer profiles", d));
     }
     #[cfg(target_os = "windows")]
@@ -325,12 +325,12 @@ mod tests {
         assert!(none.notes.iter().any(|n| n.contains("no print settings")));
     }
 
-    /// Reads a real profiles folder: `HYBRIDSLICECRAFT_SLICER_PROFILES=<folder> cargo test
+    /// Reads a real profiles folder: `HYBRIDSLICER_SLICER_PROFILES=<folder> cargo test
     /// installed_profiles -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn installed_profiles_come_in_whole() {
-        let Some(dir) = std::env::var_os("HYBRIDSLICECRAFT_SLICER_PROFILES") else { return };
+        let Some(dir) = std::env::var_os("HYBRIDSLICER_SLICER_PROFILES") else { return };
         let src = source_at(Path::new(&dir)).expect("a profiles folder");
         for vendor in vendors(&src) {
             let t = std::time::Instant::now();

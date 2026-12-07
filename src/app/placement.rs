@@ -27,7 +27,7 @@ struct Restore {
 fn restore() -> &'static Mutex<Restore> {
     static R: OnceLock<Mutex<Restore>> = OnceLock::new();
     R.get_or_init(|| {
-        let store = if std::env::var_os("HYBRIDSLICECRAFT_NO_WINDOW_RESTORE").is_some() {
+        let store = if std::env::var_os("HYBRIDSLICER_NO_WINDOW_RESTORE").is_some() {
             Store::in_memory()
         } else {
             Store::at(&crate::profiles::config_dir().join(craft_window::restore::FILE_NAME))

@@ -1,7 +1,7 @@
 //! Driving the open window from scripts and tests (craft-automation): a local control server that
-//! is off unless `HYBRIDSLICECRAFT_CONTROL_PORT` is set (`0` picks a free port). A client connects
-//! to `127.0.0.1:<port>`, authenticates with the token (`HYBRIDSLICECRAFT_CONTROL_TOKEN`, or the
-//! file `HYBRIDSLICECRAFT_CONTROL_TOKEN_FILE`; without either a token is made and printed) and
+//! is off unless `HYBRIDSLICER_CONTROL_PORT` is set (`0` picks a free port). A client connects
+//! to `127.0.0.1:<port>`, authenticates with the token (`HYBRIDSLICER_CONTROL_TOKEN`, or the
+//! file `HYBRIDSLICER_CONTROL_TOKEN_FILE`; without either a token is made and printed) and
 //! sends one JSON request per line, `{"id", "method", "params"}`.
 //!
 //! This drives the window the person sees. The MCP server (`--mcp`) is the other way in: it
@@ -12,9 +12,9 @@
 //! - craft-automation's own: `ui.click`, `ui.move`, `ui.wheel`, `ui.key`, `ui.focus`, `ui.release`,
 //!   `ui.ime` (input, answered once the window has handled it), `ui.find` and `ui.inspect` (the
 //!   window's accessibility tree) and `ui.screenshot {path?, region?}`. A picture with a `path`
-//!   goes into `HYBRIDSLICECRAFT_CONTROL_DIR` (else `automation` in the config folder) and
+//!   goes into `HYBRIDSLICER_CONTROL_DIR` (else `automation` in the config folder) and
 //!   nowhere else.
-//! - HybridSliceCraft's: `app.state` (what the window shows), `app.open {path}` (a model or a
+//! - HybridSlicer's: `app.state` (what the window shows), `app.open {path}` (a model or a
 //!   project), `ui.open {what}` (a window, as `--window` names it), `ui.resize {width, height}`,
 //!   `ui.menu.list`, `ui.menu.invoke {path: ["View", "Theme", "Dark"]}` and `app.quit`.
 
@@ -55,11 +55,11 @@ pub enum Wish {
 impl Control {
     /// Starts the server when the environment asks for it.
     pub fn start(ctx: &egui::Context) -> Option<Control> {
-        let names = EnvNames::for_app("HYBRIDSLICECRAFT");
+        let names = EnvNames::for_app("HYBRIDSLICER");
         let options = match ControlOptions::from_env(&names) {
             Ok(o) => o,
             Err(e) => {
-                eprintln!("hybridslicecraft: error: {e}");
+                eprintln!("hybridslicer: error: {e}");
                 return None;
             }
         };
@@ -67,20 +67,20 @@ impl Control {
         let token = match options.server_token() {
             Ok(t) => t,
             Err(e) => {
-                eprintln!("hybridslicecraft: cannot configure control authentication: {e}");
+                eprintln!("hybridslicer: cannot configure control authentication: {e}");
                 return None;
             }
         };
-        eprintln!("hybridslicecraft: {}", options.token_notice(&token));
+        eprintln!("hybridslicer: {}", options.token_notice(&token));
         let (requests, listening) = match server::listen(port, token, WindowHost::of(ctx)) {
             Ok(started) => started,
             Err(e) => {
-                eprintln!("hybridslicecraft: the control server couldn't start: {e}");
+                eprintln!("hybridslicer: the control server couldn't start: {e}");
                 return None;
             }
         };
-        eprintln!("hybridslicecraft: control server listening on {}", listening.addr);
-        let out = std::env::var_os("HYBRIDSLICECRAFT_CONTROL_DIR").map_or_else(|| crate::profiles::config_dir().join("automation"), PathBuf::from);
+        eprintln!("hybridslicer: control server listening on {}", listening.addr);
+        let out = std::env::var_os("HYBRIDSLICER_CONTROL_DIR").map_or_else(|| crate::profiles::config_dir().join("automation"), PathBuf::from);
         Some(Control { channel: ControlChannel::new(requests), _listening: listening, out, next_token: 0 })
     }
 

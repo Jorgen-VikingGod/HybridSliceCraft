@@ -622,7 +622,7 @@ pub fn dialog(
         // Focus starts nowhere, as it did before: on the first button of a list (the shortcut
         // list's), Escape would only take the focus away instead of closing. No stop has this
         // name. Tab still moves into the dialog.
-        .initial_focus(craft_ui::runtime::focus::Initial::Key("hybridslicecraft.no_initial_focus"))
+        .initial_focus(craft_ui::runtime::focus::Initial::Key("hybridslicer.no_initial_focus"))
         .show(ui, |ui, _| {
             ui.set_width(width);
             if craft_ui::runtime::measure::active(ui.ctx()) {

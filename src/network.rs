@@ -84,14 +84,14 @@ fn agent() -> ureq::Agent {
         .timeout_connect(Some(Duration::from_secs(8)))
         .timeout_global(Some(Duration::from_secs(300)))
         .http_status_as_error(false)
-        .user_agent(concat!("HybridSliceCraft/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("HybridSlicer/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }
 
 /// A multipart form: plain fields, then one file. Returns the body and its content type.
 fn form(fields: &[(&str, String)], file_field: &str, filename: &str, content: &[u8]) -> (Vec<u8>, String) {
-    let boundary = "----HybridSliceCraftUploadBoundary7a3f";
+    let boundary = "----HybridSlicerUploadBoundary7a3f";
     let mut body = Vec::with_capacity(content.len() + 512);
     for (name, value) in fields {
         body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n").as_bytes());
@@ -475,7 +475,7 @@ mod tests {
             assert!(text.contains(&sum) && text.contains(&format!("\r\n\r\n{}\r\n", i << 20)), "piece {i}");
             // The file part sits between its headers and the closing boundary.
             let start = body.windows(4).position(|w| w == b"\r\n\r\n").map(|_| ()).and(text.find("application/octet-stream\r\n\r\n")).unwrap() + "application/octet-stream\r\n\r\n".len();
-            let end = body.len() - "\r\n------HybridSliceCraftUploadBoundary7a3f--\r\n".len();
+            let end = body.len() - "\r\n------HybridSlicerUploadBoundary7a3f--\r\n".len();
             joined.extend_from_slice(&body[start..end]);
         }
         assert_eq!(joined, content);

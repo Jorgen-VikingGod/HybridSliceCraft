@@ -87,7 +87,7 @@ impl App {
                         self.export_resin_to(ctx, format, with_extension(path, ext))
                     }
                     Pick::SaveStl { only_selection } => self.export_stl_to(ctx, only_selection, with_extension(path, "stl")),
-                    Pick::SaveProject => self.save_project_to(ctx, with_extension(path, "hscproject")),
+                    Pick::SaveProject => self.save_project_to(ctx, with_extension(path, crate::project::EXTENSION)),
                     Pick::OpenProject => self.load_project_from(ctx, path),
                     Pick::AddSvg => self.add_svg_from(path),
                     Pick::AddModels | Pick::ImportProfiles | Pick::LibraryFolder => unreachable!("handled above"),

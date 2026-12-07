@@ -1,4 +1,4 @@
-//! HybridSliceCraft on the Craft framework (craft-libs): the craft-ui runtime is installed on the
+//! HybridSlicer on the Craft framework (craft-libs): the craft-ui runtime is installed on the
 //! window's egui context, as in the other Craft apps. It owns keyboard focus, Escape, F10 and the
 //! close path, and draws the menu bar (craft-menu). Before each frame it is told what it needs
 //! from the app: light or dark, the accent of the current mode, and the commands of the menu bar
@@ -6,7 +6,7 @@
 //!
 //! The menu bar ([`App::menu_bar`]) is a model of commands. Choosing an entry fires its command;
 //! [`Runtime::fired`] hands the chosen ones back, and the app runs them at the start of the next
-//! frame ([`App::run_menu`]). The keys stay HybridSliceCraft's (`keys.rs`, Help › Keyboard
+//! frame ([`App::run_menu`]). The keys stay HybridSlicer's (`keys.rs`, Help › Keyboard
 //! shortcuts): the menu commands have no bindings, and their rows show the entry's key as text.
 //!
 //! The runtime hands a key to the app only when the app's own widget or its document canvas is
@@ -35,11 +35,11 @@ use craft_window::system::SystemWindows;
 use super::theme;
 
 /// Installs the runtime on the window's context, with the decided frame. The window's size and
-/// place stay HybridSliceCraft's (`placement.rs`).
+/// place stay HybridSlicer's (`placement.rs`).
 pub fn install(ctx: &egui::Context, decision: Decision) {
     let wake = ctx.clone();
     let spec = InstallSpec::new(ShellInfo::default().backend(Backend::from_env()), Arc::new(SystemWindows))
-        .app_id("hybridslicecraft")
+        .app_id("hybridslicer")
         .frame(decision)
         .system(SystemReader::start(move || wake.request_repaint()));
     // The interface face of the Craft apps, for every script the languages need.
@@ -120,7 +120,7 @@ impl Runtime {
         FrameInput::new(root).commands(commands).host(self.host())
     }
 
-    /// HybridSliceCraft to craft-ui's own components (the update dialogs): its name, icon and
+    /// HybridSlicer to craft-ui's own components (the update dialogs): its name, icon and
     /// catalogs in the interface language. Made again only when the language changes, so the
     /// runtime's caches hold.
     fn host(&mut self) -> Arc<Host> {
@@ -129,7 +129,7 @@ impl Runtime {
             Some((held, host)) if *held == lang => Arc::clone(host),
             _ => {
                 let host = Arc::new(
-                    Host::builder(AppInfo { id: "hybridslicecraft", name: "HybridSliceCraft", version: env!("CARGO_PKG_VERSION") })
+                    Host::builder(AppInfo { id: "hybridslicer", name: "HybridSlicer", version: env!("CARGO_PKG_VERSION") })
                         .icon_png(include_bytes!("../../assets/icon-128.png"))
                         .i18n(Arc::clone(&crate::i18n::I18N))
                         .lang(lang)
@@ -175,14 +175,14 @@ fn rgba(color: egui::Color32) -> Rgba {
 }
 
 /// The runtime's theme (it draws the menu bar's menus and the system dialogs): the Craft apps'
-/// default with HybridSliceCraft's own colours pinned, so its menus match the rest of the window.
+/// default with HybridSlicer's own colours pinned, so its menus match the rest of the window.
 fn runtime_theme(dark: bool) -> Option<ThemeDef> {
     let builtins = craft_theme::builtins();
     let mut def = builtins.iter().find(|d| d.id.as_str() == craft_theme::SUITE_DEFAULT).or_else(|| builtins.first())?.clone();
-    if let Ok(id) = ThemeId::parse("hybridslicecraft") {
+    if let Ok(id) = ThemeId::parse("hybridslicer") {
         def.id = id;
     }
-    def.name = "HybridSliceCraft".to_owned();
+    def.name = "HybridSlicer".to_owned();
     let pins: Pins = [
         (ColorToken::SurfacePanel, theme::ui_toast()),
         (ColorToken::LineBorder, theme::ui_line()),
@@ -208,7 +208,7 @@ fn runtime_theme(dark: bool) -> Option<ThemeDef> {
 /// in the window on every system, and a Mac still sees ⌘.
 fn laid_out(bar: &MenuBar) -> MenuBar {
     let target = if cfg!(windows) { Target::Windows } else { Target::Linux };
-    craft_menu::desktop_layout(bar, target, &LayoutOptions::new("HybridSliceCraft")).bar
+    craft_menu::desktop_layout(bar, target, &LayoutOptions::new("HybridSlicer")).bar
 }
 
 /// The command and state of every entry in `nodes`.

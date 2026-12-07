@@ -3,10 +3,10 @@
 # release, so you can try packaging changes before they are released.
 #
 #   ./packaging/flatpak/build-local.sh        build and install
-#   flatpak run io.github.jorgen_vikinggod.HybridSliceCraft
+#   flatpak run io.github.jorgen_vikinggod.HybridSlicer
 set -euo pipefail
 cd "$(dirname "$0")"
-app=io.github.jorgen_vikinggod.HybridSliceCraft
+app=io.github.jorgen_vikinggod.HybridSlicer
 test -f cargo-sources.json || ./update-cargo-sources.sh
 
 ./local-manifest.sh

@@ -2,16 +2,16 @@
 # Remakes every picture in the README and the manual from the release build.
 # Usage: docs/make-pictures.sh   (run from the project folder, after cargo build --release)
 set -e
-BIN=./target/release/hybridslicecraft
+BIN=./target/release/hybridslicer
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 # The pictures don't depend on the settings of whoever runs this: a fresh settings folder,
 # English, no update check, dark theme unless a step switches to light.
-export HYBRIDSLICECRAFT_CONFIG="$TMP/config"
-mkdir -p "$HYBRIDSLICECRAFT_CONFIG"
+export HYBRIDSLICER_CONFIG="$TMP/config"
+mkdir -p "$HYBRIDSLICER_CONFIG"
 theme() {
-  cat > "$HYBRIDSLICECRAFT_CONFIG/config.toml" <<EOT
+  cat > "$HYBRIDSLICER_CONFIG/config.toml" <<EOT
 schema_version = 1
 
 [appearance]

@@ -1,5 +1,5 @@
 # Builds the Flatpak and attaches it to a release as a single .flatpak file:
-#   flatpak install --user HybridSliceCraft-0.3.1-x86_64.flatpak
+#   flatpak install --user HybridSlicer-0.3.1-x86_64.flatpak
 #
 # This is separate from Flathub. It runs when a release is published, or by
 # hand from the Actions tab with a tag; by hand, the file is kept as a build
@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 env:
-  APP_ID: io.github.jorgen_vikinggod.HybridSliceCraft
+  APP_ID: io.github.jorgen_vikinggod.HybridSlicer
   RUNTIME: '25.08'
 
 jobs:
@@ -66,7 +66,7 @@ jobs:
           version="${TAG#v}"
           flatpak build-bundle \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            repo "HybridSliceCraft-${version}-x86_64.flatpak" "$APP_ID"
+            repo "HybridSlicer-${version}-x86_64.flatpak" "$APP_ID"
           ls -la *.flatpak
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

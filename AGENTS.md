@@ -1,8 +1,17 @@
 # AGENTS.md
 
-Notes for AI coding agents (and people) working on HybridSliceCraft: a hybrid slicer for
+Notes for AI coding agents (and people) working on HybridSlicer: a hybrid slicer for
 filament (FDM) and resin (MSLA) 3D printers, written in Rust with egui/wgpu. One binary, no
 workspace. License: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, notices in `NOTICE`).
+
+Up to 0.29 the project was called HybridSliceCraft (program `hybridslicecraft`, repository
+`Jorgen-VikingGod/HybridSliceCraft`, which GitHub now redirects). Some things still know the old
+name on purpose, so existing installs move over: the settings folder is copied from
+`hybridslicecraft` on first start (`profiles::config_dir`), `.hscproject` files still open
+(`project::is_project`), the updater reads the old release file names (`former_ids` in
+`src/app/updates.rs`), the `.deb` takes over the old packages and their apt source
+(`packaging/deb/take-over.sh`), and the `.msi` removes an installed HybridSliceCraft (the WiX
+fragment in `Cargo.toml`). Keep those when touching that code.
 
 Other slicers may show how a feature behaves, but code from GPL or AGPL projects is never copied
 or translated line by line: write new Rust in this code base's style, and prefer a craft crate.
@@ -22,10 +31,10 @@ Data or code taken from a project under MIT or Apache-2.0 is credited in `NOTICE
 - Headless checks without a window: `--export <file>` slices and saves (`.gcode`, or `.sl1`,
   `.ctb`, `.goo`, `.pwmx` and others with `--resin`), `--bench-resin <model>` prints timings,
   `--screenshot <file.png>` draws the window and exits.
-- Driving the open window: `HYBRIDSLICECRAFT_CONTROL_PORT=0` starts craft-automation's control
+- Driving the open window: `HYBRIDSLICER_CONTROL_PORT=0` starts craft-automation's control
   server (clicks, keys, `ui.menu.invoke`, `ui.screenshot`, `app.state`; see `src/app/control.rs`).
   `docs/automation/control.py` runs a JSON list of steps against a fresh settings folder.
-- Use `HYBRIDSLICECRAFT_CONFIG=<dir>` to run with a throwaway settings folder instead of the
+- Use `HYBRIDSLICER_CONFIG=<dir>` to run with a throwaway settings folder instead of the
   user's own.
 - **Don't run `cargo fmt`** on the whole tree. The code is not rustfmt-formatted: lines are long
   and short calls stay on one line. Match the style of the code around you, and keep diffs to
@@ -71,13 +80,13 @@ new dependency or code of our own when one does the job.
   buttons or the traffic lights. With the system's frame or in full screen it is a plain bar.
 - Updates come from craft-update (`src/app/updates.rs`): Help › Check for updates…, the quiet
   check at start, the update prompt and installing. It picks this system's file from the newest
-  GitHub release by its name, so `release.yml` names them `hybridslicecraft-<version>-<os>-<arch>.<ext>`
+  GitHub release by its name, so `release.yml` names them `hybridslicer-<version>-<os>-<arch>.<ext>`
   (a test in `updates.rs` checks that each system finds its file), and finds a `.deb` install by
-  the package name `hybridslicecraft` (`package-name` in `Cargo.toml`; up to 0.28 it was
-  `hybrid-slice-craft`, see `docs/distribution.md`). Its dialogs draw on a `DialogHost` of their
+  the package name `hybridslicer` (`package-name` in `Cargo.toml`; it was `hybridslicecraft`
+  in 0.29 and `hybrid-slice-craft` before, see `docs/distribution.md`). Its dialogs draw on a `DialogHost` of their
   own and take their words from the craft-ui `Host` (`craft.rs`): their English texts need lines
   in `translations.tsv`. The check at start never runs in a debug build, a picture, a scripted
-  run or with `HYBRIDSLICECRAFT_NO_UPDATE_CHECK` set; `HYBRIDSLICECRAFT_PRETEND_VERSION=0.20.0`
+  run or with `HYBRIDSLICER_NO_UPDATE_CHECK` set; `HYBRIDSLICER_PRETEND_VERSION=0.20.0`
   makes a copy believe it is that version, to try it against the real releases.
   `--window update-prompt` shows the prompt for a made-up release.
 - Dialogs go through `theme::dialog`, on craft-ui's `Dialog` shell: a title row that moves the
@@ -135,7 +144,7 @@ When `Cargo.lock` changes, run `packaging/flatpak/update-cargo-sources.sh` and c
 ## Git, branches, releases
 
 - Work on a branch, never on `main`; changes land through pull requests on GitHub
-  (`Jorgen-VikingGod/HybridSliceCraft`). Branch names used so far: `feature/...`,
+  (`Jorgen-VikingGod/HybridSlicer`). Branch names used so far: `feature/...`,
   `fix/...`, `docs/...`, `release/X.Y.Z`.
 - Commit subject: `Area: what changed` in plain words (`Raft: round vent holes on a staggered
   grid`, `CI: upload each checksum file once`), or a plain sentence. The body explains why.
@@ -146,12 +155,12 @@ When `Cargo.lock` changes, run `packaging/flatpak/update-cargo-sources.sh` and c
 ## Making a release
 
 A release is version `X.Y.Z` (for example `0.21.0`). The tag is `vX.Y.Z`, and the GitHub
-release is named `HybridSliceCraft X.Y.Z`.
+release is named `HybridSlicer X.Y.Z`.
 
 1. **Branch** `release/X.Y.Z` from an up-to-date `main`.
 2. **Write the release notes** as `release-notes/vX.Y.Z.md`, in the same form as the earlier
    ones (read the latest first):
-   - one opening line: `**HybridSliceCraft X.Y.Z** ...` summing up the release in a sentence;
+   - one opening line: `**HybridSlicer X.Y.Z** ...` summing up the release in a sentence;
    - `## New` for new features and `## Better` for improvements (and `## Fixed` if needed),
      each a list of short bold lead-ins followed by plain sentences for the person who prints;
    - a closing line saying whether printer output changed, for example "Printer instructions
@@ -161,7 +170,7 @@ release is named `HybridSliceCraft X.Y.Z`.
    (`git log vPREVIOUS..main`). Leave out internal changes that the person never sees.
    - When an entry fixes or answers a GitHub issue, name the issue and link it at the end of
      the entry, for example
-     `([#122 Resin hole slice](https://github.com/Jorgen-VikingGod/HybridSliceCraft/issues/122))`.
+     `([#122 Resin hole slice](https://github.com/Jorgen-VikingGod/HybridSlicer/issues/122))`.
      The release notes are also the text of the GitHub release, so the links show up there.
      List the fixed issues, with their names and links, in the release pull request's
      description too.
@@ -169,8 +178,8 @@ release is named `HybridSliceCraft X.Y.Z`.
    - `Cargo.toml` (`version = "X.Y.Z"`) and `Cargo.lock` (run `cargo build` so the lock
      file follows);
    - `README.md`: the Flatpak file name in the install example
-     (`HybridSliceCraft-X.Y.Z-x86_64.flatpak`);
-   - `packaging/flatpak/io.github.jorgen_vikinggod.HybridSliceCraft.metainfo.xml`: a new
+     (`HybridSlicer-X.Y.Z-x86_64.flatpak`);
+   - `packaging/flatpak/io.github.jorgen_vikinggod.HybridSlicer.metainfo.xml`: a new
      `<release version="X.Y.Z" date="YYYY-MM-DD">` at the top of `<releases>`, with a
      one-paragraph `<description>` and the `<url>` of the release tag;
    - the new `release-notes/vX.Y.Z.md`.
@@ -184,14 +193,14 @@ release is named `HybridSliceCraft X.Y.Z`.
 
 7. **Publish the GitHub release** from that tag, with the release notes as its text:
 
-       gh release create vX.Y.Z --title "HybridSliceCraft X.Y.Z" --notes-file release-notes/vX.Y.Z.md
+       gh release create vX.Y.Z --title "HybridSlicer X.Y.Z" --notes-file release-notes/vX.Y.Z.md
 
    Publishing starts `.github/workflows/release.yml` (installers, signatures, checksums) and
    `flatpak-bundle.yml` (the `.flatpak` file). Check that both runs finish and that the files are
    attached to the release.
 8. **Pin the Flatpak manifest** to the new release in a follow-up branch and PR
    (`release/X.Y.Z-flatpak-pin`, commit `Flatpak: pin to vX.Y.Z`): in
-   `packaging/flatpak/io.github.jorgen_vikinggod.HybridSliceCraft.yml` set `tag: vX.Y.Z` and
+   `packaging/flatpak/io.github.jorgen_vikinggod.HybridSlicer.yml` set `tag: vX.Y.Z` and
    `commit:` to the full hash the tag points at (`git rev-parse vX.Y.Z^{commit}`).
 
 Pushing, tagging and publishing are visible to everyone and start the release builds. Do steps

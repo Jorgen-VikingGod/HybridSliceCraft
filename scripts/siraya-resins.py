@@ -8,7 +8,7 @@ Siraya Tech's published exposure times for 50 printers. Run it once after the pl
     git clone https://github.com/Open-Resin-Alliance/df-plugin-sirayatech /tmp/siraya
     python3 scripts/siraya-resins.py /tmp/siraya > assets/resins/siraya-tech.tsv
 
-Only printers HybridSliceCraft has built in are kept. The names are tidied (one spelling per
+Only printers HybridSlicer has built in are kept. The names are tidied (one spelling per
 resin), and the remarks Siraya Tech put in some names become a note.
 """
 

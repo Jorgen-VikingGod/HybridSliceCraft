@@ -93,10 +93,10 @@ jobs:
           APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils
-          # hybrid-slice-craft, the package's name up to 0.28, moves its users over to
-          # hybridslicecraft. Only for a release whose package has the new name: an older tag
-          # would clash with its own.
-          if dpkg-deb -f debs/*.deb Package | grep -qx hybridslicecraft; then
+          # hybridslicecraft (0.29) and hybrid-slice-craft (up to 0.28), the package's older
+          # names, move their users over to hybridslicer. Only for a release whose package has
+          # the new name: an older tag would clash with its own.
+          if dpkg-deb -f debs/*.deb Package | grep -qx hybridslicer; then
             ./packaging/apt/transitional.sh "${TAG#v}" debs
           fi
           ./packaging/apt/publish.sh site debs/*.deb

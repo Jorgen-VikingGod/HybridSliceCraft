@@ -14,7 +14,7 @@ struct Client {
 
 impl Client {
     fn start() -> Client {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_hybridslicecraft"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_hybridslicer"))
             .arg("--mcp")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -94,7 +94,7 @@ fn an_agent_can_connect_and_slice_a_cube_for_a_filament_printer() {
     let model = cube_stl(&dir, 20.0);
     let mut c = Client::start();
     let r = c.request("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}));
-    assert_eq!(r["result"]["serverInfo"]["name"], "hybridslicecraft");
+    assert_eq!(r["result"]["serverInfo"]["name"], "hybridslicer");
     c.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
     assert!(c.request("tools/list", json!({}))["result"]["tools"].as_array().unwrap().len() >= 6);
 

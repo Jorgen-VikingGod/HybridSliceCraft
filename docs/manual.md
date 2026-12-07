@@ -1,6 +1,6 @@
-# HybridSliceCraft manual
+# HybridSlicer manual
 
-HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA)** printers in one program. This manual explains every feature, how to use it, and gives examples and hints. The pictures were taken from the program itself.
+HybridSlicer slices models for **filament (FDM)** printers and **resin (MSLA)** printers in one program. This manual explains every feature, how to use it, and gives examples and hints. The pictures were taken from the program itself.
 
 **Contents**
 
@@ -127,7 +127,7 @@ HybridSliceCraft slices models for **filament (FDM)** printers and **resin (MSLA
 
 If OrcaSlicer or Bambu Studio is installed on the computer, **Add printer from library…** (under the print quality list, filament mode) offers every printer they have profiles for. Choose the **Maker**, type part of the model or nozzle in **Search**, pick a line such as *Ender-3 V3 · 0.4 mm nozzle* and press **Add printer**. The printer comes in with the filaments and print settings its maker made for it, and all three are chosen at once.
 
-- The profiles are read where the other slicer keeps them; nothing is copied into HybridSliceCraft except the presets you add.
+- The profiles are read where the other slicer keeps them; nothing is copied into HybridSlicer except the presets you add.
 - The usual places are found by themselves: the installed program (also as a Flatpak) and the copies those programs keep among their settings. For an AppImage or an unusual place, press **Choose folder…** and pick the program's folder or its `profiles` folder.
 - What has no counterpart here is listed after adding, as with **Import profiles…** below.
 
@@ -328,7 +328,7 @@ A contoured line gets the plastic for its own thickness: lower lines get less. I
 - **Retraction length**, **Retraction speed**, **Return speed** and **Wipe distance**; **Shortest retract distance** (print settings).
 - **Z-hop** (*Lift during travel*): *Lift type* straight, **slope** or **spiral**; *Lift only above* / *below* two heights; *Retract at layer change*.
 - **Pressure advance** (filament window). With **Adaptive pressure advance** the value follows each kind of line: list a few measured points, one per line as flow (mm³/s), acceleration (mm/s²) and the value that printed best, for example `5, 1000, 0.04`. Between the points the value is read off a straight line; past the last one it stays the same. Calibration prints keep their own values. **Input shaper X / Y** frequencies and **Label objects** so a failed object can be skipped (Klipper, Marlin).
-- **Thumbnails**: pictures of the plate written into the file, so the printer's screen can show what it will print. List each picture as width x height and a format, separated by commas, for example `48x48/PNG, 300x300/PNG`. The formats are **PNG** (read by Klipper screens, Prusa and most others), **JPG**, **QOI** (Prusa's newer firmware) and **BTT_TFT** (BigTreeTech touch screens, written at the very top of the file). Which sizes and formats a screen shows depends on its firmware: look it up for your printer. Leave the field empty to write no pictures. Elegoo's Neptune 3 Pro, Plus and Max and the Neptune 4 screens read pictures only in Elegoo's own ColPic form, which HybridSliceCraft can't write yet, so they show no picture; the print itself is not affected.
+- **Thumbnails**: pictures of the plate written into the file, so the printer's screen can show what it will print. List each picture as width x height and a format, separated by commas, for example `48x48/PNG, 300x300/PNG`. The formats are **PNG** (read by Klipper screens, Prusa and most others), **JPG**, **QOI** (Prusa's newer firmware) and **BTT_TFT** (BigTreeTech touch screens, written at the very top of the file). Which sizes and formats a screen shows depends on its firmware: look it up for your printer. Leave the field empty to write no pictures. Elegoo's Neptune 3 Pro, Plus and Max and the Neptune 4 screens read pictures only in Elegoo's own ColPic form, which HybridSlicer can't write yet, so they show no picture; the print itself is not affected.
 - **Machine limits** (*Top speed*, *Top acceleration*, *Cornering speed*, and the Z and extruder limits) are sent at the start of a print when *Send limits to the printer* is on.
 - **Smooth arcs (G2/G3)** make smaller files and smoother motion. **Relative extrusion** and **Firmware** match your printer. Besides Marlin, Klipper and RepRapFirmware there are **Marlin 1.x (older)**, **Repetier** and **Smoothieware**: each gets the commands it understands for speed, acceleration and corner limits and pressure advance, and settings the firmware has no command for (input shaping, object labels on the older ones) are left out with a note in the file.
 - **Bed mesh over the print**: probe only the area the print covers, with 5 mm around it. A line in the start script that reads just `G29` (Marlin, RepRapFirmware) or `BED_MESH_CALIBRATE` (Klipper) gets the area added. The start script can also use `{print_min_x}`, `{print_min_y}`, `{print_max_x}` and `{print_max_y}` itself.
@@ -610,19 +610,19 @@ The **cut view** slices the model open so you can look at supports, walls and th
 
 # Use with AI agents (MCP)
 
-HybridSliceCraft can run as an **MCP server** (Model Context Protocol), so an AI agent, such as Claude or another assistant that supports MCP, can slice models for you. It runs without a window and talks over standard input and output.
+HybridSlicer can run as an **MCP server** (Model Context Protocol), so an AI agent, such as Claude or another assistant that supports MCP, can slice models for you. It runs without a window and talks over standard input and output.
 
-**Start it** with `hybridslicecraft --mcp`. In the settings of your agent program add it as a server. For example, for programs that read a `mcpServers` list (Claude Desktop, Cursor and others):
+**Start it** with `hybridslicer --mcp`. In the settings of your agent program add it as a server. For example, for programs that read a `mcpServers` list (Claude Desktop, Cursor and others):
 
 ```json
 {
   "mcpServers": {
-    "hybridslicecraft": { "command": "hybridslicecraft", "args": ["--mcp"] }
+    "hybridslicer": { "command": "hybridslicer", "args": ["--mcp"] }
   }
 }
 ```
 
-For Claude Code: `claude mcp add hybridslicecraft -- hybridslicecraft --mcp`. If the program isn't on your PATH, give the full path to it instead (for example `C:\Program Files\HybridSliceCraft\hybridslicecraft.exe`, or the AppImage file).
+For Claude Code: `claude mcp add hybridslicer -- hybridslicer --mcp`. If the program isn't on your PATH, give the full path to it instead (for example `C:\Program Files\HybridSlicer\hybridslicer.exe`, or the AppImage file).
 
 **What the agent can do**
 
@@ -635,7 +635,7 @@ For Claude Code: `claude mcp add hybridslicecraft -- hybridslicecraft --mcp`. If
 | `slice_resin` | Slices models for a resin printer and writes SL1, PNG zip, CTB, GOO, NanoDLP, LUMEN or an Anycubic file. Can add supports, hollow the model and add drain holes. Returns time, resin use, floating parts and trapped resin. |
 | `render_layer` | A picture of one layer of a slice: filament layers from above with the line types coloured, resin layers as the exposure picture. |
 
-The manual you are reading is also offered to the agent as the resource `hybridslicecraft://manual`.
+The manual you are reading is also offered to the agent as the resource `hybridslicer://manual`.
 
 **Examples to ask for**
 
@@ -687,11 +687,11 @@ You can change the keys in **Help → Keyboard shortcuts**. Each command has a r
 
 # Command line
 
-Run `hybridslicecraft --help` for every option. Useful ones:
+Run `hybridslicer --help` for every option. Useful ones:
 
-- `hybridslicecraft model.stl --printer "Snapmaker U1" --export out.gcode` slices and saves without opening the window.
+- `hybridslicer model.stl --printer "Snapmaker U1" --export out.gcode` slices and saves without opening the window.
 - `--resin` starts in resin mode; `--slice` slices at start; `--supports`, `--hollow` and `--cut-view` set up a resin model.
 - `--bench-fdm model.stl` and `--bench-resin model.stl` time the slicers.
 - `--mcp` runs the program as an MCP server for AI agents, with no window (see [Use with AI agents](#use-with-ai-agents-mcp)).
-- `HYBRIDSLICECRAFT_TITLEBAR=system` (or `=app`) chooses who draws the title bar for one run, whatever the setting says.
+- `HYBRIDSLICER_TITLEBAR=system` (or `=app`) chooses who draws the title bar for one run, whatever the setting says.
 - `--screenshot file.png` saves a picture of the window; with `--tool`, `--tab`, `--window`, `--scheme`, `--demo-paint` and `--demo-mixes` it can open the tool, tab or window you want, which is how the pictures in this manual were made.

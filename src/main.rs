@@ -1,4 +1,4 @@
-//! HybridSliceCraft: a hybrid slicer for filament (FDM) and resin printers.
+//! HybridSlicer: a hybrid slicer for filament (FDM) and resin printers.
 //! Author: Jürgen Könnemann
 
 // A release build on Windows is a window program: no black console box opens beside
@@ -35,10 +35,10 @@ use egui_wgpu::wgpu;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const HELP: &str = "HybridSliceCraft: a hybrid slicer for filament (FDM) and resin printers
+const HELP: &str = "HybridSlicer: a hybrid slicer for filament (FDM) and resin printers
 Author: Jürgen Könnemann
 
-Usage: hybridslicecraft [options] [model files...]
+Usage: hybridslicer [options] [model files...]
 
 Options:
   --screenshot <file.png>   Start normally, draw 120 frames, save the window as a PNG and exit
@@ -243,7 +243,7 @@ fn main() {
     let mut setup = egui_wgpu::WgpuSetupCreateNew::without_display_handle();
     setup.power_preference = wgpu::PowerPreference::HighPerformance;
     setup.device_descriptor = Arc::new(|adapter| wgpu::DeviceDescriptor {
-        label: Some("hybridslicecraft"),
+        label: Some("hybridslicer"),
         required_limits: adapter.limits(),
         ..Default::default()
     });
@@ -261,7 +261,7 @@ fn main() {
     // Who draws the title bar: the app or the system (craft-window), decided once.
     let decision = app::frame::decide(prefs::Prefs::load().appearance.system_title_bar);
     let viewport = egui::ViewportBuilder::default()
-        .with_title("HybridSliceCraft")
+        .with_title("HybridSlicer")
         .with_inner_size(app::placement::SIZE)
         .with_min_inner_size(app::placement::MIN)
         .with_drag_and_drop(true)
@@ -280,7 +280,7 @@ fn main() {
     };
 
     let run = eframe::run_native(
-        "HybridSliceCraft",
+        "HybridSlicer",
         native,
         Box::new(move |cc| {
             app::craft::install(&cc.egui_ctx, decision);
@@ -289,7 +289,7 @@ fn main() {
     );
     if let Err(e) = run {
         eprintln!(
-            "HybridSliceCraft couldn't open its window: {e}\nIt needs a graphics driver with Vulkan, Metal, DirectX 12 or OpenGL."
+            "HybridSlicer couldn't open its window: {e}\nIt needs a graphics driver with Vulkan, Metal, DirectX 12 or OpenGL."
         );
         std::process::exit(1);
     }

@@ -2352,7 +2352,7 @@ fn custom<T: Clone + Serialize>(all: &[T], base: &[T], name: impl Fn(&T) -> Stri
 }
 
 pub fn config_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("HYBRIDSLICECRAFT_CONFIG") {
+    if let Ok(d) = std::env::var("HYBRIDSLICER_CONFIG") {
         return PathBuf::from(d);
     }
     #[cfg(target_os = "windows")]
@@ -2366,7 +2366,43 @@ pub fn config_dir() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".config")))
         .unwrap_or_else(|_| PathBuf::from("."));
-    base.join("hybridslicecraft")
+    let dir = base.join("hybridslicer");
+    // Up to 0.29 the program was HybridSliceCraft, with its settings in `hybridslicecraft`.
+    // The first start under the new name copies them over (the old folder stays, for an older
+    // version), so printers, materials and the window come along.
+    static TAKEN_OVER: std::sync::Once = std::sync::Once::new();
+    TAKEN_OVER.call_once(|| {
+        let old = base.join("hybridslicecraft");
+        if !dir.exists() && old.is_dir() {
+            if let Err(e) = copy_folder(&old, &dir) {
+                eprintln!("Couldn't copy the settings of HybridSliceCraft from {}: {e}", old.display());
+            }
+        }
+    });
+    dir
+}
+
+/// Copies the folder `from` with everything in it to `to`, which must not exist yet. Copies into
+/// a folder beside `to` first and renames it, so a copy cut short leaves no half folder behind.
+fn copy_folder(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    fn copy(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let (src, dst) = (entry.path(), to.join(entry.file_name()));
+            if entry.file_type()?.is_dir() {
+                copy(&src, &dst)?;
+            } else {
+                std::fs::copy(&src, &dst)?;
+            }
+        }
+        Ok(())
+    }
+    let part = to.with_extension("copying");
+    let _ = std::fs::remove_dir_all(&part);
+    copy(from, &part).and_then(|_| std::fs::rename(&part, to)).inspect_err(|_| {
+        let _ = std::fs::remove_dir_all(&part);
+    })
 }
 
 
@@ -2701,5 +2737,25 @@ mod brand_tests {
         let grey = &cat.resins[0];
         assert!(grey.printers.is_empty() && grey.fits("Anycubic Photon Zero"));
         assert_eq!(grey.short_name("Anycubic Photon Zero"), "Standard grey");
+    }
+}
+
+#[cfg(test)]
+mod rename_tests {
+    #[test]
+    fn a_copied_folder_holds_everything_and_leaves_no_part_behind() {
+        let root = std::env::temp_dir().join(format!("hybridslicer-copy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let old = root.join("hybridslicecraft");
+        std::fs::create_dir_all(old.join("printers")).unwrap();
+        std::fs::write(old.join("config.toml"), "schema_version = 1\n").unwrap();
+        std::fs::write(old.join("printers/mine.json"), "{}").unwrap();
+        let new = root.join("hybridslicer");
+        super::copy_folder(&old, &new).unwrap();
+        assert_eq!(std::fs::read_to_string(new.join("config.toml")).unwrap(), "schema_version = 1\n");
+        assert_eq!(std::fs::read_to_string(new.join("printers/mine.json")).unwrap(), "{}");
+        assert!(old.join("config.toml").exists(), "the old folder stays");
+        assert!(!root.join("hybridslicer.copying").exists());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

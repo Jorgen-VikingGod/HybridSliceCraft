@@ -1,4 +1,4 @@
-<h1 align="center">HybridSliceCraft</h1>
+<h1 align="center">HybridSlicer</h1>
 
 <p align="center">
 A hybrid slicer for filament (FDM) and resin (MSLA) 3D printers, in one fast desktop program.<br>
@@ -6,7 +6,7 @@ One native program written in Rust that draws on the graphics card.
 </p>
 
 <p align="center">
-<a href="https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/latest"><img src="https://img.shields.io/github/v/release/Jorgen-VikingGod/HybridSliceCraft?color=e07b2e" alt="Latest release"></a>
+<a href="https://github.com/Jorgen-VikingGod/HybridSlicer/releases/latest"><img src="https://img.shields.io/github/v/release/Jorgen-VikingGod/HybridSlicer?color=e07b2e" alt="Latest release"></a>
 <img src="https://img.shields.io/badge/installers-linux%20%7C%20macos%20%7C%20windows-e07b2e" alt="Installers for Linux, macOS and Windows">
 <img src="https://img.shields.io/badge/printers-filament%20%7C%20resin-2a9d8f" alt="Filament and resin printers">
 <img src="https://img.shields.io/badge/languages-en%20%7C%20de%20%7C%20fr%20%7C%20es-3d7a3d" alt="English, German, French, Spanish">
@@ -47,7 +47,7 @@ One native program written in Rust that draws on the graphics card.
 </p>
 
 <p align="center">
-HybridSliceCraft is built on <a href="https://github.com/storytold/craft-libs">craft-libs</a>,
+HybridSlicer is built on <a href="https://github.com/storytold/craft-libs">craft-libs</a>,
 the shared libraries of the ArtCraft community, so its window, menus and keys work like those of the other
 Craft apps.
 </p>
@@ -159,7 +159,7 @@ Craft apps.
 <details>
 <summary><b>For AI agents</b></summary>
 
-`hybridslicecraft --mcp` runs an MCP server, so assistants such as Claude can look up printers and settings,
+`hybridslicer --mcp` runs an MCP server, so assistants such as Claude can look up printers and settings,
 slice for filament or resin printers, and see layer pictures, all without a window (see the
 [manual](docs/manual.md#use-with-ai-agents-mcp)).
 
@@ -168,7 +168,7 @@ slice for filament or resin printers, and see layer pictures, all without a wind
 ## Download
 
 Installers for every platform are attached to each
-[release](https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/latest):
+[release](https://github.com/Jorgen-VikingGod/HybridSlicer/releases/latest):
 
 | Platform | Download |
 | --- | --- |
@@ -180,18 +180,19 @@ On Debian and Ubuntu you can install from the apt repository, which also deliver
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://jorgen-vikinggod.github.io/HybridSliceCraft/hybridslicecraft.gpg | sudo tee /etc/apt/keyrings/hybridslicecraft.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/hybridslicecraft.gpg] https://jorgen-vikinggod.github.io/HybridSliceCraft stable main" | sudo tee /etc/apt/sources.list.d/hybridslicecraft.list
-sudo apt update && sudo apt install hybridslicecraft
+curl -fsSL https://jorgen-vikinggod.github.io/HybridSlicer/hybridslicer.gpg | sudo tee /etc/apt/keyrings/hybridslicer.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/hybridslicer.gpg] https://jorgen-vikinggod.github.io/HybridSlicer stable main" | sudo tee /etc/apt/sources.list.d/hybridslicer.list
+sudo apt update && sudo apt install hybridslicer
 ```
 
-Up to 0.28 the package was called `hybrid-slice-craft`; `sudo apt upgrade` moves an installation over to
-`hybridslicecraft`.
+HybridSlicer was called HybridSliceCraft up to 0.29, and its package `hybridslicecraft` (up to 0.28
+`hybrid-slice-craft`). `sudo apt upgrade` moves an installation over to `hybridslicer` and points the apt
+source at the new address by itself.
 
 The Flatpak file installs with:
 
 ```bash
-flatpak install --user HybridSliceCraft-0.29.0-x86_64.flatpak
+flatpak install --user HybridSlicer-0.29.0-x86_64.flatpak
 ```
 
 **Updates.** At start the program asks GitHub once for the newest release (nothing else is sent; *Help ›
@@ -223,26 +224,26 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 ## Getting started
 
 ```bash
-hybridslicecraft                         # start with the starter bear on the plate
-hybridslicecraft model.stl part.3mf      # start with these models
-hybridslicecraft --export bear.gcode     # slice and save without opening the window
-hybridslicecraft --help                  # every option
+hybridslicer                         # start with the starter bear on the plate
+hybridslicer model.stl part.3mf      # start with these models
+hybridslicer --export bear.gcode     # slice and save without opening the window
+hybridslicer --help                  # every option
 ```
 
 For example, `--printer "dual nozzle"` starts with a given printer, and `--resin --export print.sl1` slices for
 a resin printer.
 
 **Settings**, presets and the window's size and place (`config.toml`, `window.json`) are kept in the user
-config folder: `~/.config/hybridslicecraft` on Linux, `~/Library/Application Support/hybridslicecraft` on macOS
-and `%APPDATA%\hybridslicecraft` on Windows. Set `HYBRIDSLICECRAFT_CONFIG` to use another folder.
+config folder: `~/.config/hybridslicer` on Linux, `~/Library/Application Support/hybridslicer` on macOS
+and `%APPDATA%\hybridslicer` on Windows. Set `HYBRIDSLICER_CONFIG` to use another folder.
 
 <details>
 <summary><b>The title bar</b></summary>
 
-HybridSliceCraft draws its own title bar on most desktops, with the window buttons in the desktop's look and
+HybridSlicer draws its own title bar on most desktops, with the window buttons in the desktop's look and
 order, and the menus, the mode switches and Slice in it; tiling window managers keep their own frame. *View › Use system title bar* gives the frame to the system
-after a restart, as do the environment variables `HYBRIDSLICECRAFT_TITLEBAR=system` and the older
-`HYBRIDSLICECRAFT_SYSTEM_FRAME=1`; `HYBRIDSLICECRAFT_TITLEBAR=app` asks for the app's own.
+after a restart, as do the environment variables `HYBRIDSLICER_TITLEBAR=system` and the older
+`HYBRIDSLICER_SYSTEM_FRAME=1`; `HYBRIDSLICER_TITLEBAR=app` asks for the app's own.
 
 </details>
 
@@ -259,7 +260,7 @@ You need a current stable Rust ([rustup](https://rustup.rs/)) and a graphics dri
 DirectX 12 or OpenGL.
 
 ```bash
-cargo run --release -- model.stl          # the app (target/release/hybridslicecraft)
+cargo run --release -- model.stl          # the app (target/release/hybridslicer)
 cargo test                                # unit tests, and tests/mcp.rs driving the program over --mcp
 cargo test -- --ignored live_             # tests that talk to GitHub
 cargo test bench_layers -- --ignored --nocapture   # resin timing (needs a graphics card)
@@ -269,8 +270,8 @@ There is no test workflow on GitHub yet: run `cargo test` before opening a pull 
 README and the manual are made by [`docs/make-pictures.sh`](docs/make-pictures.sh) from the release build, with
 `--screenshot <file.png>` and the options listed by `--help`.
 
-The window can be driven from scripts and tests: started with `HYBRIDSLICECRAFT_CONTROL_PORT=0` (and
-`HYBRIDSLICECRAFT_CONTROL_TOKEN`), it runs craft-automation's control server on `127.0.0.1`, which clicks,
+The window can be driven from scripts and tests: started with `HYBRIDSLICER_CONTROL_PORT=0` (and
+`HYBRIDSLICER_CONTROL_TOKEN`), it runs craft-automation's control server on `127.0.0.1`, which clicks,
 types, opens windows, chooses menu entries, reads what the window shows and saves pictures of it.
 [`docs/automation/control.py`](docs/automation/control.py) is a small client; the methods are listed in
 [`src/app/control.rs`](src/app/control.rs).
@@ -278,11 +279,11 @@ types, opens windows, chooses menu entries, reads what the window shows and save
 <details>
 <summary><b>Built on craft-libs</b></summary>
 
-HybridSliceCraft shares its foundations with the other Craft apps of the ArtCraft community through
+HybridSlicer shares its foundations with the other Craft apps of the ArtCraft community through
 [craft-libs](https://github.com/storytold/craft-libs), so that they look and behave alike and fixes reach all
 of them:
 
-| Library | What HybridSliceCraft uses it for |
+| Library | What HybridSlicer uses it for |
 | --- | --- |
 | `craft-ui` | The interface runtime on the window: keyboard focus, Escape, F10, closing the window and the Craft apps' interface face |
 | `craft-menu` | The menu bar, with its keys, submenus, ticks and dots |
@@ -343,8 +344,8 @@ signing key are described in [docs/distribution.md](docs/distribution.md).
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome in the
-[issues](https://github.com/Jorgen-VikingGod/HybridSliceCraft/issues) and
-[pull requests](https://github.com/Jorgen-VikingGod/HybridSliceCraft/pulls).
+[issues](https://github.com/Jorgen-VikingGod/HybridSlicer/issues) and
+[pull requests](https://github.com/Jorgen-VikingGod/HybridSlicer/pulls).
 
 - **Branches**: work on a branch named `feature/…`, `fix/…` or `docs/…`, and open a pull request into `main`.
 - **Commits**: the subject says what changed, in plain words (*Raft: round vent holes on a staggered grid*); the
@@ -354,14 +355,14 @@ Bug reports, ideas and pull requests are welcome in the
 - **Translations**: interface text is written in English and goes through `tr()`; every new string needs a line
   with all four languages in `src/i18n/translations.tsv` (a test checks this). Improvements to the German,
   French and Spanish texts are just as welcome.
-- **Originality**: HybridSliceCraft is an independent project. Please don't copy code, names, wording or artwork
+- **Originality**: HybridSlicer is an independent project. Please don't copy code, names, wording or artwork
   from other slicers.
 
 [AGENTS.md](AGENTS.md) describes the code's conventions in detail.
 
 ## Support
 
-HybridSliceCraft is free and made in spare time. If it saves you a print or two and you'd like to give
+HybridSlicer is free and made in spare time. If it saves you a print or two and you'd like to give
 something back, you can [buy me a beer or a coffee](https://buymeacoffee.com/jorgenvikinggod).
 
 **Thanks for your support!** Every beer, coffee, bug report and idea helps to keep the project going.
@@ -370,8 +371,8 @@ something back, you can [buy me a beer or a coffee](https://buymeacoffee.com/jor
 
 ## License
 
-HybridSliceCraft is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+HybridSlicer is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
 Copyright (c) 2026 Jürgen Könnemann. Required notices are in [NOTICE](NOTICE).
 
-Unless you explicitly state otherwise, any contribution you submit for inclusion in HybridSliceCraft, as
+Unless you explicitly state otherwise, any contribution you submit for inclusion in HybridSlicer, as
 defined in the Apache-2.0 license, is dual-licensed as above, without any additional terms or conditions.

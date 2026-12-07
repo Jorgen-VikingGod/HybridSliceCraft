@@ -13,6 +13,17 @@ use std::path::Path;
 use std::sync::Arc;
 use craft_zip::Compression::Deflated;
 
+/// The file extension of a project.
+pub const EXTENSION: &str = "hsproject";
+
+/// What projects were called up to 0.29, while the program was HybridSliceCraft. Still opened.
+pub const OLD_EXTENSION: &str = "hscproject";
+
+/// Whether `path` names a project file, by its extension (either name, in any case).
+pub fn is_project(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION) || e.eq_ignore_ascii_case(OLD_EXTENSION))
+}
+
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default)]
 struct SavedObject {
@@ -390,7 +401,7 @@ mod tests {
         };
         let dir = std::env::temp_dir().join(format!("lf_proj_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("p.hscproject");
+        let path = dir.join("p.hsproject");
         save(&path, &[plate], &settings).unwrap();
         let (plates, loaded) = load(&path).unwrap();
         assert_eq!(loaded.mixes.len(), 1);
@@ -422,7 +433,16 @@ mod tests {
         assert!(loaded.resin_mode);
         assert_eq!(loaded.fdm_process.layer_height, 0.15);
         std::fs::remove_dir_all(dir).ok();
-        assert!(load(Path::new("/definitely/not/here.hscproject")).is_err());
+        assert!(load(Path::new("/definitely/not/here.hsproject")).is_err());
+    }
+
+    #[test]
+    fn projects_are_known_by_the_new_and_the_old_extension() {
+        assert!(is_project(Path::new("a/bear.hsproject")));
+        assert!(is_project(Path::new("a/bear.HSPROJECT")));
+        assert!(is_project(Path::new("a/old.hscproject")), "projects saved by HybridSliceCraft still open");
+        assert!(!is_project(Path::new("a/bear.stl")));
+        assert!(!is_project(Path::new("a/hsproject")));
     }
 
     #[test]

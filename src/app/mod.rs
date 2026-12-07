@@ -406,7 +406,7 @@ pub struct App {
     delete_pressed: bool,
     /// The plate view's id in the last frame, the window's document canvas.
     plate_view: Option<egui::Id>,
-    /// The control server, when `HYBRIDSLICECRAFT_CONTROL_PORT` asks for one (craft-automation).
+    /// The control server, when `HYBRIDSLICER_CONTROL_PORT` asks for one (craft-automation).
     control: Option<control::Control>,
     pub screenshot_sent: bool,
     pub auto_slice: bool,
@@ -615,7 +615,7 @@ impl App {
             // A quiet look for a newer release (when the setting allows it); says something only
             // if there is one. A development build, a picture or a scripted run never asks GitHub
             // by itself; Help › Check for updates… still does.
-            let automatic = !cfg!(debug_assertions) && app.control.is_none() && std::env::var_os("HYBRIDSLICECRAFT_NO_UPDATE_CHECK").is_none();
+            let automatic = !cfg!(debug_assertions) && app.control.is_none() && std::env::var_os("HYBRIDSLICER_NO_UPDATE_CHECK").is_none();
             app.updates = updates::Updates::new(automatic);
         }
 
@@ -640,7 +640,7 @@ impl App {
                 let id = app.plate().objects[0].id;
                 app.selection = vec![id];
             }
-        } else if let Some(proj) = opts.files.iter().find(|f| f.extension().map(|e| e == "hscproject").unwrap_or(false)) {
+        } else if let Some(proj) = opts.files.iter().find(|f| crate::project::is_project(f)) {
             // A saved project given on the command line opens as a project.
             let ctx = cc.egui_ctx.clone();
             app.load_project_from(&ctx, proj.clone());
@@ -1053,10 +1053,10 @@ impl App {
                 control::Wish::Menu(command) => self.menu_fired.push(command),
                 control::Wish::Window(what) => {
                     if !self.open_window(&what) {
-                        eprintln!("hybridslicecraft: no window called `{what}`");
+                        eprintln!("hybridslicer: no window called `{what}`");
                     }
                 }
-                control::Wish::Open(path) if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("hscproject")) => self.load_project_from(ctx, path),
+                control::Wish::Open(path) if crate::project::is_project(&path) => self.load_project_from(ctx, path),
                 control::Wish::Open(path) => self.import_files(vec![path]),
             }
         }

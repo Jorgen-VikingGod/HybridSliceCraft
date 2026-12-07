@@ -163,7 +163,7 @@ impl App {
             Item::new(CommandRef::new("help.update"), update).english("Check for updates…").into(),
             item("help.update_at_start", "Check for updates at start").check(self.prefs.updates.check_at_start).into(),
             Node::Separator,
-            item("help.about", "About HybridSliceCraft").role(ItemRole::About).into(),
+            item("help.about", "About HybridSlicer").role(ItemRole::About).into(),
         ];
 
         MenuBar::new(vec![
@@ -288,7 +288,7 @@ impl App {
             "view.system_title_bar" => {
                 self.prefs.appearance.system_title_bar = !self.prefs.appearance.system_title_bar;
                 self.prefs.save();
-                self.toast(ctx, super::ToastKind::Info, tr("The title bar changes when HybridSliceCraft starts again."));
+                self.toast(ctx, super::ToastKind::Info, tr("The title bar changes when HybridSlicer starts again."));
             }
             "view.restore_layout" => {
                 self.layout = super::dock::DockLayout::default();

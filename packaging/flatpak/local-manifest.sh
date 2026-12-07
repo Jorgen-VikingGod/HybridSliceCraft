@@ -3,6 +3,6 @@
 # instead of the tagged release.
 set -euo pipefail
 cd "$(dirname "$0")"
-app=io.github.jorgen_vikinggod.HybridSliceCraft
+app=io.github.jorgen_vikinggod.HybridSlicer
 sed '/- type: git/,/commit:/c\      - type: dir\n        path: ../..\n        skip: [target, dist, .git, .flatpak-builder, build-dir, repo]' \
   "$app.yml" > .local-manifest.yml
