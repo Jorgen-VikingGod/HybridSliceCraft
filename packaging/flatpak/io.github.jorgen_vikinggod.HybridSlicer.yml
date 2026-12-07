@@ -46,6 +46,6 @@ modules:
     sources:
       - type: git
         url: https://github.com/Jorgen-VikingGod/HybridSlicer.git
-        tag: v0.30.0
-        commit: 8b21cfff66f9d37fb4b8b6a1bc12e79e492e899b
+        tag: v0.30.1
+        commit: c568d21da19ac60304514e30a7a2eea1a7f7bb1e
       - cargo-sources.json
