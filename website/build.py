@@ -13,12 +13,18 @@ from the repository around this folder, so the site follows each release:
 Every page exists in English (/) and German (/de/). It needs Python 3; Pillow, if present,
 makes small WebP pictures, otherwise the PNG files are copied.
 
-    python3 website/build.py          # writes website/dist/
+    python3 website/build.py                    # writes website/dist/
+    python3 website/build.py --version 0.30.0   # links that release instead of Cargo.toml's
+
+--version (or SITE_VERSION) names the newest published release, for a build that runs while
+Cargo.toml already carries the next version: the download links and the changelog then stop
+at that release. The deploy workflow passes the latest release on GitHub.
 """
 import html
 import json
 import os
 import re
+import argparse
 import shutil
 import subprocess
 import sys
@@ -519,6 +525,11 @@ def main():
     import hashlib
     import pages
 
+    args = argparse.ArgumentParser(description="Builds the HybridSlicer website into website/dist/.")
+    args.add_argument("--version", default=os.environ.get("SITE_VERSION") or None,
+                      help="the newest published release (default: Cargo.toml's version)")
+    version = (args.parse_args().version or cargo_version()).lstrip("v")
+
     css = open(os.path.join(SRC, "site.css"), encoding="utf-8").read()
     js = open(os.path.join(SRC, "site.js"), encoding="utf-8").read()
     VERSION = hashlib.sha1((css + js).encode()).hexdigest()[:8]
@@ -537,10 +548,11 @@ def main():
     manual_md = re.sub(r"\*\*Contents\*\*\n\n(?:\s*- .*\n)+", "", manual_md)
     manual_html, manual_heads = markdown(manual_md, image_map)
 
-    version = cargo_version()
-    notes = release_notes()
-    if notes and notes[0][0] != version:
-        print("note: Cargo.toml says %s, the newest release notes are for %s" % (version, notes[0][0]))
+    newest = tuple(int(x) for x in version.split("."))
+    # Notes for a release that isn't out yet stay off the site until it is.
+    notes = [n for n in release_notes() if tuple(int(x) for x in n[0].split(".")) <= newest]
+    if not notes or notes[0][0] != version:
+        print("note: links go to %s, the newest release notes are for %s" % (version, notes[0][0] if notes else "none"))
     seen = set()
     releases = []
     for v, date, md in notes:

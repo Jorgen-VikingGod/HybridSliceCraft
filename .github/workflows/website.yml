@@ -1,0 +1,116 @@
+# Builds the website (website/build.py) and puts it on hybridslicer.de at Hostinger.
+#
+# It runs when what the site shows changes on main (its own files, the manual and its pictures,
+# the README, the icons), once "Release installers" has attached a release's files (so the new
+# download links work from the start), and by hand from the Actions tab. The site always links
+# the newest published release on GitHub, so notes merged for a release that isn't out yet stay
+# off it.
+#
+# The built site is kept as an artifact of each run. Uploading it needs, under Settings › Secrets
+# and variables › Actions (hPanel › Erweitert › SSH-Zugang shows the values; see website/README.md):
+#   secret   HOSTINGER_SSH_KEY        a private key without passphrase, its public half added in hPanel
+#   secret   HOSTINGER_KNOWN_HOSTS    the server's host key: ssh-keyscan -p 65002 <host>
+#   variable HOSTINGER_SSH_HOST       the server's address
+#   variable HOSTINGER_SSH_USER       the user, like u123456789
+#   variable HOSTINGER_SSH_PORT       optional, 65002 by default
+#   variable HOSTINGER_PATH           optional, domains/hybridslicer.de/public_html by default
+# While one is missing or still says CHANGE_ME, the upload is skipped with a warning.
+
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - docs/manual.md
+      - docs/manual/images/**
+      - docs/*.png
+      - README.md
+      - assets/icon-256.png
+      - assets/icon-512.png
+      - .github/workflows/website.yml
+  workflow_run:
+    workflows: ["Release installers"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # After a release build, only when it succeeded for a published release.
+    if: >
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'release')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          # The tags date each release on the changelog page.
+          fetch-depth: 0
+
+      - name: Pillow
+        # Makes the WebP pictures and the icons; without it the site gets the large PNG files.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow==13.0.0
+
+      - name: Build the site
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "Newest release: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          SITE_VERSION=$version "$RUNNER_TEMP/venv/bin/python" website/build.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: website/dist/
+          include-hidden-files: true # .htaccess
+          retention-days: 14
+
+      - name: Upload to Hostinger
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          HOSTINGER_SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+          HOSTINGER_SSH_USER: ${{ vars.HOSTINGER_SSH_USER }}
+          HOSTINGER_SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+          HOSTINGER_PATH: ${{ vars.HOSTINGER_PATH }}
+        run: |
+          set -euo pipefail
+          # Empty or still CHANGE_ME (the placeholder they were created with): build only.
+          for value in "$SSH_KEY" "$KNOWN_HOSTS" "$HOSTINGER_SSH_HOST" "$HOSTINGER_SSH_USER"; do
+            if [ -z "$value" ] || [ "$value" = CHANGE_ME ]; then
+              echo "::warning::The Hostinger secrets or variables aren't filled in yet (see the top of website.yml): the site was built but not uploaded."
+              exit 0
+            fi
+          done
+          dir="$RUNNER_TEMP/ssh"
+          install -d -m 700 "$dir"
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          chmod 600 "$dir/key" "$dir/known_hosts"
+          # The site built above goes up as it is (SKIP_BUILD), sent by rsync.
+          SKIP_BUILD=1 \
+          SSH_OPTS="-i $dir/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$dir/known_hosts -o StrictHostKeyChecking=yes" \
+            website/deploy.sh
+          rm -rf "$dir"
+          echo "hybridslicer.de now shows ${{ steps.build.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"

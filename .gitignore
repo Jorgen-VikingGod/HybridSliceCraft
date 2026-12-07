@@ -3,3 +3,6 @@ shots/
 dist/
 .flatpak-builder/
 __pycache__/
+# A deploy key for the website (website/README.md) must never be committed.
+hostinger-deploy
+hostinger-deploy.pub
