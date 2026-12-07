@@ -27,7 +27,9 @@ Data or code taken from a project under MIT or Apache-2.0 is credited in `NOTICE
     cargo test bench_layers -- --ignored --nocapture   # resin timing (needs a GPU)
 
 - There is **no CI test workflow**. The workflows in `.github/workflows/` only build installers
-  and publish releases. Run `cargo test` yourself before you call a change done, and report the result.
+  and publish releases (`cache.yml` fills on `main` the build cache the release jobs read: a tag
+  can't read another tag's cache). Run `cargo test` yourself before you call a change done, and
+  report the result. The release jobs run the tests once, on Linux.
 - Headless checks without a window: `--export <file>` slices and saves (`.gcode`, or `.sl1`,
   `.ctb`, `.goo`, `.pwmx` and others with `--resin`), `--bench-resin <model>` prints timings,
   `--screenshot <file.png>` draws the window and exits.
