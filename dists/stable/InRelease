@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Mon, 07 Dec 2026 20:59:04 +0000
+Label: HybridSlicer
+Origin: HybridSlicer
+Suite: stable
+MD5Sum:
+ 812879c8b8653325814cc16f98a9e031              148 Release
+ 892d52a561b942fe998953edb5f17549             7877 main/binary-amd64/Packages
+ 793b4753debc7c1c6d79eec88e599809             2481 main/binary-amd64/Packages.gz
+SHA1:
+ 818564a791d061ca1b6d0884d850ae5fa6a93099              148 Release
+ 483553b119391b6c32e9aa3ba9b7ef380717ed20             7877 main/binary-amd64/Packages
+ f6dc7d1774d237ff71e657e4ad98100978ed274f             2481 main/binary-amd64/Packages.gz
+SHA256:
+ 2bc7781f6c212c76677e81970838c8363b4d4b86a8e5b4bb50f2b2dcdfb222ef              148 Release
+ fdaef156ebbf071dcb74fffdfeed4f049f86517625190bfa20184a7a07dc0b15             7877 main/binary-amd64/Packages
+ 06d2e6a34833b1e5a791dbedea96f3db21aef758521d1f70890cbf345ec87f1a             2481 main/binary-amd64/Packages.gz
+SHA512:
+ c1951d60d9598f2a74e76e66aa0930c26d728bc5024ff59826c5206eb8fa5ddf03d49065da5d4fd8e87bcc558d9c4792a78ed9db4b29592c88db0c3c23f8c43d              148 Release
+ 4f7ec98d02072e9f30b6dde9f1c081a7f61ce9708699a094d485b9e569226d0cc71c20cb2358211ff2721bd754f424bb9dd065ce3cc48f3daa94dc8f1e5dfbe1             7877 main/binary-amd64/Packages
+ 3dc1136c3cd0003ee79fa5ffae956e85153fd8779d7740332620fa6b5a25f70eca07fe4072e022fc22fefbeeb61a1c7edac8879ccd4bc554d168f0649bbefad3             2481 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEQMC6jGHgk4uzzOD8Hybws6dxEZ8FAmsXHhgACgkQHybws6dx
+EZ/GTxAAy2Uk6aZvWQtZU7GnRqz+9ZtTdA6Ou/QmWc6yI1FyPk3v1/LJil6cKDFO
+ggAz1KrEXDU7oXkOaMiT7s9e250MZc4ll8I37RT8vcU71pcatHFnj2mABOhMqVg/
+q3ZVLT1LhRMe0EvUJMTvxonAq1TZjExcc+ybxeH5FWPfTh0sQovCGbS8/+gD6gJ6
+L6sEpmFJweQTP9Uhm9tMz9RD4TqMClU9SUb3aD2aAI9SxL0MYMNf7B++Zrc37g51
++M1k+HEh4Iy3bhR6n7yZZhXpVgSFMVdlQpXfk0VGeHILpZgw7XoEMDzjtWTxU2bs
+TtX71ClG+IoxO9vu3r/KOxH+8IBVc8O9jLY2JBr+HuIHPZtNjWbzw+ZyHZNUMKgi
+xixNQGDLaqqYaMymZhQQOa1/kL4eGCu/exghMiil5OhWqO0OEFA4bTWwYTNSmeZZ
+rYyiHjEPEWiYDZAIqolQEuCOENMkMxhKzuWwDyft3aA9ztRmZjyABxY5nyjzWz0H
+v7EqOuLHoGwycpjkz6yngFB9Vhf24qwZCuflrgSbmk31eZHWBRpeyyfmaJsBX6S7
+gVG6+gKVUFmjKRX2l5L4VX6GZ4D7HibB5VUhc9s9F4E3sAM4WjP7P+GVww1+VkTg
+UGDKRzDbvarpOcVwfVKXObmNGkTXp3+EW1QxEcEI53c4shMOYgw=
+=+GXO
+-----END PGP SIGNATURE-----
