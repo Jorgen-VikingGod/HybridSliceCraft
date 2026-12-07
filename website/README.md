@@ -42,12 +42,36 @@ exist yet.
 
 ## Putting it online (Hostinger)
 
-1. Build: `python3 website/build.py`. Everything lands in `website/dist/`.
-2. In hPanel open **Files → File Manager → public_html** (delete the default `default.php`).
-3. Upload the **contents** of `dist/` (not the folder itself), including the hidden `.htaccess`
-   file. Zip `dist/`, upload the zip, then use *Extract* in the File Manager.
-4. In hPanel turn on the free **SSL** certificate for hybridslicer.de. The `.htaccess` then sends
-   every visitor to `https://hybridslicer.de`.
+The workflow `.github/workflows/website.yml` builds the site and copies it to Hostinger over SSH
+with rsync: whenever the site's sources change on `main`, after each release's installers are
+attached, and by hand (Actions › Website › Run workflow). It always links the newest published
+release on GitHub, so release notes merged before their release stay off the site until it's out.
+Each run keeps the built site as an artifact.
 
-Before going live, fill in the placeholders on the Impressum page (`pages.py`, function
-`impressum`): a German site needs a real address and email.
+One-time setup:
+
+1. In hPanel open **Erweitert › SSH-Zugang** and turn SSH on. Note the address, port (65002) and
+   user.
+2. Make a key just for this, without a passphrase: `ssh-keygen -t ed25519 -N "" -f hostinger-deploy`.
+   Add `hostinger-deploy.pub` under **SSH-Schlüssel** in the same place.
+3. Find the folder of the site: `ssh -p 65002 user@address ls domains/hybridslicer.de` should list
+   `public_html`. If it is somewhere else, set `HOSTINGER_PATH` below.
+4. In GitHub, under **Settings › Secrets and variables › Actions**, add:
+   - secrets `HOSTINGER_SSH_KEY` (the content of `hostinger-deploy`) and `HOSTINGER_KNOWN_HOSTS`
+     (the output of `ssh-keyscan -p 65002 address`);
+   - variables `HOSTINGER_SSH_HOST` and `HOSTINGER_SSH_USER`, and if they differ from the
+     defaults, `HOSTINGER_SSH_PORT` (65002) and `HOSTINGER_PATH`
+     (`domains/hybridslicer.de/public_html`).
+5. Run the workflow once by hand and check the site.
+
+From your own computer, `website/deploy.sh` does the same: it builds, then sends `dist/` with the
+same variables set in your shell (and your own SSH key). `website/deploy.sh --dry-run` lists what
+would change without changing anything. Files on the server that the build no longer makes are
+deleted, so keep nothing else in that folder (Hostinger's `.well-known/` stays).
+
+By hand, without SSH: zip the **contents** of `dist/` (with the hidden `.htaccess`), upload the zip
+in hPanel's File Manager into `public_html`, and *Extract* it there.
+
+The free SSL certificate covers hybridslicer.de and www, and `.htaccess` sends every visitor to
+`https://hybridslicer.de`. If HTTPS fails although hPanel shows the certificate as active, turn the
+CDN (Leistung › CDN) off and on again: it then picks the certificate up.

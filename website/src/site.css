@@ -345,7 +345,6 @@ body.menu-open{overflow:hidden}
 .legal-prose h2{font-size:1.4rem;margin:2.2rem 0 .7rem}
 .legal-prose p,.legal-prose li{color:var(--muted);margin-bottom:.8rem}
 .legal-prose ul{padding-left:1.3rem}
-.placeholder{background:var(--orange-tint);color:var(--orange-text);padding:0 4px;border-radius:3px;font-family:var(--font-mono);font-size:.9em}
 
 /* ---------- partner program ---------- */
 .pp-hero .page-sub{max-width:40rem;font-size:1.04rem}

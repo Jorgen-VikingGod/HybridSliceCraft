@@ -556,9 +556,6 @@ def changelog(c, releases, **_):
 
 
 # ================================================================ legal pages
-PH = '<span class="placeholder">%s</span>'
-
-
 def impressum(c, **_):
     t = c.t
     body = f"""
@@ -566,9 +563,9 @@ def impressum(c, **_):
 <p class="page-sub">{t("Information according to § 5 DDG (German Digital Services Act).", "Angaben gemäß § 5 DDG.")}</p></div></header>
 <section class="about-section"><div class="container legal-prose">
 <h2>{t("Responsible for this site", "Verantwortlich")}</h2>
-<p>Jürgen Könnemann<br>{PH % t("Street and number", "Straße und Hausnummer")}<br>{PH % t("Postcode and town", "PLZ und Ort")}<br>{t("Germany", "Deutschland")}</p>
+<p>Jürgen Könnemann<br>Franz-Joseph-Str. 11<br>{t("80801 Munich", "80801 München")}<br>{t("Germany", "Deutschland")}</p>
 <h2>{t("Contact", "Kontakt")}</h2>
-<p>{t("Email", "E-Mail")}: {PH % t("your email address", "Ihre E-Mail-Adresse")}</p>
+<p>{t("Email", "E-Mail")}: <a class="text-link" href="mailto:info@hybridslicer.de">info@hybridslicer.de</a></p>
 <h2>{t("Responsible for content", "Verantwortlich für den Inhalt")}</h2>
 <p>{t("Jürgen Könnemann, address as above (§ 18 para. 2 MStV).", "Jürgen Könnemann, Anschrift wie oben (§ 18 Abs. 2 MStV).")}</p>
 <h2>Links</h2>

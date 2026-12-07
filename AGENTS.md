@@ -205,9 +205,9 @@ release is named `HybridSlicer X.Y.Z`.
    (`release/X.Y.Z-flatpak-pin`, commit `Flatpak: pin to vX.Y.Z`): in
    `packaging/flatpak/io.github.jorgen_vikinggod.HybridSlicer.yml` set `tag: vX.Y.Z` and
    `commit:` to the full hash the tag points at (`git rev-parse vX.Y.Z^{commit}`).
-9. **Rebuild the website** once the files are attached: `python3 website/build.py`, and the
-   maintainer uploads `website/dist/` (see `website/README.md`). It takes the new version's
-   download links and release notes from the repository.
+9. **The website follows by itself:** `website.yml` rebuilds hybridslicer.de once "Release
+   installers" has finished, with the new download links and release notes. Check that it ran
+   (see `website/README.md`).
 
 Pushing, tagging and publishing are visible to everyone and start the release builds. Do steps
 5 to 8 only when the maintainer has asked for the release, and confirm before each one.
