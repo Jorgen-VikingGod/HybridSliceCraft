@@ -52,7 +52,7 @@ impl Default for Updates {
 }
 
 impl Settings for Prefs {
-    const APP_ID: &'static str = "hybridslicecraft";
+    const APP_ID: &'static str = "hybridslicer";
     const SCHEMA_VERSION: u32 = 1;
 }
 

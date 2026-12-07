@@ -1,16 +1,16 @@
 //! New releases, through craft-update, the updater of the Craft apps: Help › Check for updates…,
-//! the quiet check when HybridSliceCraft starts (Help › Check for updates at start turns it off),
+//! the quiet check when HybridSlicer starts (Help › Check for updates at start turns it off),
 //! and the prompt that offers a release it found.
 //!
 //! craft-update reads the newest release on GitHub, picks the file for this computer by its name
-//! (`hybridslicecraft-<version>-<os>-<arch>.<ext>`, as the release workflow names them), checks
+//! (`hybridslicer-<version>-<os>-<arch>.<ext>`, as the release workflow names them), checks
 //! it against the SHA-256 GitHub publishes for it, and installs it the way this copy was
 //! installed: the app from the disk image over this one on macOS, the AppImage in place of this
 //! one, the `.deb` through `pkexec apt-get`. Where it can't (the Flatpak, an installer that isn't
 //! code-signed, a copy built from source), the prompt offers the download page instead.
 //!
 //! The updater draws on a dialog host of its own, after the window's own dialogs. It takes its
-//! words from HybridSliceCraft's catalogs through the craft-ui host (`craft.rs`), so its English
+//! words from HybridSlicer's catalogs through the craft-ui host (`craft.rs`), so its English
 //! texts need lines in `translations.tsv` like any other.
 
 use craft_ui::dialog::{DialogHost, DialogId};
@@ -20,7 +20,7 @@ use craft_update::updater::{Action, Status, Updater};
 /// The version running.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// HybridSliceCraft, as craft-update knows it: its releases, the names of their files, and how
+/// HybridSlicer, as craft-update knows it: its releases, the names of their files, and how
 /// the prompt shows it.
 pub static APP: craft_update::App = craft_update::App {
     icon_png: Some(include_bytes!("../../assets/icon-128.png")),
@@ -28,8 +28,12 @@ pub static APP: craft_update::App = craft_update::App {
     accent: Some([204, 96, 14]),
     developer: "Jürgen Könnemann",
     // The macOS bundle id of the installers (`identifier` in the packager's settings).
-    bundle_id_override: Some("io.github.jorgen-vikinggod.hybridslicecraft"),
-    ..craft_update::App::new("hybridslicecraft", "HybridSliceCraft", "3D printing slicer", "Jorgen-VikingGod/HybridSliceCraft")
+    bundle_id_override: Some("io.github.jorgen-vikinggod.hybridslicer"),
+    // Up to 0.29 the program was HybridSliceCraft: its release files and the name its Windows
+    // installer registered.
+    former_ids: &["hybridslicecraft"],
+    former_names: &["HybridSliceCraft"],
+    ..craft_update::App::new("hybridslicer", "HybridSlicer", "3D printing slicer", "Jorgen-VikingGod/HybridSlicer")
 };
 
 /// What the updater asks of the window.
@@ -57,7 +61,7 @@ pub fn finish_update() -> bool {
         None => false,
         Some(Ok(())) => true,
         Some(Err(e)) => {
-            eprintln!("HybridSliceCraft update helper failed: {e}");
+            eprintln!("HybridSlicer update helper failed: {e}");
             true
         }
     }
@@ -112,7 +116,7 @@ impl Updates {
     }
 
     /// Once a frame, after the window's own dialogs. `check_at_start` is the setting; `can_start`
-    /// is false while HybridSliceCraft is busy with something an update must not cut short.
+    /// is false while HybridSlicer is busy with something an update must not cut short.
     pub fn show(&mut self, ui: &mut egui::Ui, check_at_start: bool, can_start: bool) -> Option<Wish> {
         let ctx = ui.ctx().clone();
         let mut wish = None;
@@ -166,7 +170,7 @@ impl Updates {
         self.updater.offer(craft_update::Release {
             tag: format!("v{version}"),
             version: craft_update::parse_version(version),
-            name: format!("HybridSliceCraft {version}"),
+            name: format!("HybridSlicer {version}"),
             html_url: format!("{}/tag/v{version}", APP.releases_url()),
             ..Default::default()
         });
@@ -198,13 +202,13 @@ mod tests {
     /// The names the release workflow gives the installers.
     fn release(version: &str) -> Release {
         let names = [
-            format!("hybridslicecraft-{version}-windows-x64.msi"),
-            format!("hybridslicecraft-{version}-macos-aarch64.dmg"),
-            format!("hybridslicecraft-{version}-macos-x86_64.dmg"),
-            format!("hybridslicecraft-{version}-linux-x86_64.deb"),
-            format!("hybridslicecraft-{version}-linux-x86_64.AppImage"),
-            format!("hybridslicecraft-{version}-linux-x86_64.AppImage.zsync"),
-            format!("HybridSliceCraft-{version}-x86_64.flatpak"),
+            format!("hybridslicer-{version}-windows-x64.msi"),
+            format!("hybridslicer-{version}-macos-aarch64.dmg"),
+            format!("hybridslicer-{version}-macos-x86_64.dmg"),
+            format!("hybridslicer-{version}-linux-x86_64.deb"),
+            format!("hybridslicer-{version}-linux-x86_64.AppImage"),
+            format!("hybridslicer-{version}-linux-x86_64.AppImage.zsync"),
+            format!("HybridSlicer-{version}-x86_64.flatpak"),
         ];
         Release {
             tag: format!("v{version}"),
@@ -222,14 +226,14 @@ mod tests {
             let platform = Platform { os, arch };
             pick_asset(&release, &stems, platform, platform.default_kinds()).map(|(asset, _)| asset.name.clone())
         };
-        assert_eq!(picked(Os::Windows, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-windows-x64.msi"));
-        assert_eq!(picked(Os::MacOs, Arch::Arm64).as_deref(), Some("hybridslicecraft-1.2.3-macos-aarch64.dmg"));
-        assert_eq!(picked(Os::MacOs, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-macos-x86_64.dmg"));
-        assert_eq!(picked(Os::Linux, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-linux-x86_64.AppImage"));
+        assert_eq!(picked(Os::Windows, Arch::X64).as_deref(), Some("hybridslicer-1.2.3-windows-x64.msi"));
+        assert_eq!(picked(Os::MacOs, Arch::Arm64).as_deref(), Some("hybridslicer-1.2.3-macos-aarch64.dmg"));
+        assert_eq!(picked(Os::MacOs, Arch::X64).as_deref(), Some("hybridslicer-1.2.3-macos-x86_64.dmg"));
+        assert_eq!(picked(Os::Linux, Arch::X64).as_deref(), Some("hybridslicer-1.2.3-linux-x86_64.AppImage"));
         let deb = Platform { os: Os::Linux, arch: Arch::X64 };
         assert_eq!(
             pick_asset(&release, &stems, deb, &[craft_update::PackageKind::Deb]).map(|(a, _)| a.name.as_str()),
-            Some("hybridslicecraft-1.2.3-linux-x86_64.deb")
+            Some("hybridslicer-1.2.3-linux-x86_64.deb")
         );
     }
 

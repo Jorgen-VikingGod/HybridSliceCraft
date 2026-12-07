@@ -115,7 +115,7 @@ fn names<T: std::fmt::Debug>(all: &[T]) -> Vec<String> {
 }
 
 fn tool_dir() -> PathBuf {
-    let d = std::env::temp_dir().join("hybridslicecraft-mcp");
+    let d = std::env::temp_dir().join("hybridslicer-mcp");
     let _ = std::fs::create_dir_all(&d);
     d
 }

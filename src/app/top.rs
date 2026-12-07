@@ -196,8 +196,8 @@ impl App {
     /// project's name.
     pub fn window_title(&self, ctx: &egui::Context) {
         let title = match self.project_name() {
-            Some(name) => format!("{name} – HybridSliceCraft"),
-            None => "HybridSliceCraft".to_string(),
+            Some(name) => format!("{name} – HybridSlicer"),
+            None => "HybridSlicer".to_string(),
         };
         let id = egui::Id::NULL.with("window_title");
         if ctx.data(|d| d.get_temp::<String>(id)).as_deref() != Some(title.as_str()) {
@@ -216,7 +216,7 @@ impl App {
         let needed_id = egui::Id::NULL.with("top_row_needed");
         let needed = ctx.data(|d| d.get_temp::<f32>(needed_id)).unwrap_or(0.0);
         let spacing = ui.spacing().item_spacing.x;
-        let brand = crate::i18n::tr("HybridSliceCraft");
+        let brand = crate::i18n::tr("HybridSlicer");
         let brand_width = ui.painter().layout_no_wrap(brand.to_string(), egui::FontId::proportional(15.0), ui_text()).size().x + spacing;
 
         let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
@@ -416,8 +416,8 @@ impl App {
         use craft_ui::sections::DialogRole;
         let ctx = ui.ctx().clone();
         let mut open = self.show_about;
-        dialog(ui, "About HybridSliceCraft", &mut open, 380.0, vec![], |ui| {
-            ui.label(RichText::new(format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION"))).strong());
+        dialog(ui, "About HybridSlicer", &mut open, 380.0, vec![], |ui| {
+            ui.label(RichText::new(format!("HybridSlicer {}", env!("CARGO_PKG_VERSION"))).strong());
             ui.label(crate::i18n::tr("A hybrid slicer for filament (FDM) and resin printers."));
             ui.label(RichText::new(crate::i18n::tr("Author: Jürgen Könnemann")).strong());
             ui.add_space(6.0);

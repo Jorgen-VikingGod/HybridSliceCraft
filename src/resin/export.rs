@@ -121,7 +121,7 @@ fn sl1_config(job: &ResinJob, res: &ResinResult) -> String {
     let stem = safe_name(&job.name);
     let fast = res.stats.len();
     format!(
-        "action = print\njobDir = {stem}\nexpTime = {:.2}\nexpTimeFirst = {:.2}\nexpUserProfile = 0\nfileCreationTimestamp = 2026-01-01 at 00:00:00 UTC\nhollow = 0\nlayerHeight = {:.3}\nmaterialName = {}\nnumFade = {}\nnumFast = {}\nnumSlow = 0\nprintProfile = {}\nprintTime = {:.0}\nprinterModel = SL1\nprinterProfile = {}\nprinterVariant = default\nprusaSlicerVersion = HybridSliceCraft {}\nusedMaterial = {:.2}\n",
+        "action = print\njobDir = {stem}\nexpTime = {:.2}\nexpTimeFirst = {:.2}\nexpUserProfile = 0\nfileCreationTimestamp = 2026-01-01 at 00:00:00 UTC\nhollow = 0\nlayerHeight = {:.3}\nmaterialName = {}\nnumFade = {}\nnumFast = {}\nnumSlow = 0\nprintProfile = {}\nprintTime = {:.0}\nprinterModel = SL1\nprinterProfile = {}\nprinterVariant = default\nprusaSlicerVersion = HybridSlicer {}\nusedMaterial = {:.2}\n",
         m.exposure,
         m.bottom_exposure,
         p.layer_height,
@@ -146,7 +146,7 @@ fn manifest(job: &ResinJob, res: &ResinResult) -> String {
         .map(|s| serde_json::json!({ "z": s.z, "exposure_s": s.exposure, "area_mm2": s.area_mm2 }))
         .collect();
     let mut doc = serde_json::json!({
-        "generator": format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION")),
+        "generator": format!("HybridSlicer {}", env!("CARGO_PKG_VERSION")),
         "printer": job.printer.name,
         "resolution": [job.printer.res_x, job.printer.res_y],
         "size_mm": [job.printer.size_x, job.printer.size_y],
@@ -248,7 +248,7 @@ fn nanodlp_meta() -> String {
     serde_json::json!({
         "FormatVersion": 1,
         "Distro": "generic",
-        "Program": "HybridSliceCraft",
+        "Program": "HybridSlicer",
         "Version": env!("CARGO_PKG_VERSION"),
         "OS": std::env::consts::OS,
         "Arch": std::env::consts::ARCH,

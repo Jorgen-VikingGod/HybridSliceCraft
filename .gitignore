@@ -2,3 +2,4 @@ target/
 shots/
 dist/
 .flatpak-builder/
+__pycache__/

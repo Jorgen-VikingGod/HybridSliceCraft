@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Drives a running HybridSliceCraft window through its control server (craft-automation).
+"""Drives a running HybridSlicer window through its control server (craft-automation).
 
 As a module:
 
-    from control import HybridSliceCraft
-    with HybridSliceCraft("target/release/hybridslicecraft", config_dir) as app:
+    from control import HybridSlicer
+    with HybridSlicer("target/release/hybridslicer", config_dir) as app:
         app.wait_ready()
         app.call("ui.menu.invoke", {"path": ["View", "Theme", "Light"]})
         app.call("ui.screenshot", {"path": "light.png"})
 
 From the command line, a steps file runs one request after the other and prints each reply:
 
-    python3 docs/automation/control.py target/release/hybridslicecraft steps.json [model.stl ...]
+    python3 docs/automation/control.py target/release/hybridslicer steps.json [model.stl ...]
 
     steps.json: [{"method": "ui.menu.invoke", "params": {"path": ["Help", "Keyboard shortcuts"]}},
                  {"method": "ui.screenshot", "params": {"path": "shortcuts.png"}}]
@@ -35,8 +35,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-class HybridSliceCraft:
-    """One HybridSliceCraft window started with a control port, and a connection to it."""
+class HybridSlicer:
+    """One HybridSlicer window started with a control port, and a connection to it."""
 
     def __init__(self, binary, config, models=(), out=None, env=None):
         self.token = secrets.token_hex(32)
@@ -44,13 +44,13 @@ class HybridSliceCraft:
         full = dict(os.environ)
         full.update(env or {})
         full.update({
-            "HYBRIDSLICECRAFT_CONFIG": config,
-            "HYBRIDSLICECRAFT_NO_WINDOW_RESTORE": "1",
-            "HYBRIDSLICECRAFT_CONTROL_PORT": "0",
-            "HYBRIDSLICECRAFT_CONTROL_TOKEN": self.token,
+            "HYBRIDSLICER_CONFIG": config,
+            "HYBRIDSLICER_NO_WINDOW_RESTORE": "1",
+            "HYBRIDSLICER_CONTROL_PORT": "0",
+            "HYBRIDSLICER_CONTROL_TOKEN": self.token,
         })
         if out:
-            full["HYBRIDSLICECRAFT_CONTROL_DIR"] = out
+            full["HYBRIDSLICER_CONTROL_DIR"] = out
         self.process = subprocess.Popen([binary, *models], env=full, stderr=subprocess.PIPE, text=True)
         port = None
         for line in self.process.stderr:
@@ -59,7 +59,7 @@ class HybridSliceCraft:
                 port = int(found.group(1))
                 break
         if port is None:
-            raise RuntimeError("HybridSliceCraft didn't start its control server")
+            raise RuntimeError("HybridSlicer didn't start its control server")
         # Keep reading what the program prints, so it never waits on a full pipe.
         threading.Thread(target=lambda: [sys.stderr.write(l) for l in self.process.stderr], daemon=True).start()
         self.socket = socket.create_connection(("127.0.0.1", port))
@@ -107,7 +107,7 @@ class HybridSliceCraft:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("binary", help="the hybridslicecraft program")
+    parser.add_argument("binary", help="the hybridslicer program")
     parser.add_argument("steps", help="a JSON list of {method, params}")
     parser.add_argument("models", nargs="*", help="model files to open")
     parser.add_argument("--out", default=os.path.join(ROOT, "target", "automation"))
@@ -115,7 +115,7 @@ def main():
     args = parser.parse_args()
     with open(args.steps, encoding="utf-8") as file:
         steps = json.load(file)
-    with HybridSliceCraft(args.binary, args.config, args.models, out=args.out) as app:
+    with HybridSlicer(args.binary, args.config, args.models, out=args.out) as app:
         app.wait_ready()
         for step in steps:
             try:

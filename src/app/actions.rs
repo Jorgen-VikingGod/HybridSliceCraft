@@ -1158,7 +1158,7 @@ impl App {
             let name = format!("{stem}.{}", format.extension_for(p));
             self.spawn_job("Sending to the printer", move |progress| {
                 // The formats write to a file; send what they wrote.
-                let tmp = std::env::temp_dir().join(format!("hybridslicecraft-send-{}-{name}", std::process::id()));
+                let tmp = std::env::temp_dir().join(format!("hybridslicer-send-{}-{name}", std::process::id()));
                 let thumb = project::render_thumbnail(&[job.solid.clone()], 400, 300, tint);
                 let written = export::export(&tmp, format, &job, &res, Some(&thumb), progress).and_then(|_| std::fs::read(&tmp).map_err(|e| e.to_string()));
                 let _ = std::fs::remove_file(&tmp);
@@ -1246,8 +1246,8 @@ impl App {
             (Some(p), false) => self.save_project_to(ctx, p.clone()),
             _ => {
                 let dialog = FileDialog::save()
-                    .filter("HybridSliceCraft project", &["hscproject"])
-                    .file_name(format!("{}.hscproject", super::dialogs::file_stem(&self.default_name())));
+                    .filter("HybridSlicer project", &[crate::project::EXTENSION])
+                    .file_name(format!("{}.{}", super::dialogs::file_stem(&self.default_name()), crate::project::EXTENSION));
                 self.dialogs.ask(dialog, Pick::SaveProject);
             }
         }
@@ -1274,7 +1274,7 @@ impl App {
     }
 
     pub fn open_project(&mut self, _ctx: &egui::Context) {
-        let dialog = FileDialog::open().filter("HybridSliceCraft project", &["hscproject"]);
+        let dialog = FileDialog::open().filter("HybridSlicer project", &[crate::project::EXTENSION, crate::project::OLD_EXTENSION]);
         self.dialogs.ask(dialog, Pick::OpenProject);
     }
 
@@ -1310,9 +1310,7 @@ impl App {
         if dropped.is_empty() {
             return;
         }
-        let (projects, models): (Vec<PathBuf>, Vec<PathBuf>) = dropped.into_iter().partition(|p| {
-            p.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("hscproject")).unwrap_or(false)
-        });
+        let (projects, models): (Vec<PathBuf>, Vec<PathBuf>) = dropped.into_iter().partition(|p| crate::project::is_project(p));
         if let Some(p) = projects.into_iter().next() {
             self.load_project_from(ctx, p);
         }

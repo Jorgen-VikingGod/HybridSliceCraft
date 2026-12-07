@@ -130,7 +130,7 @@ pub fn encode(gcode: &str) -> Vec<u8> {
     out.extend_from_slice(&VERSION.to_le_bytes());
     out.extend_from_slice(&CRC32.to_le_bytes());
 
-    ini(&mut out, FILE_META, &[("Producer".into(), format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION")))]);
+    ini(&mut out, FILE_META, &[("Producer".into(), format!("HybridSlicer {}", env!("CARGO_PKG_VERSION")))]);
     let printer = get("printer");
     ini(&mut out, PRINTER_META, &[
         ("printer_model".into(), printer_model(&printer)),

@@ -3,18 +3,28 @@
 Two routes besides the `.deb` and `.AppImage` on each GitHub release: an apt
 repository the project publishes itself, and Flathub.
 
-The release files are named `hybridslicecraft-<version>-<os>-<arch>.<ext>` (`windows-x64.msi`,
+The release files are named `hybridslicer-<version>-<os>-<arch>.<ext>` (`windows-x64.msi`,
 `macos-aarch64.dmg`, `macos-x86_64.dmg`, `linux-x86_64.deb`, `linux-x86_64.AppImage`): the
 program's updater (craft-update, `src/app/updates.rs`) finds the file for its system by that
 name, so keep it when changing `release.yml`. The apt repository stores each package under its
-Debian name (`hybridslicecraft_<version>_amd64.deb`).
+Debian name (`hybridslicer_<version>_amd64.deb`).
 
-Up to 0.28 the Debian package was called `hybrid-slice-craft`. Since then it is
-`hybridslicecraft`, like the program and its files, which is the name the updater looks the
-package up by. `packaging/deb/take-over.sh` (run by `release.yml`) gives the `.deb`
-`Breaks`/`Replaces: hybrid-slice-craft (<< 0.29.0~)`, and `apt-repo.yml` publishes a
-transitional `hybrid-slice-craft` package with each release (`packaging/apt/transitional.sh`)
-that holds nothing and depends on `hybridslicecraft`, so `apt upgrade` moves everyone over.
+Up to 0.29 the project was HybridSliceCraft. Its Debian package was `hybrid-slice-craft` up to
+0.28 and `hybridslicecraft` in 0.29; since 0.30 it is `hybridslicer`, like the program and its
+files, which is the name the updater looks the package up by. `packaging/deb/take-over.sh` (run by
+`release.yml`) gives the `.deb` `Breaks`/`Replaces` on both old names `(<< 0.30.0~)` and a
+post-install step that points an apt source naming `jorgen-vikinggod.github.io/HybridSliceCraft`
+at `jorgen-vikinggod.github.io/HybridSlicer`, where the repository moved with the GitHub
+repository's rename (GitHub Pages doesn't redirect). `apt-repo.yml` publishes transitional
+`hybridslicecraft` and `hybrid-slice-craft` packages with each release
+(`packaging/apt/transitional.sh`) that hold nothing and depend on `hybridslicer`, so
+`apt upgrade` moves everyone over. The repository also serves its key as `hybridslicecraft.gpg`,
+the name the old instructions used.
+
+The Windows installer's identity (its upgrade code) comes from the program's file name, which
+changed with the rename. A WiX fragment in `Cargo.toml`
+(`[package.metadata.packager.wix]`) lets the `.msi` find and remove an installed HybridSliceCraft,
+so the two don't sit side by side.
 
 ## apt repository (automatic once set up)
 
@@ -27,7 +37,7 @@ One-time setup:
 
 1. Make a signing key that never expires, without a passphrase or with one you store as a secret:
 
-       gpg --quick-generate-key "HybridSliceCraft apt <you@example.com>" rsa4096 sign never
+       gpg --quick-generate-key "HybridSlicer apt <you@example.com>" rsa4096 sign never
 
 2. Add two repository secrets (Settings > Secrets and variables > Actions):
    - `APT_GPG_PRIVATE_KEY`: the output of `gpg --armor --export-secret-keys <key id>`
@@ -43,12 +53,12 @@ is lost or replaced, everyone has to add the new public key again.
 
 To try the script on your own machine without signing:
 
-    APT_SKIP_SIGNING=1 packaging/apt/publish.sh /tmp/apt-test path/to/hybridslicecraft-0.29.0-linux-x86_64.deb
+    APT_SKIP_SIGNING=1 packaging/apt/publish.sh /tmp/apt-test path/to/hybridslicer-0.29.0-linux-x86_64.deb
 
 ## Flatpak file on each release
 
 `.github/workflows/flatpak-bundle.yml` builds the Flatpak from the tagged source when a release is
-published and attaches `HybridSliceCraft-<version>-x86_64.flatpak` to it. It can also be started by
+published and attaches `HybridSlicer-<version>-x86_64.flatpak` to it. It can also be started by
 hand with a tag. It is separate from Flathub: no updates, but nothing to submit. It uses the
 committed `cargo-sources.json`, so run `packaging/flatpak/update-cargo-sources.sh` and commit the
 result whenever `Cargo.lock` changes.
@@ -69,8 +79,8 @@ Before the first submission:
 2. Build and try it:
 
        flatpak install flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.rust-stable//25.08
-       flatpak-builder --user --install --force-clean build-dir packaging/flatpak/io.github.jorgen_vikinggod.HybridSliceCraft.yml
-       flatpak run io.github.jorgen_vikinggod.HybridSliceCraft
+       flatpak-builder --user --install --force-clean build-dir packaging/flatpak/io.github.jorgen_vikinggod.HybridSlicer.yml
+       flatpak run io.github.jorgen_vikinggod.HybridSlicer
 
 3. Check the metadata:
 
@@ -82,7 +92,7 @@ Before the first submission:
    the files in the submission itself, so the `type: git` source stays and the `packaging/` paths
    change to the files' location in that folder), then open a pull request.
    Reviewers will ask for changes; see <https://docs.flathub.org/docs/for-app-authors/submission>.
-5. After approval Flathub makes a repository `flathub/io.github.jorgen_vikinggod.HybridSliceCraft`
+5. After approval Flathub makes a repository `flathub/io.github.jorgen_vikinggod.HybridSlicer`
    and builds it for you. For each new release, update `tag`, `commit` and `cargo-sources.json`
    there and add a `<release>` entry to the metainfo.
 
@@ -112,7 +122,7 @@ a SHA-256 timestamp. After signing, the workflow checks both signatures. Either 
   `AZURE_SIGNING_ENDPOINT` (for example `https://eus.codesigning.azure.net`),
   `AZURE_SIGNING_ACCOUNT` and `AZURE_CERT_PROFILE`.
 
-The signature names the program "HybridSliceCraft" and links to the GitHub page.
+The signature names the program "HybridSlicer" and links to the GitHub page.
 
 ### macOS
 

@@ -134,7 +134,7 @@ pub fn build(job: &ResinJob, res: &ResinResult, thumb: Option<&Thumbnail>, progr
     let (bm, nm) = (job.printer.file_move(p.layer_move(true), lh), job.printer.file_move(p.layer_move(false), lh));
     let head = Head {
         head_version: 1,
-        encoder_name: format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION")),
+        encoder_name: format!("HybridSlicer {}", env!("CARGO_PKG_VERSION")),
         created_unix_sec: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0),
         display_width_px: spec.width,
         display_height_px: spec.height,
@@ -163,7 +163,7 @@ pub fn build(job: &ResinJob, res: &ResinResult, thumb: Option<&Thumbnail>, progr
         anti_aliasing: Some(AntiAliasing { enabled: Some(spec.samples > 1), level: Some(spec.samples), ..AntiAliasing::default() }),
         estimated_print_time_sec: Some(res.total_time.max(0.0).round() as u32),
         estimated_resin_volume_ml: Some(res.volume_ml as f64),
-        slicer: Some(Slicer { name: Some("HybridSliceCraft".into()), version: Some(env!("CARGO_PKG_VERSION").into()), ..Slicer::default() }),
+        slicer: Some(Slicer { name: Some("HybridSlicer".into()), version: Some(env!("CARGO_PKG_VERSION").into()), ..Slicer::default() }),
         ..Meta::default()
     };
 

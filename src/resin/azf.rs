@@ -388,7 +388,7 @@ fn scene(job: &ResinJob, res: &ResinResult) -> Vec<u8> {
     let f32 = |out: &mut Vec<u8>, v: f32| out.extend_from_slice(&v.to_le_bytes());
     out.extend_from_slice(SCENE_MAGIC);
     let mut software = [0u8; 64];
-    let name = b"HybridSliceCraft";
+    let name = b"HybridSlicer";
     software[..name.len()].copy_from_slice(name);
     out.extend_from_slice(&software);
     for v in [3, 2, 0, 0] {

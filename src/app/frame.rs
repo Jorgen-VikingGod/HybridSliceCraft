@@ -8,8 +8,8 @@
 //! - Tiling compositors and window managers (Sway, Hyprland, i3, …): the system's frame.
 //!
 //! *View › Use system title bar* gives the frame to the system everywhere (after a restart).
-//! `HYBRIDSLICECRAFT_TITLEBAR=app` or `=system` (or `CRAFT_TITLEBAR`) wins over that setting;
-//! the older `HYBRIDSLICECRAFT_SYSTEM_FRAME=1` still asks for the system's frame.
+//! `HYBRIDSLICER_TITLEBAR=app` or `=system` (or `CRAFT_TITLEBAR`) wins over that setting;
+//! the older `HYBRIDSLICER_SYSTEM_FRAME=1` still asks for the system's frame.
 
 use super::theme::*;
 use craft_window::policy::{Backend, CaptionFamily, Captions, Decision, Frame, TitleBarPref};
@@ -25,9 +25,9 @@ static FRAME: OnceLock<Frame> = OnceLock::new();
 /// Decide the frame once, before the window is created. The craft-ui runtime is told too
 /// (`craft.rs`), so it knows who draws the title bar.
 pub fn decide(system_title_bar: bool) -> Decision {
-    let legacy = std::env::var_os("HYBRIDSLICECRAFT_SYSTEM_FRAME").is_some();
+    let legacy = std::env::var_os("HYBRIDSLICER_SYSTEM_FRAME").is_some();
     let pref = if system_title_bar || legacy { TitleBarPref::System } else { TitleBarPref::Integrated };
-    let mut decision = craft_window::policy::decide_for(Prefix::new("HYBRIDSLICECRAFT"), Backend::from_env(), pref);
+    let mut decision = craft_window::policy::decide_for(Prefix::new("HYBRIDSLICER"), Backend::from_env(), pref);
     if let Frame::Integrated(c) = &mut decision.frame {
         c.layout = all_buttons(&c.layout);
     }

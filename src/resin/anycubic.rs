@@ -453,7 +453,7 @@ pub fn write(path: &Path, job: &ResinJob, res: &ResinResult, thumb: Option<&Thum
         }
     }
     if version >= 517 {
-        f.text("HybridSliceCraft", 32);
+        f.text("HybridSlicer", 32);
         f.u32(SOFTWARE);
         f.text(env!("CARGO_PKG_VERSION"), 32);
         f.text(&format!("rust-{}-{}", std::env::consts::OS, std::env::consts::ARCH), 64);

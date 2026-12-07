@@ -2,7 +2,7 @@ A hollow print with no holes traps liquid resin inside.	Ein hohler Druck ohne L�
 A hybrid slicer for filament (FDM) and resin printers.	Ein Hybrid-Slicer für Filament- (FDM) und Harzdrucker.	Un trancheur hybride pour imprimantes à filament (FDM) et à résine.	Un laminador híbrido para impresoras de filamento (FDM) y de resina.
 ACCELERATION	BESCHLEUNIGUNG	ACCÉLÉRATION	ACELERACIÓN
 API key	API-Schlüssel	Clé API	Clave API
-About HybridSliceCraft	Über HybridSliceCraft	À propos de HybridSliceCraft	Acerca de HybridSliceCraft
+About HybridSlicer	Über HybridSlicer	À propos de HybridSlicer	Acerca de HybridSlicer
 Actual size	Originalgröße	Taille réelle	Tamaño real
 Adaptive layers	Adaptive Schichten	Couches adaptatives	Capas adaptativas
 Adaptive quality	Adaptive Qualität	Qualité adaptative	Calidad adaptativa
@@ -639,7 +639,7 @@ On surfaces steeper than this, walls are lowered so their outer edge meets the s
 Keep fill direction	Füllrichtung beibehalten	Garder la direction de remplissage	Mantener la dirección del relleno
 Lays solid and top lines in the same direction on every layer, for an even look on contoured tops.	Legt massive und obere Linien in jeder Schicht in derselben Richtung, für ein gleichmäßiges Aussehen konturierter Oberseiten.	Pose les lignes pleines et supérieures dans la même direction à chaque couche, pour un aspect régulier des dessus contournés.	Coloca las líneas sólidas y superiores en la misma dirección en cada capa, para un aspecto uniforme en las partes superiores contorneadas.
 Use system title bar	Systemtitelleiste verwenden	Utiliser la barre de titre du système	Usar la barra de título del sistema
-The title bar changes when HybridSliceCraft starts again.	Die Titelleiste ändert sich beim nächsten Start von HybridSliceCraft.	La barre de titre changera au prochain démarrage de HybridSliceCraft.	La barra de título cambiará la próxima vez que se inicie HybridSliceCraft.
+The title bar changes when HybridSlicer starts again.	Die Titelleiste ändert sich beim nächsten Start von HybridSlicer.	La barre de titre changera au prochain démarrage de HybridSlicer.	La barra de título cambiará la próxima vez que se inicie HybridSlicer.
 Minimize	Minimieren	Réduire	Minimizar
 Maximize	Maximieren	Agrandir	Maximizar
 Restore	Wiederherstellen	Restaurer	Restaurar

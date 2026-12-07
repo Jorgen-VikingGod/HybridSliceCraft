@@ -168,5 +168,5 @@ mod tests {
     }
 
     /// Names and strings that stay as they are in every language.
-    const EXEMPT: &[&str] = &["Ctrl+R", "HybridSliceCraft", "Author: Jürgen Könnemann"];
+    const EXEMPT: &[&str] = &["Ctrl+R", "HybridSlicer", "Author: Jürgen Könnemann"];
 }

@@ -202,7 +202,7 @@ pub fn build(job: &ResinJob, res: &ResinResult, thumb: Option<&Thumbnail>, progr
     } else {
         f.0.extend_from_slice(b"V3.0");
         f.0.extend_from_slice(&MAGIC);
-        f.text("HybridSliceCraft", 32);
+        f.text("HybridSlicer", 32);
         f.text(env!("CARGO_PKG_VERSION"), 24);
         f.text(&timestamp(), 24);
         f.text(&job.printer.name, 32);

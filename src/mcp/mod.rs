@@ -1,6 +1,6 @@
 //! An MCP (Model Context Protocol) server, so AI agents can use the slicer.
 //!
-//! Started with `hybridslicecraft --mcp`. It speaks JSON-RPC 2.0 over standard
+//! Started with `hybridslicer --mcp`. It speaks JSON-RPC 2.0 over standard
 //! input and output, one message per line, and opens no window. Nothing but
 //! protocol messages may be written to standard output; anything else goes to
 //! standard error.
@@ -12,7 +12,7 @@ use craft_mcp_server::{Contents, Info, Options, Server};
 use serde_json::{json, Value};
 
 const MANUAL: &str = include_str!("../../docs/manual.md");
-const MANUAL_URI: &str = "hybridslicecraft://manual";
+const MANUAL_URI: &str = "hybridslicer://manual";
 
 /// Everything the server offers, with the shape of each tool's input.
 fn tool_list() -> Value {
@@ -130,7 +130,7 @@ struct Slicer {
 
 impl craft_mcp_server::Tools for Slicer {
     fn instructions(&self) -> String {
-        "Slices 3D models for filament (FDM) and resin (MSLA) printers. Start with list_catalog to see printers, materials and profiles, inspect_model to check a file, then slice_filament or slice_resin. describe_settings lists every setting that can be changed. render_layer shows a layer of a finished slice. The manual is the resource hybridslicecraft://manual.".into()
+        "Slices 3D models for filament (FDM) and resin (MSLA) printers. Start with list_catalog to see printers, materials and profiles, inspect_model to check a file, then slice_filament or slice_resin. describe_settings lists every setting that can be changed. render_layer shows a layer of a finished slice. The manual is the resource hybridslicer://manual.".into()
     }
 
     fn list(&mut self) -> Vec<Value> {
@@ -156,7 +156,7 @@ impl craft_mcp_server::Tools for Slicer {
     }
 
     fn resources(&self) -> Vec<Value> {
-        vec![json!({"uri": MANUAL_URI, "name": "manual", "title": "HybridSliceCraft manual", "description": "Every feature, with examples and hints.", "mimeType": "text/markdown"})]
+        vec![json!({"uri": MANUAL_URI, "name": "manual", "title": "HybridSlicer manual", "description": "Every feature, with examples and hints.", "mimeType": "text/markdown"})]
     }
 
     fn read_resource(&mut self, uri: &str) -> Option<Result<Contents, String>> {
@@ -166,8 +166,8 @@ impl craft_mcp_server::Tools for Slicer {
 
 fn server() -> Server<Slicer> {
     let info = Info {
-        name: "hybridslicecraft",
-        title: "HybridSliceCraft",
+        name: "hybridslicer",
+        title: "HybridSlicer",
         version: env!("CARGO_PKG_VERSION"),
         // Settings and model lists are small; a request this long is a mistake.
         max_line: 16 << 20,
@@ -201,7 +201,7 @@ mod tests {
         let mut s = server();
         let r = ask(&mut s, "initialize", json!({"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}));
         assert_eq!(r["result"]["protocolVersion"], "2024-11-05");
-        assert_eq!(r["result"]["serverInfo"]["name"], "hybridslicecraft");
+        assert_eq!(r["result"]["serverInfo"]["name"], "hybridslicer");
         let r = ask(&mut s, "initialize", json!({"protocolVersion": "1999-01-01"}));
         assert_eq!(r["result"]["protocolVersion"], craft_mcp_server::PROTOCOL_VERSION, "an unknown version gets our newest");
         let r = ask(&mut s, "tools/list", json!({}));
@@ -247,7 +247,7 @@ mod tests {
         let r = ask(&mut s, "resources/list", json!({}));
         assert_eq!(r["result"]["resources"][0]["uri"], MANUAL_URI);
         let r = ask(&mut s, "resources/read", json!({"uri": MANUAL_URI}));
-        assert!(r["result"]["contents"][0]["text"].as_str().unwrap().contains("HybridSliceCraft manual"));
+        assert!(r["result"]["contents"][0]["text"].as_str().unwrap().contains("HybridSlicer manual"));
         assert!(ask(&mut s, "resources/read", json!({"uri": "file:///etc/passwd"}))["error"].is_object());
     }
 

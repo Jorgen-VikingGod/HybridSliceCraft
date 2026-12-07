@@ -1,5 +1,5 @@
 [package]
-name = "hybridslicecraft"
+name = "hybridslicer"
 version = "0.29.0"
 edition = "2021"
 authors = ["Jürgen Könnemann"]
@@ -7,23 +7,23 @@ license = "MIT OR Apache-2.0"
 description = "Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers"
 
 [[bin]]
-name = "hybridslicecraft"
+name = "hybridslicer"
 path = "src/main.rs"
 
 # Installers for Windows (.msi), macOS (.dmg) and Linux (.deb, .AppImage),
 # made with cargo-packager. The release workflow on GitHub runs this.
 [package.metadata.packager]
-product-name = "HybridSliceCraft"
-identifier = "io.github.jorgen-vikinggod.hybridslicecraft"
+product-name = "HybridSlicer"
+identifier = "io.github.jorgen-vikinggod.hybridslicer"
 authors = ["Jürgen Könnemann"]
 publisher = "Jürgen Könnemann"
 copyright = "Copyright © Jürgen Könnemann"
 description = "Hybrid slicer for filament (FDM) and resin (MSLA) 3D printers"
-homepage = "https://github.com/Jorgen-VikingGod/HybridSliceCraft"
+homepage = "https://github.com/Jorgen-VikingGod/HybridSlicer"
 category = "GraphicsAndDesign"
 out-dir = "dist"
 before-packaging-command = "cargo build --release --locked"
-binaries = [{ path = "hybridslicecraft", main = true }]
+binaries = [{ path = "hybridslicer", main = true }]
 icons = ["assets/icon.ico", "assets/icon-512@2x.png", "assets/icon-512.png", "assets/icon-256.png", "assets/icon-128.png", "assets/icon-32.png"]
 
 # The window library loads these when it starts, so the AppImage tool can't see that they
@@ -39,10 +39,30 @@ libs = [
   "libXrender.so.1",
 ]
 
+# Up to 0.29 the program was HybridSliceCraft, and cargo-packager makes the installer's upgrade
+# code from the program's file name (then hybridslicecraft.app.x64). This lists the old upgrade
+# code too, so the installation's RemoveExistingProducts (from MajorUpgrade) removes an installed
+# HybridSliceCraft instead of leaving it beside HybridSlicer. The empty component group is only
+# there so that component-group-refs pulls the fragment in.
+[package.metadata.packager.wix]
+component-group-refs = ["HybridSliceCraftRemoval"]
+fragments = [
+  """<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <Upgrade Id="F02DE136-A135-5E80-AD1C-11E6B39791CE">
+      <UpgradeVersion Minimum="0.0.0" IncludeMinimum="yes" OnlyDetect="no" Property="OLDHYBRIDSLICECRAFT" />
+    </Upgrade>
+    <ComponentGroup Id="HybridSliceCraftRemoval" />
+  </Fragment>
+</Wix>
+""",
+]
+
 [package.metadata.packager.deb]
-# The program's own name, which the updater looks the package up by; up to 0.28 it was
-# hybrid-slice-craft (packaging/deb/take-over.sh).
-package-name = "hybridslicecraft"
+# The program's own name, which the updater looks the package up by; it was hybridslicecraft in
+# 0.29 and hybrid-slice-craft up to 0.28 (packaging/deb/take-over.sh).
+package-name = "hybridslicer"
 depends = ["libxkbcommon0", "libwayland-client0", "libvulkan1 | libgl1"]
 
 [dependencies]
