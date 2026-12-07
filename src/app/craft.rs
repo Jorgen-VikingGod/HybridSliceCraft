@@ -19,6 +19,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use craft_host::target::{Backend, ShellInfo};
+use craft_host::{AppInfo, Host};
 use craft_menu::{CommandRef, ItemKind, LayoutOptions, MenuBar, Node, Target};
 use craft_theme::{ColorToken, Pins, Rgba, ThemeDef, ThemeId};
 use craft_ui::contract::Tracked;
@@ -64,6 +65,8 @@ pub struct Runtime {
     catalog: Option<(u64, AppCatalog)>,
     /// The theme the runtime draws with, for light (`false`) or dark (`true`).
     theme: Option<(bool, Option<Arc<ThemeDef>>)>,
+    /// What craft-ui knows of the app, in this language (`host`).
+    host: Option<(crate::i18n::Lang, Arc<Host>)>,
 }
 
 impl Runtime {
@@ -114,7 +117,28 @@ impl Runtime {
         root.tab_toggles_chrome = true;
         // The row under the pointer shows the hover fill, as elsewhere in the window.
         root.values.set(CommandHighlight::Hover);
-        FrameInput::new(root).commands(commands)
+        FrameInput::new(root).commands(commands).host(self.host())
+    }
+
+    /// HybridSliceCraft to craft-ui's own components (the update dialogs): its name, icon and
+    /// catalogs in the interface language. Made again only when the language changes, so the
+    /// runtime's caches hold.
+    fn host(&mut self) -> Arc<Host> {
+        let lang = crate::i18n::lang();
+        match &self.host {
+            Some((held, host)) if *held == lang => Arc::clone(host),
+            _ => {
+                let host = Arc::new(
+                    Host::builder(AppInfo { id: "hybridslicecraft", name: "HybridSliceCraft", version: env!("CARGO_PKG_VERSION") })
+                        .icon_png(include_bytes!("../../assets/icon-128.png"))
+                        .i18n(Arc::clone(&crate::i18n::I18N))
+                        .lang(lang)
+                        .build(),
+                );
+                self.host = Some((lang, Arc::clone(&host)));
+                host
+            }
+        }
     }
 
     /// The menu entries chosen since the last frame, and [`TAB`] for a bare Tab. Other keys run

@@ -182,8 +182,11 @@ On Debian and Ubuntu you can install from the apt repository, which also deliver
 sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://jorgen-vikinggod.github.io/HybridSliceCraft/hybridslicecraft.gpg | sudo tee /etc/apt/keyrings/hybridslicecraft.gpg >/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/hybridslicecraft.gpg] https://jorgen-vikinggod.github.io/HybridSliceCraft stable main" | sudo tee /etc/apt/sources.list.d/hybridslicecraft.list
-sudo apt update && sudo apt install hybrid-slice-craft
+sudo apt update && sudo apt install hybridslicecraft
 ```
+
+Up to 0.28 the package was called `hybrid-slice-craft`; `sudo apt upgrade` moves an installation over to
+`hybridslicecraft`.
 
 The Flatpak file installs with:
 
@@ -191,10 +194,12 @@ The Flatpak file installs with:
 flatpak install --user HybridSliceCraft-0.28.0-x86_64.flatpak
 ```
 
-**Updates.** At start the program asks GitHub once for the newest release (nothing else is sent; turn it off in
-*Help › Check for updates*). When there is one, *Help › Update* installs it: the AppImage replaces itself,
-Windows starts the new installer, macOS opens the new disk image. The `.deb` and Flatpak show how to update
-them. AppImageUpdate also works, from the `.zsync` file on each release.
+**Updates.** At start the program asks GitHub once for the newest release (nothing else is sent; *Help ›
+Check for updates at start* turns it off), and *Help › Check for updates…* looks right away. Installed from the
+`.dmg`, the `.AppImage` or the `.deb`, it downloads the update, checks it against the checksum GitHub publishes,
+installs it (a `.deb` asks for your password) and starts again. The Windows installer isn't code-signed yet and
+the Flatpak file isn't updated from inside the program, so there it offers the download page. AppImageUpdate
+also works, from the `.zsync` file on each release.
 
 The Windows and macOS installers aren't code-signed yet. Windows SmartScreen and macOS Gatekeeper will warn on
 first launch; on macOS, right-click the app and choose Open.

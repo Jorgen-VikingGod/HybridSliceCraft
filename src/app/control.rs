@@ -206,7 +206,7 @@ fn state(ctx: &egui::Context, app: &App) -> Value {
         (app.show_library, "library"),
         (app.show_about, "about"),
         (app.show_shortcuts, "shortcuts"),
-        (app.updater.open, "update"),
+        (app.updates.is_open(), "update"),
     ]
     .into_iter()
     .filter_map(|(open, name)| open.then_some(name))

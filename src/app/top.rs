@@ -415,7 +415,6 @@ impl App {
     pub fn windows(&mut self, ui: &mut egui::Ui) {
         use craft_ui::sections::DialogRole;
         let ctx = ui.ctx().clone();
-        self.update_window(ui);
         let mut open = self.show_about;
         dialog(ui, "About HybridSliceCraft", &mut open, 380.0, vec![], |ui| {
             ui.label(RichText::new(format!("HybridSliceCraft {}", env!("CARGO_PKG_VERSION"))).strong());

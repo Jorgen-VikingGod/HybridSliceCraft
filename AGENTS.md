@@ -38,7 +38,7 @@ Every file starts with a `//!` comment saying what it is for; read it first.
 | Path | What |
 | --- | --- |
 | `src/main.rs` | Command-line options (`HELP`) and start-up |
-| `src/app/` | The window: `settings.rs` (left panel, every setting row), `actions.rs` (import, slice, export, support cache keys), `panels.rs`, `view.rs`, `preview.rs`, `theme.rs`, `menu.rs`, `top.rs`, `craft.rs` (the craft-ui runtime), `control.rs` (the control server) |
+| `src/app/` | The window: `settings.rs` (left panel, every setting row), `actions.rs` (import, slice, export, support cache keys), `panels.rs`, `view.rs`, `preview.rs`, `theme.rs`, `menu.rs`, `top.rs`, `craft.rs` (the craft-ui runtime), `control.rs` (the control server), `updates.rs` (new releases through craft-update) |
 | `src/profiles.rs` | Every setting the slicers understand (`FdmPrinter`, `Filament`, `FdmProcess`, `ResinPrinter`, `ResinMaterial`, `ResinProcess`), their `Default`s and the built-in presets |
 | `src/fdm/` | Filament slicer: `plan.rs` (mesh to layer plans), `writer.rs`, `gcode.rs`, `infill.rs`, `support.rs`, `contour.rs`; end-to-end tests in `tests.rs` |
 | `src/resin/` | Resin slicer: `supports.rs` (automatic supports and raft), `hollow.rs`, `raster.rs`, `gpu.rs`, and file formats `export.rs`, `goo.rs`, `anycubic.rs` |
@@ -69,6 +69,17 @@ new dependency or code of our own when one does the job.
 - When the app draws the window's title bar, the top row (name, menus, mode switches, Slice) *is*
   the title bar: `App::top_bar` hands it to `frame::title_bar`, which keeps room for the window
   buttons or the traffic lights. With the system's frame or in full screen it is a plain bar.
+- Updates come from craft-update (`src/app/updates.rs`): Help › Check for updates…, the quiet
+  check at start, the update prompt and installing. It picks this system's file from the newest
+  GitHub release by its name, so `release.yml` names them `hybridslicecraft-<version>-<os>-<arch>.<ext>`
+  (a test in `updates.rs` checks that each system finds its file), and finds a `.deb` install by
+  the package name `hybridslicecraft` (`package-name` in `Cargo.toml`; up to 0.28 it was
+  `hybrid-slice-craft`, see `docs/distribution.md`). Its dialogs draw on a `DialogHost` of their
+  own and take their words from the craft-ui `Host` (`craft.rs`): their English texts need lines
+  in `translations.tsv`. The check at start never runs in a debug build, a picture, a scripted
+  run or with `HYBRIDSLICECRAFT_NO_UPDATE_CHECK` set; `HYBRIDSLICECRAFT_PRETEND_VERSION=0.20.0`
+  makes a copy believe it is that version, to try it against the real releases.
+  `--window update-prompt` shows the prompt for a made-up release.
 - Dialogs go through `theme::dialog`, on craft-ui's `Dialog` shell: a title row that moves the
   dialog and has a small close button, a body that scrolls, and the buttons in the footer (pass
   them with `theme::button`; Close is added last). The shell may run a body twice in one frame

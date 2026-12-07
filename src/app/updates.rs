@@ -1,252 +1,247 @@
-//! Help → Check for updates: the dialog, and the quiet check at start.
+//! New releases, through craft-update, the updater of the Craft apps: Help › Check for updates…,
+//! the quiet check when HybridSliceCraft starts (Help › Check for updates at start turns it off),
+//! and the prompt that offers a release it found.
+//!
+//! craft-update reads the newest release on GitHub, picks the file for this computer by its name
+//! (`hybridslicecraft-<version>-<os>-<arch>.<ext>`, as the release workflow names them), checks
+//! it against the SHA-256 GitHub publishes for it, and installs it the way this copy was
+//! installed: the app from the disk image over this one on macOS, the AppImage in place of this
+//! one, the `.deb` through `pkexec apt-get`. Where it can't (the Flatpak, an installer that isn't
+//! code-signed, a copy built from source), the prompt offers the download page instead.
+//!
+//! The updater draws on a dialog host of its own, after the window's own dialogs. It takes its
+//! words from HybridSliceCraft's catalogs through the craft-ui host (`craft.rs`), so its English
+//! texts need lines in `translations.tsv` like any other.
 
-use super::theme::*;
-use super::{App, ToastKind};
-use crate::i18n::tr;
-use crate::update::{Install, Installed, Release};
-use egui::RichText;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::mpsc::{channel, Receiver};
-use std::sync::Arc;
+use craft_ui::dialog::{DialogHost, DialogId};
+use craft_update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
+use craft_update::updater::{Action, Status, Updater};
 
-pub enum State {
-    Idle,
-    Checking(Receiver<Result<Release, String>>),
-    UpToDate,
-    Available(Release),
-    Installing(Release, Receiver<Result<Installed, String>>, Arc<AtomicU32>),
-    Done(Release, Installed),
-    Failed(String),
+/// The version running.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// HybridSliceCraft, as craft-update knows it: its releases, the names of their files, and how
+/// the prompt shows it.
+pub static APP: craft_update::App = craft_update::App {
+    icon_png: Some(include_bytes!("../../assets/icon-128.png")),
+    // The filament mode's amber (its light-theme shade, which white text reads well on).
+    accent: Some([204, 96, 14]),
+    developer: "Jürgen Könnemann",
+    // The macOS bundle id of the installers (`identifier` in the packager's settings).
+    bundle_id_override: Some("io.github.jorgen-vikinggod.hybridslicecraft"),
+    ..craft_update::App::new("hybridslicecraft", "HybridSliceCraft", "3D printing slicer", "Jorgen-VikingGod/HybridSliceCraft")
+};
+
+/// What the updater asks of the window.
+pub enum Wish {
+    /// Open a page in the browser (a release page, a download).
+    OpenUrl(String),
+    /// Close the window, so that the update installs and the new version starts.
+    Close,
 }
 
-pub struct Updater {
-    pub state: State,
-    pub open: bool,
-    /// Started at start-up: say nothing unless there is something new.
-    quiet: bool,
-    install: Install,
+/// The updater's own messages in the interface language, with `{name}` filled in.
+fn translate(text: &str, args: &[(&str, &str)]) -> String {
+    let mut out = crate::i18n::tr(text).to_string();
+    for (name, value) in args {
+        out = out.replace(&format!("{{{name}}}"), value);
+    }
+    out
 }
 
-impl Default for Updater {
+/// Finishes an update when this process was started as craft-update's helper (Windows), and
+/// says so; the helper then starts the new version itself.
+pub fn finish_update() -> bool {
+    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    match craft_update::self_update::finish(&APP, &args) {
+        None => false,
+        Some(Ok(())) => true,
+        Some(Err(e)) => {
+            eprintln!("HybridSliceCraft update helper failed: {e}");
+            true
+        }
+    }
+}
+
+pub struct Updates {
+    updater: Updater,
+    dialogs: DialogHost,
+    /// The open check dialog.
+    result: Option<DialogId>,
+    /// The check dialog is wanted: a check was asked for, or the last update has news.
+    shown: bool,
+    /// The last update's news opened the check dialog; it does so once.
+    announced: bool,
+    /// Whether the check at start may run. Copies started for pictures, exports, scripts or
+    /// from a development build don't ask GitHub unless asked to.
+    automatic: bool,
+}
+
+impl Default for Updates {
     fn default() -> Self {
-        Updater { state: State::Idle, open: false, quiet: false, install: Install::detect() }
+        Self::new(false)
     }
 }
 
-impl Updater {
-    pub fn check(&mut self, quiet: bool) {
-        if matches!(self.state, State::Checking(_) | State::Installing(..)) {
-            return;
+impl Updates {
+    pub fn new(automatic: bool) -> Self {
+        Self {
+            updater: Updater::new(&APP, VERSION).with_translator(translate),
+            dialogs: DialogHost::new(),
+            result: None,
+            shown: false,
+            announced: false,
+            automatic,
         }
-        let (tx, rx) = channel();
-        std::thread::spawn(move || {
-            let _ = tx.send(crate::update::latest());
-        });
-        self.state = State::Checking(rx);
-        self.quiet = quiet;
     }
 
-    /// The newer version, once one has been found.
-    pub fn available(&self) -> Option<&str> {
-        match &self.state {
-            State::Available(r) => Some(&r.version),
-            _ => None,
+    /// Help › Check for updates…: works with the check at start turned off too.
+    pub fn check_now(&mut self) {
+        self.updater.check_now();
+        self.shown = true;
+    }
+
+    /// Whether one of the updater's dialogs is open.
+    pub fn is_open(&self) -> bool {
+        self.dialogs.shows_modal()
+    }
+
+    /// The newer version a check found, for the Help menu.
+    pub fn available(&self) -> Option<String> {
+        self.updater.available().map(|r| r.version.as_ref().map_or_else(|| r.tag.trim_start_matches('v').to_string(), |v| v.to_string()))
+    }
+
+    /// Once a frame, after the window's own dialogs. `check_at_start` is the setting; `can_start`
+    /// is false while HybridSliceCraft is busy with something an update must not cut short.
+    pub fn show(&mut self, ui: &mut egui::Ui, check_at_start: bool, can_start: bool) -> Option<Wish> {
+        let ctx = ui.ctx().clone();
+        let mut wish = None;
+        if self.automatic && check_at_start {
+            self.updater.check_at_start();
+        } else {
+            self.updater.read_last_update();
         }
+        if !self.announced && matches!(self.updater.status(), Status::Updated(_) | Status::InstallFailed(_)) {
+            self.announced = true;
+            self.shown = true;
+        }
+        self.updater.tick(&ctx);
+        match self.updater.run(&mut self.dialogs, can_start) {
+            Action::OpenUrl(url) => wish = Some(Wish::OpenUrl(url)),
+            // The usual close, which saves the session; the update's helper starts as the
+            // window goes (`exit`).
+            Action::Close => wish = Some(Wish::Close),
+            _ => {}
+        }
+        if let Some(answer) = self.dialogs.take::<UpdateCheckDialog>() {
+            self.result = None;
+            match answer.ok() {
+                Some(CheckChoice::CheckNow | CheckChoice::CheckAgain) => self.updater.check_now(),
+                Some(CheckChoice::RestartToUpdate) => self.updater.restart_to_update(),
+                _ => {
+                    self.updater.dismiss_status();
+                    self.shown = false;
+                }
+            }
+        }
+        // A release found shows in the updater's prompt rather than in the check dialog.
+        let status = self.updater.status().clone();
+        if self.shown && status != Status::Idle && !self.updater.prompt_open() {
+            if let Ok(id) = self.dialogs.open_unless_open(UpdateCheckDialog::new(VERSION)) {
+                self.result = Some(id);
+            }
+            if let Some(dialog) = self.result.and_then(|id| self.dialogs.get_mut_by_id::<UpdateCheckDialog>(id)) {
+                dialog.set_app(&APP);
+                dialog.set_status(status);
+            }
+        } else if let Some(id) = self.result.take() {
+            self.dialogs.cancel_by_id(&ctx, id);
+        }
+        self.dialogs.run(ui);
+        wish
+    }
+
+    /// Offers a made-up release `version`, as a check that found it would (`--window update-prompt`).
+    pub fn preview(&mut self, version: &str) {
+        self.updater.offer(craft_update::Release {
+            tag: format!("v{version}"),
+            version: craft_update::parse_version(version),
+            name: format!("HybridSliceCraft {version}"),
+            html_url: format!("{}/tag/v{version}", APP.releases_url()),
+            ..Default::default()
+        });
+    }
+
+    /// As the window closes: an update that is ready starts installing.
+    pub fn exit(&mut self) {
+        self.updater.start_pending_update();
     }
 }
 
 /// Open a web address in the browser.
 pub fn open_in_browser(url: &str) {
-    let mut cmd = if cfg!(target_os = "windows") {
-        let mut c = std::process::Command::new("explorer");
-        c.arg(url);
-        c
+    let program = if cfg!(target_os = "windows") {
+        "explorer"
     } else if cfg!(target_os = "macos") {
-        let mut c = std::process::Command::new("open");
-        c.arg(url);
-        c
+        "open"
     } else {
-        let mut c = std::process::Command::new("xdg-open");
-        c.arg(url);
-        c
+        "xdg-open"
     };
-    let _ = cmd.spawn();
+    let _ = std::process::Command::new(program).arg(url).spawn();
 }
 
-impl App {
-    /// Called every frame: pick up answers from the background.
-    pub fn poll_updates(&mut self, ctx: &egui::Context) {
-        let current = env!("CARGO_PKG_VERSION");
-        let u = &mut self.updater;
-        let mut note = None;
-        match &u.state {
-            State::Checking(rx) => match rx.try_recv() {
-                Ok(Ok(r)) => {
-                    if crate::update::is_newer(&r.version, current) {
-                        if u.quiet && self.prefs.updates.skip_version != r.version {
-                            note = Some(tr("Version {version} is available: Help → Check for updates.").replace("{version}", &r.version));
-                        }
-                        u.state = State::Available(r);
-                    } else {
-                        u.state = if u.quiet { State::Idle } else { State::UpToDate };
-                    }
-                }
-                Ok(Err(e)) => u.state = if u.quiet { State::Idle } else { State::Failed(e) },
-                Err(std::sync::mpsc::TryRecvError::Empty) => ctx.request_repaint_after(std::time::Duration::from_millis(200)),
-                Err(_) => u.state = State::Idle,
-            },
-            State::Installing(r, rx, _) => match rx.try_recv() {
-                Ok(Ok(done)) => {
-                    let quit = matches!(done, Installed::Quit);
-                    u.state = State::Done(r.clone(), done);
-                    if quit {
-                        // The installer replaces the program, which it can't while it runs.
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                    }
-                }
-                Ok(Err(e)) => u.state = State::Failed(e),
-                Err(std::sync::mpsc::TryRecvError::Empty) => ctx.request_repaint_after(std::time::Duration::from_millis(100)),
-                Err(_) => u.state = State::Failed(tr("The download stopped.").into()),
-            },
-            _ => {}
-        }
-        if let Some(text) = note {
-            self.toast(ctx, ToastKind::Info, text);
+#[cfg(test)]
+mod tests {
+    use super::APP;
+    use craft_update::{Arch, Asset, Os, Platform, Release, pick_asset};
+
+    /// The names the release workflow gives the installers.
+    fn release(version: &str) -> Release {
+        let names = [
+            format!("hybridslicecraft-{version}-windows-x64.msi"),
+            format!("hybridslicecraft-{version}-macos-aarch64.dmg"),
+            format!("hybridslicecraft-{version}-macos-x86_64.dmg"),
+            format!("hybridslicecraft-{version}-linux-x86_64.deb"),
+            format!("hybridslicecraft-{version}-linux-x86_64.AppImage"),
+            format!("hybridslicecraft-{version}-linux-x86_64.AppImage.zsync"),
+            format!("HybridSliceCraft-{version}-x86_64.flatpak"),
+        ];
+        Release {
+            tag: format!("v{version}"),
+            version: craft_update::parse_version(version),
+            assets: names.into_iter().map(|name| Asset { url: format!("https://example.invalid/{name}"), name, size: 1, sha256: None }).collect(),
+            ..Default::default()
         }
     }
 
-    pub fn update_window(&mut self, ui: &mut egui::Ui) {
-        use craft_ui::sections::DialogRole;
-        /// What a footer button of the dialog does.
-        enum Act {
-            Install(Release),
-            Open(String),
-            Skip(String),
-            Restart,
-        }
-        let ctx = ui.ctx().clone();
-        let mut open = self.updater.open;
-        let current = env!("CARGO_PKG_VERSION");
-        let mut start_install = None;
-        let mut skip = None;
-        let mut restart = false;
-        let install = self.updater.install.clone();
-        // The footer's buttons, each with what it does.
-        let mut acts: Vec<(craft_ui::sections::FooterButton, Act)> = Vec::new();
-        match &self.updater.state {
-            State::Available(r) => {
-                if install.installs_itself() && install.asset(r).is_some() {
-                    acts.push((button("Install", DialogRole::Accept, true).stays_open(true), Act::Install(r.clone())));
-                } else if let Some((_, url)) = install.asset(r).filter(|_| !matches!(install, Install::Deb { apt: true })) {
-                    acts.push((button("Download", DialogRole::Accept, true).stays_open(true), Act::Open(url.clone())));
-                }
-                acts.push((button("Release page", DialogRole::Other, true).stays_open(true), Act::Open(r.page.clone())));
-                acts.push((button("Skip this version", DialogRole::Other, true), Act::Skip(r.version.clone())));
-            }
-            State::Done(_, Installed::Restart) => acts.push((button("Restart now", DialogRole::Accept, true), Act::Restart)),
-            State::Failed(_) => acts.push((button("Release page", DialogRole::Other, true).stays_open(true), Act::Open(crate::update::RELEASES.to_string()))),
-            _ => {}
-        }
-        let (buttons, acts): (Vec<_>, Vec<_>) = acts.into_iter().unzip();
-        let answer = dialog(ui, "Updates", &mut open, 460.0, buttons, |ui| {
-            match &self.updater.state {
-                State::Idle | State::Checking(_) => {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(tr("Looking for a new version…"));
-                    });
-                }
-                State::UpToDate => {
-                    ui.label(tr("You have the newest version ({version}).").replace("{version}", current));
-                }
-                State::Available(r) => {
-                    ui.label(
-                        RichText::new(tr("Version {version} is available. You have {current}.").replace("{version}", &r.version).replace("{current}", current))
-                            .strong(),
-                    );
-                    ui.add_space(6.0);
-                    if !r.notes.trim().is_empty() {
-                        ui.label(RichText::new(r.notes.replace("**", "")).color(ui_dim()));
-                        ui.add_space(6.0);
-                    }
-                    let file = install.asset(r).map(|a| a.0.clone()).unwrap_or_default();
-                    let how = match &install {
-                        Install::AppImage(p) => tr("Install replaces {file} with the new version.").replace("{file}", &p.display().to_string()),
-                        Install::Windows => tr("Install downloads the new installer and starts it; HybridSliceCraft closes so it can be replaced.").into(),
-                        Install::MacOs => tr("Install downloads the new disk image and opens it: drag HybridSliceCraft to Applications again.").into(),
-                        Install::Deb { apt: true } => tr("Update it with your system's updates, or in a terminal:").into(),
-                        Install::Deb { apt: false } => tr("Download the new .deb package and open it to install it.").into(),
-                        Install::Flatpak => tr("Download the new .flatpak file and install it in a terminal:").into(),
-                        Install::Other => tr("Download the new version from the release page.").into(),
-                    };
-                    ui.label(how);
-                    let command = match &install {
-                        Install::Deb { apt: true } => Some("sudo apt update && sudo apt upgrade".to_string()),
-                        Install::Flatpak => Some(format!("flatpak install --user {file}")),
-                        _ => None,
-                    };
-                    if let Some(c) = command {
-                        ui.horizontal(|ui| {
-                            ui.code(&c);
-                            if ui.small_button(tr("Copy")).clicked() {
-                                ui.ctx().copy_text(c.clone());
-                            }
-                        });
-                    }
-                }
-                State::Installing(r, _, done) => {
-                    ui.label(tr("Downloading version {version}…").replace("{version}", &r.version));
-                    ui.add(egui::ProgressBar::new(done.load(Ordering::Relaxed) as f32 / 1000.0).show_percentage());
-                }
-                State::Done(r, how) => {
-                    ui.label(match how {
-                        Installed::Restart => tr("Version {version} is installed. Restart HybridSliceCraft to use it.").replace("{version}", &r.version),
-                        Installed::Quit => tr("The installer has started.").into(),
-                        Installed::Opened => tr("Drag HybridSliceCraft to Applications in the window that opened, then start it again.").into(),
-                    });
-                }
-                State::Failed(e) => {
-                    ui.label(RichText::new(tr("Couldn't check for updates.")).color(ui_red()));
-                    ui.label(RichText::new(e).color(ui_dim()));
-                }
-            }
-            ui.add_space(8.0);
-            let mut on = self.prefs.updates.check_at_start;
-            if ui.checkbox(&mut on, tr("Check for updates at start")).on_hover_text(tr("Asks GitHub for the newest release once at each start. Nothing else is sent.")).changed() {
-                self.prefs.updates.check_at_start = on;
-                self.prefs.save();
-            }
-        });
-        if let Answer::Picked(i) = answer {
-            match &acts[i] {
-                Act::Install(r) => start_install = Some(r.clone()),
-                Act::Open(url) => open_in_browser(url),
-                Act::Skip(v) => skip = Some(v.clone()),
-                Act::Restart => restart = true,
-            }
-        }
-        if let Some(r) = start_install {
-            let done = Arc::new(AtomicU32::new(0));
-            let (tx, rx) = channel();
-            let (how, rel, d) = (install.clone(), r.clone(), done.clone());
-            std::thread::spawn(move || {
-                let _ = tx.send(crate::update::install(&how, &rel, &d));
-            });
-            self.updater.state = State::Installing(r, rx, done);
-        }
-        if let Some(v) = skip {
-            self.prefs.updates.skip_version = v;
-            self.prefs.save();
-            open = false;
-        }
-        if restart {
-            if let Install::AppImage(path) = &install {
-                if std::process::Command::new(path).spawn().is_ok() {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                }
-            }
-        }
-        // Closing the window mid-download keeps the download going.
-        self.updater.open = open;
+    #[test]
+    fn each_system_finds_its_installer_in_a_release() {
+        let release = release("1.2.3");
+        let stems: Vec<&str> = APP.stems().collect();
+        let picked = |os, arch| {
+            let platform = Platform { os, arch };
+            pick_asset(&release, &stems, platform, platform.default_kinds()).map(|(asset, _)| asset.name.clone())
+        };
+        assert_eq!(picked(Os::Windows, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-windows-x64.msi"));
+        assert_eq!(picked(Os::MacOs, Arch::Arm64).as_deref(), Some("hybridslicecraft-1.2.3-macos-aarch64.dmg"));
+        assert_eq!(picked(Os::MacOs, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-macos-x86_64.dmg"));
+        assert_eq!(picked(Os::Linux, Arch::X64).as_deref(), Some("hybridslicecraft-1.2.3-linux-x86_64.AppImage"));
+        let deb = Platform { os: Os::Linux, arch: Arch::X64 };
+        assert_eq!(
+            pick_asset(&release, &stems, deb, &[craft_update::PackageKind::Deb]).map(|(a, _)| a.name.as_str()),
+            Some("hybridslicecraft-1.2.3-linux-x86_64.deb")
+        );
+    }
+
+    #[test]
+    fn the_running_version_is_a_release_version() {
+        assert!(craft_update::parse_version(super::VERSION).is_some());
+    }
+
+    /// The updater finds a `.deb` install by its package name, which is the program's.
+    #[test]
+    fn the_debian_package_is_named_like_the_program() {
+        let manifest = include_str!("../../Cargo.toml");
+        assert!(manifest.contains(&format!("package-name = \"{}\"", APP.id)), "Cargo.toml's [package.metadata.packager.deb] needs package-name = \"{}\"", APP.id);
     }
 }

@@ -20,6 +20,7 @@ mod settings;
 pub mod theme;
 mod top;
 mod updates;
+pub use updates::finish_update;
 mod view;
 
 use crate::keys::Command;
@@ -380,7 +381,8 @@ pub struct App {
     pub cal_setup: Option<crate::shapes::CalSetup>,
     pub library: library::LibraryPicker,
     pub show_about: bool,
-    pub updater: updates::Updater,
+    /// New releases: the check, its dialogs and the update (`updates.rs`).
+    pub updates: updates::Updates,
     pub show_shortcuts: bool,
     pub show_note: bool,
     pub show_send: bool,
@@ -575,7 +577,7 @@ impl App {
             cal_setup: None,
             library: Default::default(),
             show_about: false,
-            updater: updates::Updater::default(),
+            updates: updates::Updates::default(),
             show_shortcuts: false,
             show_note: false,
             show_send: false,
@@ -610,10 +612,11 @@ impl App {
             || opts.window.is_some();
         if !automated {
             app.load_session();
-            // A quiet look for a newer release; says something only if there is one.
-            if app.prefs.updates.check_at_start && std::env::var_os("HYBRIDSLICECRAFT_NO_UPDATE_CHECK").is_none() {
-                app.updater.check(true);
-            }
+            // A quiet look for a newer release (when the setting allows it); says something only
+            // if there is one. A development build, a picture or a scripted run never asks GitHub
+            // by itself; Help › Check for updates… still does.
+            let automatic = !cfg!(debug_assertions) && app.control.is_none() && std::env::var_os("HYBRIDSLICECRAFT_NO_UPDATE_CHECK").is_none();
+            app.updates = updates::Updates::new(automatic);
         }
 
         if let Some(name) = &opts.printer {
@@ -707,7 +710,8 @@ impl App {
     }
 
     /// Opens a window by name, as `--window` (and the control server's `ui.open`) asks for:
-    /// printer, material, send, note, lists, library, update, mixes, about or shortcuts. False for an
+    /// printer, material, send, note, lists, library, update (a check for updates), update-prompt
+    /// (the prompt for a made-up release), mixes, about or shortcuts. False for an
     /// unknown name.
     pub fn open_window(&mut self, what: &str) -> bool {
         match what {
@@ -719,10 +723,9 @@ impl App {
             "library" => self.show_library = true,
             "about" => self.show_about = true,
             "shortcuts" => self.show_shortcuts = true,
-            "update" => {
-                self.updater.check(false);
-                self.updater.open = true;
-            }
+            "update" => self.updates.check_now(),
+            // The prompt for a made-up newer release, for pictures of it.
+            "update-prompt" => self.updates.preview("99.0.0"),
             "mixes" => self.open_mix_editor(None),
             _ => return false,
         }
@@ -937,6 +940,8 @@ impl eframe::App for App {
     fn on_exit(&mut self) {
         self.save_session();
         placement::save();
+        // An update that is ready installs once the window has gone.
+        self.updates.exit();
     }
 
     /// Closing the window goes through the runtime's close path (craft-ui), which quits the
@@ -974,7 +979,6 @@ impl eframe::App for App {
 
         theme::follow_system(&ctx);
         theme::follow_mode(&ctx, self.resin());
-        self.poll_updates(&ctx);
         self.poll_job(&ctx);
         self.take_dialog_answers(&ctx);
         self.handle_keys(&ctx);
@@ -1012,6 +1016,12 @@ impl eframe::App for App {
                 self.central(ui, frame);
             });
         self.windows(ui);
+        // The updater's dialogs, over the window. An update waits while a slice or an export runs.
+        match self.updates.show(ui, self.prefs.updates.check_at_start, self.job.is_none()) {
+            Some(updates::Wish::OpenUrl(url)) => updates::open_in_browser(&url),
+            Some(updates::Wish::Close) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            None => {}
+        }
         self.draw_toasts(&ctx);
         frame::window_edges(&ctx);
         if self.screenshot.is_none() {

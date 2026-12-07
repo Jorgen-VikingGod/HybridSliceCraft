@@ -29,7 +29,6 @@ mod scene;
 mod shapes;
 mod slicing;
 mod step;
-mod update;
 
 use app::{App, StartOptions};
 use egui_wgpu::wgpu;
@@ -52,7 +51,7 @@ Options:
   --tool <name>             Start with a tool chosen: move, rotate, scale, lay-flat, cut, paint, measure, support-point, drain-hole
   --tab <0-4>               Start on this tab of the print settings
   --window <name>           Open a window: printer, material, send, note, mixes, lists, update,
-                            about, shortcuts
+                            update-prompt (the offer of a made-up newer release), about, shortcuts
   --scheme <name>           Colour the preview by this (Feature, Speed, Flow, Layer height, Filament...)
   --demo-paint              Paint the front of the model with the second filament, or the first mix
   --demo-mixes              Add the 50/50 mixed filaments
@@ -212,6 +211,10 @@ fn attach_parent_console() {
 }
 
 fn main() {
+    // On Windows an update's helper starts this program to finish installing the update.
+    if app::finish_update() {
+        return;
+    }
     // An agent talks to the program through its standard input and output, so
     // neither the window nor the console may get in the way.
     if std::env::args().any(|a| a == "--mcp") {
