@@ -186,8 +186,8 @@ sudo apt update && sudo apt install hybridslicer
 ```
 
 HybridSlicer was called HybridSliceCraft up to 0.29, and its package `hybridslicecraft` (up to 0.28
-`hybrid-slice-craft`). `sudo apt upgrade` moves an installation over to `hybridslicer` and points the apt
-source at the new address by itself.
+`hybrid-slice-craft`). The apt repository moved with the project: point an older setup at the new address
+once with `sudo sed -i 's#github.io/HybridSliceCraft#github.io/HybridSlicer#' /etc/apt/sources.list.d/*.list`, and `sudo apt upgrade` then moves the installation over to `hybridslicer`.
 
 The Flatpak file installs with:
 
