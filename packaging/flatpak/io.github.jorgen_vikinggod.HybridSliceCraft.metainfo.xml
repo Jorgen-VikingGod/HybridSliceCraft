@@ -63,6 +63,12 @@
     <display_length compare="ge">1000</display_length>
   </requires>
   <releases>
+    <release version="0.29.0" date="2026-12-07">
+      <description>
+        <p>HybridSliceCraft updates itself: Help › Check for updates… and a quiet check at start find a new version, show what is new and install it with Update and Restart (AppImage, macOS and the Debian package). Check for updates at start is a tick in the Help menu. The Debian package is now called hybridslicecraft, and the release files have new names. Printer instructions are unchanged.</p>
+      </description>
+      <url>https://github.com/Jorgen-VikingGod/HybridSliceCraft/releases/tag/v0.29.0</url>
+    </release>
     <release version="0.28.0" date="2026-12-06">
       <description>
         <p>The Help menu has a search field that finds any menu command. Slice plate, Save G-code, Edit printer, Edit filament or resin, and the Filament/Resin and Prepare/Preview switches now have menu entries too. The side panels are wide enough for every card, and the shared libraries are updated. Printer instructions are unchanged.</p>

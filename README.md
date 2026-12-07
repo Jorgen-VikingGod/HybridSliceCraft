@@ -191,7 +191,7 @@ Up to 0.28 the package was called `hybrid-slice-craft`; `sudo apt upgrade` moves
 The Flatpak file installs with:
 
 ```bash
-flatpak install --user HybridSliceCraft-0.28.0-x86_64.flatpak
+flatpak install --user HybridSliceCraft-0.29.0-x86_64.flatpak
 ```
 
 **Updates.** At start the program asks GitHub once for the newest release (nothing else is sent; *Help ›
