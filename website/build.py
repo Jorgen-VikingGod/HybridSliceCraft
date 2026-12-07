@@ -505,6 +505,8 @@ def build_assets():
             shutil.copy(icon_src, os.path.join(out, "icon-%d.png" % size))
         shutil.copy(icon_src, os.path.join(out, "og.png"))
     shutil.copy(os.path.join(ROOT, "assets", "icon-512.png"), os.path.join(out, "icon-512.png"))
+    # The starter bear for the plate on the start page (written by `cargo test website_bear -- --ignored`).
+    shutil.copy(os.path.join(SRC, "bear.bin"), os.path.join(out, "bear.bin"))
     return image_map
 
 

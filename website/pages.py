@@ -119,18 +119,16 @@ def home(c, image_map, version, downloads, readme, **_):
     </div>
     <div class="hero-meta"><span>{t("Free &amp; open source", "Frei &amp; quelloffen")}</span><span>Linux / Windows / macOS</span><span>MIT / Apache-2.0</span></div>
   </div>
-  <div class="plate-stage" data-plate data-mode="prepare">
+  <div class="plate-stage" data-plate data-bear="/assets/bear.bin">
     <p id="plate-desc" class="visually-hidden">{t("An interactive print plate: drag to turn it, press Slice plate, then move the layer slider.", "Eine interaktive Druckplatte: zum Drehen ziehen, Platte slicen drücken, dann den Schicht-Regler bewegen.")}</p>
-    <div class="plate-viewport" aria-describedby="plate-desc"><div class="plate-world">
-      <div class="plate-slab"></div><div class="plate-top"></div>
-      <div class="plate-label">{strings["plateFilament"]}</div>
-      <div class="plate-scan"></div>
-    </div></div>
+    <canvas class="plate-canvas" role="img" aria-describedby="plate-desc" aria-label="{t("The print plate with starter bears", "Die Druckplatte mit Starter-Bären")}"></canvas>
+    <div class="plate-label" data-plate-label>{strings["plateFilament"]}</div>
+    <img class="plate-fallback" src="{image_map["fdm-prepare.png"][2]}" width="{image_map["fdm-prepare.png"][0]}" height="{image_map["fdm-prepare.png"][1]}" alt="{t("The plate in HybridSlicer with the starter bear", "Die Platte in HybridSlicer mit dem Starter-Bären")}" loading="lazy" decoding="async">
   </div>
   <div class="plate-panel-cell">
-    <div class="plate-panel" role="group" aria-label="{t("Slicer controls", "Slicer-Bedienung")}">
+    <div class="plate-panel" data-print="filament" role="group" aria-label="{t("Slicer controls", "Slicer-Bedienung")}">
       <div class="plate-panel__row">
-        <span class="plate-panel__label" data-plate-status aria-live="polite">{strings["ready"].replace("{n}", "4")}</span>
+        <span class="plate-panel__label" data-plate-status aria-live="polite">{strings["ready"].replace("{n}", "3")}</span>
         <div class="plate-panel__actions">
           <div class="mode-switch" role="group" aria-label="{t("Printer type", "Druckerart")}"><button type="button" data-mode="filament" aria-pressed="true">Filament</button><button type="button" data-mode="resin" aria-pressed="false">Resin</button></div>
           <button class="panel-btn" type="button" data-plate-arrange><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>{t("Arrange", "Anordnen")}</button>

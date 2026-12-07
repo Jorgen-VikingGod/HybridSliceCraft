@@ -22,6 +22,7 @@ repository, so the site follows each release. Rebuild after any of these change:
 | Every feature, the apt, Flatpak and checksum commands | the `## Features` and `## Download` sections of `README.md` |
 | Screenshots on the start page | `docs/*.png` and `docs/manual/images/` (made by `docs/make-pictures.sh`) |
 | Icons and the share picture | `assets/icon-256.png`, `assets/icon-512.png` |
+| The starter bears on the start page's plate | `website/src/bear.bin`, the program's starter bear made coarser; remake it with `cargo test website_bear -- --ignored` when the bear changes |
 
 `build.py` reads the README by its structure: each `<details>` block under `## Features` becomes
 an entry of the feature list, and the commands under `## Download` are found by what they run
@@ -36,7 +37,7 @@ exist yet.
 | --- | --- |
 | `build.py` | Reads the repository, renders Markdown, makes the pictures, writes every page |
 | `pages.py` | The pages and their wording, each in English and German |
-| `src/site.css`, `src/site.js` | Look and behaviour (theme, language, the plate on the start page, the wiki's search) |
+| `src/site.css`, `src/site.js` | Look and behaviour (theme, language, the 3D plate on the start page drawn with WebGL, the wiki's search) |
 | `src/fonts/` | IBM Plex Sans, IBM Plex Mono and Archivo, under the SIL Open Font License (`OFL.txt`) |
 | `src/htaccess` | Server settings, copied to `dist/.htaccess` |
 
