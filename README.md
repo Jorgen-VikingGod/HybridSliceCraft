@@ -16,6 +16,7 @@ One native program written in Rust that draws on the graphics card.
 </p>
 
 <p align="center">
+<b><a href="https://hybridslicer.de">hybridslicer.de</a></b> ·
 <a href="#features">Features</a> ·
 <a href="#download">Download</a> ·
 <a href="#getting-started">Getting started</a> ·
@@ -44,6 +45,8 @@ One native program written in Rust that draws on the graphics card.
 
 <p align="center">
 <b><a href="docs/manual.md">Read the manual</a></b>: every feature explained, with pictures, examples and hints.
+Also on the website, <a href="https://hybridslicer.de/wiki/">hybridslicer.de/wiki</a>, with every release's
+<a href="https://hybridslicer.de/changelog/">changelog</a>.
 </p>
 
 <p align="center">
@@ -321,6 +324,18 @@ All of them are pinned to one commit of craft-libs in `Cargo.toml`.
 | `src/slicing.rs`, `src/geom.rs`, `src/mesh.rs` | Cutting meshes into layers, 2D polygons, triangle meshes |
 | `src/mcp/` | The MCP server behind `--mcp` |
 | `src/i18n/translations.tsv` | Interface text in English, German, French and Spanish |
+
+</details>
+
+<details>
+<summary><b>The website</b></summary>
+
+[hybridslicer.de](https://hybridslicer.de) is made from this repository by
+[`website/build.py`](website/build.py): the wiki from the manual, the changelog from
+`release-notes/`, the download links from the version, and the feature list and install commands
+from this README (so keep the `<details>` blocks under Features and the commands under Download in
+shape). The [Website workflow](.github/workflows/website.yml) puts it online whenever these change
+on `main` and after each release; [website/README.md](website/README.md) explains the setup.
 
 </details>
 
