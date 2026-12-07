@@ -14,7 +14,7 @@
 #   variable HOSTINGER_SSH_USER       the user, like u123456789
 #   variable HOSTINGER_SSH_PORT       optional, 65002 by default
 #   variable HOSTINGER_PATH           optional, domains/hybridslicer.de/public_html by default
-# While they are missing, the upload is skipped with a warning.
+# While one is missing or still says CHANGE_ME, the upload is skipped with a warning.
 
 name: Website
 
@@ -96,10 +96,13 @@ jobs:
           HOSTINGER_PATH: ${{ vars.HOSTINGER_PATH }}
         run: |
           set -euo pipefail
-          if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ] || [ -z "$HOSTINGER_SSH_HOST" ] || [ -z "$HOSTINGER_SSH_USER" ]; then
-            echo "::warning::The Hostinger secrets or variables are missing (see the top of website.yml): the site was built but not uploaded."
-            exit 0
-          fi
+          # Empty or still CHANGE_ME (the placeholder they were created with): build only.
+          for value in "$SSH_KEY" "$KNOWN_HOSTS" "$HOSTINGER_SSH_HOST" "$HOSTINGER_SSH_USER"; do
+            if [ -z "$value" ] || [ "$value" = CHANGE_ME ]; then
+              echo "::warning::The Hostinger secrets or variables aren't filled in yet (see the top of website.yml): the site was built but not uploaded."
+              exit 0
+            fi
+          done
           dir="$RUNNER_TEMP/ssh"
           install -d -m 700 "$dir"
           printf '%s\n' "$SSH_KEY" > "$dir/key"
