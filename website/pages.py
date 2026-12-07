@@ -367,8 +367,6 @@ def partner(c, image_map, **_):
     issue = REPO + "/issues/new?title="
     printer_link = issue + "Printer%20profiles%3A%20"
     material_link = issue + "Material%20profiles%3A%20"
-    works = ["Marlin", "Klipper", "RepRapFirmware", "OctoPrint", "Moonraker", "PrusaLink", "Duet", "SL1", "CTB", "GOO", "Anycubic", "NanoDLP", "LUMEN"]
-    group = "".join(f'<li class="partner-marquee__item">{icon("layers")}{w}</li>' for w in works)
 
     def program(kicker, title, text, points, status, link):
         lis = "".join(f"<li>{p}</li>" for p in points)
@@ -396,10 +394,6 @@ def partner(c, image_map, **_):
     <p class="pp-note">{t("Both programs are free of charge and reviewed in the open on GitHub. A preset in HybridSlicer is not a certification of quality — every user should still print a small test first.", "Beide Programme sind kostenlos und werden offen auf GitHub geprüft. Ein Profil in HybridSlicer ist keine Qualitätszertifizierung — jeder sollte trotzdem zuerst einen kleinen Test drucken.")}</p>
   </div>
 </header>
-<section class="partner-marquee" aria-label="{t("Firmware and file types it works with", "Unterstützte Firmware und Dateitypen")}">
-  <p class="partner-marquee__label">{t("Works with", "Arbeitet mit")}</p>
-  <div class="partner-marquee__viewport"><div class="partner-marquee__track"><ul class="partner-marquee__group">{group}</ul><ul class="partner-marquee__group" aria-hidden="true">{group}</ul></div></div>
-</section>
 <section class="section">
   <div class="container">
     {section_head(t("Two independent programs", "Zwei unabhängige Programme"), t("Choose the program that matches your goal", "Wählen Sie das passende Programm"), t("Each program has its own meaning and review. Vendors may apply for one or submit separate applications for both.", "Jedes Programm hat eine eigene Bedeutung und Prüfung. Hersteller können sich für eines oder getrennt für beide bewerben."))}
