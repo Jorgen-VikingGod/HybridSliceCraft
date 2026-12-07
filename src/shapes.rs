@@ -607,3 +607,42 @@ mod range_tests {
         assert_eq!(c.parts[3].pressure_advance, Some(0.02));
     }
 }
+
+#[cfg(test)]
+mod website_tests {
+    use super::*;
+
+    /// Writes the starter bear, coarser, for the plate on the website's start page
+    /// (website/src/bear.bin, read by website/src/site.js). Run it again when the bear changes:
+    ///
+    ///     cargo test website_bear -- --ignored
+    ///
+    /// The file: the counts of corners and triangles (u32 each), then each corner as x, y, z
+    /// (f32, mm, the bear standing on z = 0), then each triangle as three corner numbers (u16).
+    /// Everything little-endian.
+    #[test]
+    #[ignore]
+    fn website_bear() {
+        let voxel: f32 = std::env::var("BEAR_VOXEL").ok().and_then(|v| v.parse().ok()).unwrap_or(2.0);
+        let m = starter_bear(voxel);
+        let lo = m.bounds().0;
+        assert!(m.v.len() < 65536, "too many corners for u16: {}", m.v.len());
+        let mut out = Vec::new();
+        out.extend((m.v.len() as u32).to_le_bytes());
+        out.extend((m.t.len() as u32).to_le_bytes());
+        for p in &m.v {
+            for c in [p.x, p.y, p.z - lo.z] {
+                out.extend(c.to_le_bytes());
+            }
+        }
+        for t in &m.t {
+            for i in t {
+                out.extend((*i as u16).to_le_bytes());
+            }
+        }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("website/src/bear.bin");
+        std::fs::write(&path, &out).unwrap();
+        let (a, b) = m.bounds();
+        println!("{} corners, {} triangles, {} bytes, size {:?}", m.v.len(), m.t.len(), out.len(), b - a);
+    }
+}

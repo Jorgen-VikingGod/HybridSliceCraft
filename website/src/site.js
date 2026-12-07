@@ -92,199 +92,315 @@
     }
   }
 
-  /* ---------- the plate: arrange, slice and scrub through layers ---------- */
+  /* ---------- the plate: starter bears in 3D, sliced and scrubbed through layer by layer ---------- */
+  // Drawn with WebGL in the app's look: a grid plate outlined in the mode's colour (orange for
+  // filament, teal for resin), the starter bear (assets/bear.bin, from src/shapes.rs) and, for
+  // resin, a smaller plate with the bears on a raft and supports.
   var stage = $("[data-plate]");
   if (stage) initPlate(stage);
 
   function initPlate(stage) {
     var S = JSON.parse($("#plate-strings").textContent);
-    var viewport = $(".plate-viewport", stage), world = $(".plate-world", stage), scan = $(".plate-scan", stage);
-    var panel = $(".plate-panel");
+    var canvas = $(".plate-canvas", stage), plateLabel = $("[data-plate-label]", stage);
+    var cell = $(".plate-panel-cell"), panel = $(".plate-panel");
     var status = $("[data-plate-status]", panel), sliceBtn = $("[data-plate-slice]", panel), sliceLabel = $("[data-plate-slice-label]", panel);
     var arrangeBtn = $("[data-plate-arrange]", panel), progressRow = $("[data-plate-progress]", panel), progressFill = $(".plate-progress__fill", panel), progressVal = $("[data-plate-progress-val]", panel);
     var scrubRow = $("[data-plate-scrub]", panel), range = $(".plate-range", panel), layerVal = $("[data-plate-layer]", panel), zVal = $("[data-plate-z]", panel), playBtn = $("[data-plate-play]", panel), playLabel = $("[data-plate-play-label]", panel);
-    var modeBtns = $$(".mode-switch button", panel), plateLabel = $(".plate-label", stage);
+    var modeBtns = $$(".mode-switch button", panel);
+    var gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
+    var fail = function () { stage.classList.add("no-webgl"); if (cell) cell.hidden = true; };
+    if (!gl || !window.fetch) { fail(); return; }
+    fetch(stage.getAttribute("data-bear")).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject(); }).then(start, fail);
 
-    var STEP = 6;           // plate units between two drawn layers
-    var LAYER_MM = 0.2;     // what one drawn layer stands for, for the readout
-    var objects = [
-      { shape: "dome", r: 78, h: 96, color: "#2cbeb2", pos: [[-120, -70], [110, 90], [-60, 120]] },
-      { shape: "box", r: 52, h: 120, color: "#f08a3c", pos: [[110, -100], [-120, -110], [130, 20]] },
-      { shape: "vase", r: 48, h: 132, color: "#9aa57f", pos: [[-10, 120], [20, -40], [-150, 40]] },
-      { shape: "tower", r: 20, h: 132, color: "#c9ced8", pos: [[170, 160], [-180, 170], [180, -170]] }
-    ];
-    var arrangement = 0, mode = "filament", state = "prepare", maxLayer = 0, u = 1;
-    var rotZ = -28, rotX = 62;
+    function start(buf) {
+      /* the bear: corners (x, y, z in mm), triangles; centred on x and y, standing on z = 0 */
+      var nv = new Uint32Array(buf, 0, 2), pos = new Float32Array(buf, 8, nv[0] * 3), idx = new Uint16Array(buf, 8 + nv[0] * 12, nv[1] * 3);
+      var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], i, k;
+      for (i = 0; i < pos.length; i += 3) for (k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[i + k]); hi[k] = Math.max(hi[k], pos[i + k]); }
+      var cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, bearH = hi[2] - lo[2];
+      for (i = 0; i < pos.length; i += 3) { pos[i] -= cx; pos[i + 1] -= cy; pos[i + 2] -= lo[2]; }
+      var nrm = new Float32Array(pos.length);
+      for (i = 0; i < idx.length; i += 3) {
+        var a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+        var ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+        var vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+        var fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx;
+        [a, b, c].forEach(function (j) { nrm[j] += fx; nrm[j + 1] += fy; nrm[j + 2] += fz; });
+      }
 
-    function radiusAt(o, z) {
-      var t = z / o.h;
-      if (o.shape === "dome") return Math.max(8, o.r * Math.sqrt(Math.max(0, 1 - t * t)));
-      if (o.shape === "vase") return o.r * (0.78 + 0.26 * Math.sin(t * Math.PI * 1.35 + 0.3));
-      return o.r;
-    }
-    function colourFor(o, z, H) {
-      if (state === "preview") {
-        var t = z / H, stops = [[0, [43, 95, 158]], [0.4, [44, 190, 178]], [0.75, [232, 186, 74]], [1, [240, 138, 60]]];
-        for (var i = 1; i < stops.length; i++) {
-          if (t <= stops[i][0]) {
-            var a = stops[i - 1], b = stops[i], k = (t - a[0]) / (b[0] - a[0]);
-            return "rgb(" + [0, 1, 2].map(function (c) { return Math.round(a[1][c] + (b[1][c] - a[1][c]) * k); }).join(",") + ")";
+      var MODES = {
+        filament: { w: 220, d: 220, layer: 0.2, scale: 1.4, lift: 0, label: S.plateFilament,
+          places: [[[-60, -30, 25], [45, 50, -20], [55, -50, -40]], [[-68, 0, 0], [0, 0, 0], [68, 0, 0]]] },
+        resin: { w: 130, d: 82, layer: 0.05, scale: 0.9, lift: 6, label: S.plateResin,
+          places: [[[-30, -8, 20], [31, 10, -25]], [[-29, 0, 0], [29, 0, 0]]] }
+      };
+
+      /* resin supports, in the bear's own millimetres: a raft and pillars up to its underside */
+      function underside(px, py) {
+        var best = Infinity;
+        for (var t = 0; t < idx.length; t += 3) {
+          var a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+          var x1 = pos[a], y1 = pos[a + 1], x2 = pos[b], y2 = pos[b + 1], x3 = pos[c], y3 = pos[c + 1];
+          var den = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3);
+          if (Math.abs(den) < 1e-9) continue;
+          var l1 = ((y2 - y3) * (px - x3) + (x3 - x2) * (py - y3)) / den, l2 = ((y3 - y1) * (px - x3) + (x1 - x3) * (py - y3)) / den, l3 = 1 - l1 - l2;
+          if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+          best = Math.min(best, l1 * pos[a + 2] + l2 * pos[b + 2] + l3 * pos[c + 2]);
+        }
+        return best;
+      }
+      function supports(lift) {
+        var tri = [], RAFT = 1.1, pts = [], x, y;
+        for (x = lo[0] - cx + 3; x < hi[0] - cx - 2; x += 5) for (y = lo[1] - cy + 3; y < hi[1] - cy - 2; y += 5) {
+          var z = underside(x, y);
+          if (z < 14) pts.push([x, y, z]);
+        }
+        var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+        pts.forEach(function (p) { bx0 = Math.min(bx0, p[0]); by0 = Math.min(by0, p[1]); bx1 = Math.max(bx1, p[0]); by1 = Math.max(by1, p[1]); });
+        function quad(a, b, c, d, n) { [a, b, c, a, c, d].forEach(function (p) { tri.push(p[0], p[1], p[2], n[0], n[1], n[2]); }); }
+        var m = 3, X0 = bx0 - m, X1 = bx1 + m, Y0 = by0 - m, Y1 = by1 + m, Z = RAFT, s = 1.2;
+        quad([X0 + s, Y0 + s, Z], [X1 - s, Y0 + s, Z], [X1 - s, Y1 - s, Z], [X0 + s, Y1 - s, Z], [0, 0, 1]);
+        quad([X0, Y0, 0], [X1, Y0, 0], [X1 - s, Y0 + s, Z], [X0 + s, Y0 + s, Z], [0, -0.7, 0.7]);
+        quad([X1, Y0, 0], [X1, Y1, 0], [X1 - s, Y1 - s, Z], [X1 - s, Y0 + s, Z], [0.7, 0, 0.7]);
+        quad([X1, Y1, 0], [X0, Y1, 0], [X0 + s, Y1 - s, Z], [X1 - s, Y1 - s, Z], [0, 0.7, 0.7]);
+        quad([X0, Y1, 0], [X0, Y0, 0], [X0 + s, Y0 + s, Z], [X0 + s, Y1 - s, Z], [-0.7, 0, 0.7]);
+        pts.forEach(function (p) {
+          var top = lift + p[2] + 0.3, N = 8, r0 = 0.85, r1 = 0.35, tip = top - 1.4;
+          for (var j = 0; j < N; j++) {
+            var a0 = j / N * 2 * Math.PI, a1 = (j + 1) / N * 2 * Math.PI, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+            quad([p[0] + c0 * r0, p[1] + s0 * r0, Z], [p[0] + c1 * r0, p[1] + s1 * r0, Z], [p[0] + c1 * r0, p[1] + s1 * r0, tip], [p[0] + c0 * r0, p[1] + s0 * r0, tip], [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0]);
+            quad([p[0] + c0 * r0, p[1] + s0 * r0, tip], [p[0] + c1 * r0, p[1] + s1 * r0, tip], [p[0] + c1 * r1, p[1] + s1 * r1, top], [p[0] + c0 * r1, p[1] + s0 * r1, top], [Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0.4]);
           }
+        });
+        return new Float32Array(tri);
+      }
+
+      /* WebGL */
+      function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+      function program(vs, fs) {
+        var p = gl.createProgram();
+        gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        return p;
+      }
+      var meshProg = program(
+        "attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform mat4 m;varying vec3 wp;varying vec3 wn;" +
+        "void main(){vec4 w=m*vec4(p,1.);wp=w.xyz;wn=(m*vec4(n,0.)).xyz;gl_Position=vp*w;}",
+        "precision mediump float;uniform vec3 base;uniform vec3 eye;uniform float cut;uniform float below;uniform float top;uniform float stripe;varying vec3 wp;varying vec3 wn;" +
+        "vec3 ramp(float t){t=clamp(t,0.,1.);vec3 a=vec3(.17,.37,.62),b=vec3(.17,.75,.70),c=vec3(.91,.73,.29),d=vec3(.94,.54,.24);" +
+        "if(t<.4)return mix(a,b,t/.4);if(t<.75)return mix(b,c,(t-.4)/.35);return mix(c,d,(t-.75)/.25);}" +
+        "void main(){if(wp.z>cut)discard;vec3 col=base;if(wp.z<below){col=ramp(wp.z/top);if(fract(wp.z/stripe)<.2)col*=.78;}" +
+        "vec3 N=normalize(wn);if(!gl_FrontFacing){N=-N;col*=.5;}vec3 L1=normalize(vec3(-.45,-.6,.75)),L2=normalize(vec3(.6,.35,.45)),V=normalize(eye-wp);" +
+        "float d=.42+.52*max(dot(N,L1),0.)+.22*max(dot(N,L2),0.);float s=pow(max(dot(reflect(-L1,N),V),0.),24.)*.16;gl_FragColor=vec4(col*d+s,1.);}");
+      var flatProg = program("attribute vec3 p;uniform mat4 vp;void main(){gl_Position=vp*vec4(p,1.);}",
+        "precision mediump float;uniform vec4 c;void main(){gl_FragColor=c;}");
+      function buffer(data, target) { var b = gl.createBuffer(); gl.bindBuffer(target || gl.ARRAY_BUFFER, b); gl.bufferData(target || gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
+      var bearPos = buffer(pos), bearNrm = buffer(nrm), bearIdx = buffer(idx, gl.ELEMENT_ARRAY_BUFFER);
+      var supLift = MODES.resin.lift / MODES.resin.scale, supData = supports(supLift), supBuf = buffer(supData), supCount = supData.length / 6;
+      var plateBuf = gl.createBuffer();
+      gl.enable(gl.DEPTH_TEST);
+
+      /* matrices (column-major, as WebGL wants them) */
+      function mul(a, b) { var o = new Float32Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+      function perspective(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }
+      function lookAt(e, c, u) {
+        var z = norm([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = norm(cross(u, z)), y = cross(z, x);
+        return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
+      }
+      function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+      function model(x, y, z, deg, s) { var r = deg * Math.PI / 180, c = Math.cos(r) * s, n = Math.sin(r) * s; return new Float32Array([c, n, 0, 0, -n, c, 0, 0, 0, 0, s, 0, x, y, z, 1]); }
+
+      /* state */
+      var mode = "filament", state = "prepare", arrangement = 0, arrangeT = 1, from = null;
+      var plateW = 220, plateD = 220, sweep = 0, layers = 1, shown = 1;
+      var yaw = -0.62, pitch = 0.58, raf = 0, slicing = 0, playing = null;
+      function M() { return MODES[mode]; }
+      function topZ() { return bearH * M().scale + M().lift; }
+      function places() { return M().places[arrangement]; }
+      function current() {
+        var to = places(), e = arrangeT * arrangeT * (3 - 2 * arrangeT);
+        return to.map(function (p, j) { var f = from && from[j] ? from[j] : p; return [f[0] + (p[0] - f[0]) * e, f[1] + (p[1] - f[1]) * e, f[2] + (p[2] - f[2]) * e]; });
+      }
+      function colours() {
+        var dark = document.documentElement.getAttribute("data-theme") !== "light";
+        return {
+          grid: dark ? [0.87, 0.89, 0.91, 0.17] : [0.11, 0.13, 0.16, 0.16],
+          fill: dark ? [1, 1, 1, 0.045] : [0.11, 0.13, 0.16, 0.05],
+          accent: mode === "resin" ? (dark ? [0.17, 0.75, 0.7, 1] : [0, 0.46, 0.42, 1]) : (dark ? [0.94, 0.54, 0.24, 1] : [0.78, 0.36, 0.05, 1]),
+          bear: mode === "resin" ? [0.64, 0.67, 0.73] : [0.91, 0.51, 0.23],
+          support: [0.72, 0.75, 0.8]
+        };
+      }
+      function plateGeometry(w, d) {
+        var v = [], x, y, hw = w / 2, hd = d / 2, t = Math.max(w, d) / 260;
+        for (x = -hw; x <= hw + 0.01; x += 10) v.push(x, -hd, 0, x, hd, 0);
+        for (y = -hd; y <= hd + 0.01; y += 10) v.push(-hw, y, 0, hw, y, 0);
+        var lines = v.length / 3;
+        function rect(x0, y0, x1, y1) { v.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0); }
+        rect(-hw, -hd, hw, hd);                                         // the fill
+        rect(-hw - t, -hd - t, hw + t, -hd + t); rect(-hw - t, hd - t, hw + t, hd + t);   // the outline
+        rect(-hw - t, -hd, -hw + t, hd); rect(hw - t, -hd, hw + t, hd);
+        gl.bindBuffer(gl.ARRAY_BUFFER, plateBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW);
+        return lines;
+      }
+
+      function draw() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
+        if (!W || !H) return;
+        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+        gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        // The camera only partly follows the plate's size, so the resin plate looks smaller than the filament one.
+        var asp = W / H, fov = 0.5, R = 0.55 * Math.sqrt(plateW * plateW + plateD * plateD) / 2 + 0.45 * 155;
+        var dist = R / Math.sin(fov / 2) * (asp < 1.4 ? 1.4 / asp : 1) * 0.92;
+        var target = [0, 0, topZ() * 0.3];
+        var eye = [target[0] + dist * Math.sin(yaw) * Math.cos(pitch), target[1] - dist * Math.cos(yaw) * Math.cos(pitch), target[2] + dist * Math.sin(pitch)];
+        var vp = mul(perspective(fov, asp, 1, dist * 4), lookAt(eye, target, [0, 0, 1]));
+        var col = colours(), lines = plateGeometry(plateW, plateD);
+
+        // The plate: fill, grid and outline, without writing depth.
+        gl.useProgram(flatProg); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "vp"), false, vp);
+        var ploc = gl.getAttribLocation(flatProg, "p"), cloc = gl.getUniformLocation(flatProg, "c");
+        gl.bindBuffer(gl.ARRAY_BUFFER, plateBuf); gl.enableVertexAttribArray(ploc); gl.vertexAttribPointer(ploc, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4fv(cloc, col.fill); gl.drawArrays(gl.TRIANGLES, lines, 6);
+        gl.uniform4fv(cloc, col.grid); gl.drawArrays(gl.LINES, 0, lines);
+        gl.uniform4fv(cloc, col.accent); gl.drawArrays(gl.TRIANGLES, lines + 6, 24);
+        gl.depthMask(true); gl.disable(gl.BLEND);
+
+        // The bears, and in resin mode their supports.
+        gl.useProgram(meshProg);
+        var U = function (n) { return gl.getUniformLocation(meshProg, n); };
+        var pl = gl.getAttribLocation(meshProg, "p"), nl = gl.getAttribLocation(meshProg, "n");
+        gl.uniformMatrix4fv(U("vp"), false, vp); gl.uniform3fv(U("eye"), eye);
+        var cut = state === "preview" ? shown * M().layer + 1e-3 : 1e9, below = state === "preview" ? 1e9 : state === "slicing" ? sweep : -1;
+        gl.uniform1f(U("cut"), cut); gl.uniform1f(U("below"), below); gl.uniform1f(U("top"), topZ()); gl.uniform1f(U("stripe"), mode === "resin" ? 0.6 : 1.0);
+        gl.enableVertexAttribArray(pl); gl.enableVertexAttribArray(nl);
+        current().forEach(function (p) {
+          var s = M().scale;
+          gl.uniform3fv(U("base"), col.bear);
+          gl.uniformMatrix4fv(U("m"), false, model(p[0], p[1], M().lift, p[2], s));
+          gl.bindBuffer(gl.ARRAY_BUFFER, bearPos); gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, bearNrm); gl.vertexAttribPointer(nl, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bearIdx); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+          if (mode === "resin") {
+            gl.uniform3fv(U("base"), col.support);
+            gl.uniformMatrix4fv(U("m"), false, model(p[0], p[1], 0, p[2], s));
+            gl.bindBuffer(gl.ARRAY_BUFFER, supBuf); gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(nl, 3, gl.FLOAT, false, 24, 12);
+            gl.drawArrays(gl.TRIANGLES, 0, supCount);
+          }
+        });
+
+        // While slicing, a plane in the mode's colour climbs through the models.
+        if (state === "slicing") {
+          var hw = plateW / 2, hd = plateD / 2, a = col.accent;
+          gl.useProgram(flatProg); gl.enable(gl.BLEND); gl.depthMask(false);
+          gl.bindBuffer(gl.ARRAY_BUFFER, plateBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-hw, -hd, sweep, hw, -hd, sweep, hw, hd, sweep, -hw, -hd, sweep, hw, hd, sweep, -hw, hd, sweep]), gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(ploc, 3, gl.FLOAT, false, 0, 0);
+          gl.uniform4fv(cloc, [a[0], a[1], a[2], 0.13]); gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.depthMask(true); gl.disable(gl.BLEND);
         }
       }
-      if (mode === "resin") return o.shape === "tower" ? "rgba(201,206,216,.35)" : "rgba(60,200,188,.55)";
-      return o.color;
-    }
 
-    // Build every object as a stack of layers.
-    objects.forEach(function (o, idx) {
-      var el = document.createElement("div");
-      el.className = "plate-obj";
-      el.setAttribute("data-obj", idx);
-      var shadow = document.createElement("div"); shadow.className = "plate-shadow"; el.appendChild(shadow);
-      var ring = document.createElement("div"); ring.className = "plate-ring"; el.appendChild(ring);
-      o.layers = [];
-      for (var z = 0; z <= o.h; z += STEP) {
-        var l = document.createElement("div");
-        l.className = "plate-layer";
-        l._z = z;
-        el.appendChild(l);
-        o.layers.push(l);
+      function frame() {
+        raf = 0;
+        var busy = false, M0 = M();
+        plateW += (M0.w - plateW) * 0.16; plateD += (M0.d - plateD) * 0.16;
+        if (Math.abs(M0.w - plateW) > 0.2 || Math.abs(M0.d - plateD) > 0.2) busy = true; else { plateW = M0.w; plateD = M0.d; }
+        if (arrangeT < 1) { arrangeT = Math.min(1, arrangeT + 0.045); busy = true; }
+        draw();
+        if (busy) kick();
       }
-      o.el = el;
-      world.appendChild(el);
-    });
-    maxLayer = Math.max.apply(null, objects.map(function (o) { return o.layers.length; }));
+      function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
-    function layout() {
-      var w = stage.clientWidth, h = stage.clientHeight;
-      u = Math.max(0.42, Math.min(0.92, w < 700 ? w / 600 : w / 720, w < 700 ? h / 330 : h / 500));
-      world.style.setProperty("--u", u + "px");
-      world.style.transform = "rotateX(" + rotX + "deg) rotateZ(" + rotZ + "deg)";
-      objects.forEach(function (o) {
-        var p = o.pos[arrangement];
-        o.el.style.transform = "translate3d(" + p[0] * u + "px," + p[1] * u + "px,0)";
-        var sh = o.el.children[0], ring = o.el.children[1], d = (o.r * 2 + 26) * u;
-        sh.style.width = sh.style.height = d + "px";
-        ring.style.width = ring.style.height = (o.r * 2 + 18) * u + "px";
-        o.layers.forEach(function (l) {
-          var r = radiusAt(o, l._z) * u, size = 2 * r;
-          l.style.width = size + "px"; l.style.height = size + "px";
-          l.style.borderRadius = (o.shape === "box" || o.shape === "tower") ? 4 * u + "px" : "50%";
-          l.style.transform = "translate(-50%,-50%) translateZ(" + l._z * u + "px)";
+      /* the panel */
+      function setStatus(text, done) { status.textContent = text; if (done) status.setAttribute("data-status", "done"); else status.removeAttribute("data-status"); }
+      function showLayers(n) {
+        shown = n;
+        layerVal.textContent = n + " / " + layers;
+        zVal.textContent = (n * M().layer).toFixed(2) + " mm";
+        range.setAttribute("aria-valuetext", S.layer + " " + n + " / " + layers);
+        kick();
+      }
+      function toPrepare() {
+        state = "prepare"; stopPlay(); cancelAnimationFrame(slicing);
+        progressRow.hidden = true; scrubRow.hidden = true;
+        sliceBtn.classList.add("is-idle"); sliceLabel.textContent = S.slice; sliceBtn.removeAttribute("aria-disabled");
+        setStatus(S.ready.replace("{n}", places().length));
+        kick();
+      }
+      function slice() {
+        if (state === "slicing") return;
+        if (state === "preview") { toPrepare(); return; }
+        state = "slicing"; stopPlay();
+        sliceBtn.classList.remove("is-idle"); sliceBtn.setAttribute("aria-disabled", "true");
+        progressRow.hidden = false; scrubRow.hidden = true;
+        setStatus(S.generating);
+        var t0 = performance.now(), dur = 2300;
+        (function step(now) {
+          var t = Math.max(0, Math.min(1, (now - t0) / dur)), pct = Math.round(t * 100);
+          progressFill.style.width = pct + "%"; progressVal.textContent = pct + "%";
+          sliceLabel.textContent = S.slicing + " " + pct + "%";
+          sweep = t * topZ(); draw();
+          if (t < 1) slicing = requestAnimationFrame(step); else done();
+        })(t0);
+      }
+      function done() {
+        state = "preview";
+        progressRow.hidden = true; scrubRow.hidden = false;
+        sliceBtn.removeAttribute("aria-disabled"); sliceLabel.textContent = S.reslice;
+        setStatus(S.complete, true);
+        layers = Math.ceil(topZ() / M().layer);
+        range.max = layers; range.value = layers; showLayers(layers);
+      }
+      function stopPlay() { if (playing) { clearInterval(playing); playing = null; } playLabel.textContent = S.play; }
+      function play() {
+        if (playing) { stopPlay(); return; }
+        var n = +range.value >= layers ? 0 : +range.value, stepBy = Math.max(1, Math.round(layers / 120));
+        playLabel.textContent = S.pause;
+        playing = setInterval(function () {
+          n = Math.min(layers, n + stepBy); range.value = n; showLayers(n);
+          if (n >= layers) stopPlay();
+        }, 30);
+      }
+
+      sliceBtn.addEventListener("click", slice);
+      playBtn.addEventListener("click", play);
+      range.addEventListener("input", function () { stopPlay(); showLayers(+range.value); });
+      arrangeBtn.addEventListener("click", function () {
+        from = current(); arrangement = (arrangement + 1) % M().places.length; arrangeT = 0; kick();
+      });
+      modeBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = b.getAttribute("data-mode");
+          if (m === mode) return;
+          mode = m; from = null; arrangeT = 1;
+          modeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          panel.setAttribute("data-print", mode);
+          plateLabel.textContent = M().label;
+          toPrepare();
         });
       });
-      paint();
-    }
-    function paint() {
-      var H = Math.max.apply(null, objects.map(function (o) { return o.h; }));
-      objects.forEach(function (o) {
-        o.layers.forEach(function (l, i) {
-          var c = colourFor(o, l._z, H);
-          l.style.backgroundColor = c;
-          var top = i === o.layers.length - 1;
-          l.style.boxShadow = top ? "inset 0 0 0 " + Math.max(1, 1.5 * u) + "px rgba(255,255,255,.35)" : "inset 0 0 0 1px rgba(0,0,0,.28)";
-        });
+
+      // Drag to turn the plate.
+      var dragging = false, sx = 0, sy = 0, y0 = 0, p0 = 0;
+      canvas.addEventListener("pointerdown", function (e) { dragging = true; sx = e.clientX; sy = e.clientY; y0 = yaw; p0 = pitch; canvas.setPointerCapture(e.pointerId); canvas.classList.add("is-dragging"); });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        yaw = y0 - (e.clientX - sx) * 0.008;
+        pitch = Math.max(0.2, Math.min(1.25, p0 + (e.clientY - sy) * 0.006));
+        kick();
       });
-    }
-    function showLayers(n) {
-      objects.forEach(function (o) { o.layers.forEach(function (l, i) { l.classList.toggle("is-hidden", i >= n); }); });
-      layerVal.textContent = n + " / " + maxLayer;
-      zVal.textContent = (n * LAYER_MM).toFixed(2) + " mm";
-      range.setAttribute("aria-valuetext", S.layer + " " + n + " / " + maxLayer);
-    }
-    function setStatus(text, done) { status.textContent = text; if (done) status.setAttribute("data-status", "done"); else status.removeAttribute("data-status"); }
+      var end = function () { dragging = false; canvas.classList.remove("is-dragging"); };
+      canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
 
-    function toPrepare() {
-      state = "prepare"; stopPlay();
-      progressRow.hidden = true; scrubRow.hidden = true; scan.classList.remove("is-on");
-      sliceBtn.classList.add("is-idle"); sliceLabel.textContent = S.slice; sliceBtn.removeAttribute("aria-disabled");
-      setStatus(S.ready.replace("{n}", objects.length));
-      showLayers(maxLayer); paint();
-      stage.setAttribute("data-mode", "prepare");
+      // Redraw on resizing and when the theme changes.
+      if (window.ResizeObserver) new ResizeObserver(kick).observe(canvas); else window.addEventListener("resize", kick);
+      new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      toPrepare();
     }
-    var slicing = null;
-    function slice() {
-      if (state === "slicing") return;
-      if (state === "preview") { toPrepare(); return; }
-      state = "slicing"; stage.setAttribute("data-mode", "slicing");
-      sliceBtn.classList.remove("is-idle"); sliceBtn.setAttribute("aria-disabled", "true");
-      progressRow.hidden = false; scrubRow.hidden = true; scan.classList.add("is-on");
-      setStatus(S.generating);
-      var start = performance.now(), dur = 2300;
-      cancelAnimationFrame(slicing);
-      (function step(now) {
-        var t = Math.min(1, (now - start) / dur), pct = Math.round(t * 100);
-        progressFill.style.width = pct + "%"; progressVal.textContent = pct + "%";
-        sliceLabel.textContent = S.slicing + " " + pct + "%";
-        var H = 140 * u;
-        scan.style.transform = "translate(-50%,-50%) translateZ(" + (t * H) + "px)";
-        if (t < 1) slicing = requestAnimationFrame(step); else done();
-      })(start);
-    }
-    function done() {
-      state = "preview"; stage.setAttribute("data-mode", "preview");
-      scan.classList.remove("is-on"); progressRow.hidden = true; scrubRow.hidden = false;
-      sliceBtn.removeAttribute("aria-disabled"); sliceLabel.textContent = S.reslice;
-      setStatus(S.complete, true);
-      range.max = maxLayer; range.value = maxLayer;
-      paint(); showLayers(maxLayer);
-    }
-    var playing = null;
-    function stopPlay() { if (playing) { clearInterval(playing); playing = null; } playLabel.textContent = S.play; }
-    function play() {
-      if (playing) { stopPlay(); return; }
-      var n = +range.value >= maxLayer ? 0 : +range.value;
-      playLabel.textContent = S.pause;
-      playing = setInterval(function () {
-        n++; range.value = n; showLayers(n);
-        if (n >= maxLayer) stopPlay();
-      }, 90);
-    }
-
-    sliceBtn.addEventListener("click", slice);
-    playBtn.addEventListener("click", play);
-    range.addEventListener("input", function () { stopPlay(); showLayers(+range.value); });
-    arrangeBtn.addEventListener("click", function () {
-      arrangement = (arrangement + 1) % objects[0].pos.length; layout();
-    });
-    modeBtns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        mode = b.getAttribute("data-mode");
-        modeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        plateLabel.textContent = mode === "resin" ? S.plateResin : S.plateFilament;
-        LAYER_MM = mode === "resin" ? 0.05 : 0.2;
-        if (state === "preview") showLayers(+range.value);
-        paint();
-      });
-    });
-    // Pick an object (it gets a dashed ring, as in the app).
-    world.addEventListener("click", function (e) {
-      if (moved) return;
-      var obj = e.target.closest && e.target.closest(".plate-obj");
-      objects.forEach(function (o) { o.el.classList.toggle("is-picked", !!obj && o.el === obj && !o.el.classList.contains("is-picked")); });
-    });
-
-    // Drag to turn the plate.
-    var dragging = false, moved = false, sx = 0, sy = 0, startZ = 0, startX = 0;
-    viewport.addEventListener("pointerdown", function (e) {
-      dragging = true; moved = false; sx = e.clientX; sy = e.clientY; startZ = rotZ; startX = rotX;
-      viewport.setPointerCapture(e.pointerId);
-    });
-    viewport.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; viewport.classList.add("is-dragging"); }
-      rotZ = startZ - dx * 0.35;
-      rotX = Math.max(40, Math.min(72, startX - dy * 0.2));
-      world.style.transform = "rotateX(" + rotX + "deg) rotateZ(" + rotZ + "deg)";
-    });
-    var end = function () { dragging = false; viewport.classList.remove("is-dragging"); setTimeout(function () { moved = false; }, 0); };
-    viewport.addEventListener("pointerup", end);
-    viewport.addEventListener("pointercancel", end);
-
-    window.addEventListener("resize", layout);
-    layout(); toPrepare();
   }
 
   /* ---------- live data from GitHub (version, stars, direct downloads) ---------- */
