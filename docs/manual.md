@@ -683,7 +683,7 @@ You can change the keys in **Help → Keyboard shortcuts**. Each command has a r
 
 **Finding a command.** The **Help** menu starts with a search field. Type a few letters, and up to 15 commands from any menu show below it, each with the menu it is in. Click one, or pick it with the arrow keys and Enter, to run it.
 
-**Updates.** **Help → Check for updates…** looks for a newer release, and installs it where the program can (AppImage, Windows, macOS). It also looks once at start, quietly; the dialog has a switch to turn that off.
+**Updates.** **Help → Check for updates…** looks for a newer release. When there is one, a window shows what is new and offers **Update and Restart**: the program downloads the new version, checks it against the checksum GitHub publishes, installs it the way it was installed (the `.dmg`, the AppImage, or the `.deb`, which asks for your password) and starts again. Where it can't install itself (the Windows installer, the Flatpak file, a copy built from source) it offers **Download** instead. **Later** puts the window away. The program also looks once at start, quietly, and only says something when there is a new version; **Help → Check for updates at start** turns that off.
 
 # Command line
 

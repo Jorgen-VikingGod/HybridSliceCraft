@@ -40,6 +40,9 @@ libs = [
 ]
 
 [package.metadata.packager.deb]
+# The program's own name, which the updater looks the package up by; up to 0.28 it was
+# hybrid-slice-craft (packaging/deb/take-over.sh).
+package-name = "hybridslicecraft"
 depends = ["libxkbcommon0", "libwayland-client0", "libvulkan1 | libgl1"]
 
 [dependencies]
@@ -59,7 +62,7 @@ serde_json = "1"
 png = "0.18"
 pollster = "0.4"
 ahash = "0.8"
-# Checking for and downloading new versions (HTTPS through rustls, no system libraries).
+# Sending files to printers (network.rs; HTTPS through rustls, no system libraries).
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 # STEP files (Apache-2.0): read the solid's faces and cut them into triangles.
 truck-stepio = "0.3"
@@ -103,6 +106,8 @@ craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "98583
 craft-host = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b" }
 craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b" }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b" }
+# New releases: the check, the update prompt, downloading, checking and installing (updates.rs).
+craft-update = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b", features = ["ui"] }
 craft-font-catalog = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b" }
 craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "98583a57b50716aad72aa03b3088c079f8971a6b" }
 

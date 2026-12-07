@@ -43,19 +43,23 @@ jobs:
           - name: Windows (msi)
             os: windows-latest
             target: x86_64-pc-windows-msvc
+            asset: windows-x64
             formats: -f wix
           - name: macOS Apple silicon (dmg)
             os: macos-latest
             target: aarch64-apple-darwin
+            asset: macos-aarch64
             formats: -f dmg
           - name: macOS Intel (dmg)
             os: macos-latest
             target: x86_64-apple-darwin
+            asset: macos-x86_64
             formats: -f dmg
           - name: Linux (deb, AppImage)
             # The oldest supported Ubuntu, so the program runs on older systems too.
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            asset: linux-x86_64
             formats: -f deb -f appimage
     env:
       CARGO_BUILD_TARGET: ${{ matrix.target }}
@@ -192,6 +196,28 @@ jobs:
             if ($sig.Status -ne 'Valid') { throw "$($f.Name) is not validly signed" }
           }
 
+      - name: Let the package take over from hybrid-slice-craft, its old name
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          for deb in dist/*.deb; do
+            ./packaging/deb/take-over.sh "$deb"
+          done
+
+      - name: Name the files by platform
+        # hybridslicecraft-<version>-<os>-<arch>.<ext>: the names HybridSliceCraft's updater looks
+        # for (craft-update; the test in src/app/updates.rs). Before the AppImage is packed again
+        # below, so its .zsync file carries the new name.
+        shell: bash
+        run: |
+          version=$(perl -ne 'if (/^version = "([^"]+)"/) { print $1; exit }' Cargo.toml)
+          cd dist
+          for f in *.msi *.dmg *.deb *.AppImage; do
+            [ -e "$f" ] || continue
+            mv "$f" "hybridslicecraft-$version-${{ matrix.asset }}.${f##*.}"
+          done
+          ls -la
+
       - name: Make the AppImage usable by every user
         # cargo-packager leaves the files inside the AppImage readable and runnable by their
         # owner only (the build folder is private), so another user, or a sandbox such as the
@@ -203,7 +229,7 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: 1
           ARCH: x86_64
           # https://docs.appimage.org/packaging-guide/optional/updates.html
-          UPDATE_INFO: gh-releases-zsync|Jorgen-VikingGod|HybridSliceCraft|latest|hybridslicecraft_*_x86_64.AppImage.zsync
+          UPDATE_INFO: gh-releases-zsync|Jorgen-VikingGod|HybridSliceCraft|latest|hybridslicecraft-*-linux-x86_64.AppImage.zsync
         run: |
           set -euo pipefail
           curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
@@ -243,18 +269,6 @@ jobs:
             [ "$(stat -c %a squashfs-root/AppRun)" = 755 ] || { echo "AppRun is not 755" >&2; exit 1; }
             rm -rf squashfs-root
           done
-
-      - name: Name the files by platform
-        shell: bash
-        run: |
-          cd dist
-          for f in *.msi *.dmg *.deb *.AppImage; do
-            [ -e "$f" ] || continue
-            case "$f" in
-              *.dmg) mv "$f" "${f%.dmg}_${{ matrix.target }}.dmg" ;;
-            esac
-          done
-          ls -la
 
       - name: Keep the installers with this run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

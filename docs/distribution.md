@@ -3,6 +3,19 @@
 Two routes besides the `.deb` and `.AppImage` on each GitHub release: an apt
 repository the project publishes itself, and Flathub.
 
+The release files are named `hybridslicecraft-<version>-<os>-<arch>.<ext>` (`windows-x64.msi`,
+`macos-aarch64.dmg`, `macos-x86_64.dmg`, `linux-x86_64.deb`, `linux-x86_64.AppImage`): the
+program's updater (craft-update, `src/app/updates.rs`) finds the file for its system by that
+name, so keep it when changing `release.yml`. The apt repository stores each package under its
+Debian name (`hybridslicecraft_<version>_amd64.deb`).
+
+Up to 0.28 the Debian package was called `hybrid-slice-craft`. Since then it is
+`hybridslicecraft`, like the program and its files, which is the name the updater looks the
+package up by. `packaging/deb/take-over.sh` (run by `release.yml`) gives the `.deb`
+`Breaks`/`Replaces: hybrid-slice-craft (<< 0.29.0~)`, and `apt-repo.yml` publishes a
+transitional `hybrid-slice-craft` package with each release (`packaging/apt/transitional.sh`)
+that holds nothing and depends on `hybridslicecraft`, so `apt upgrade` moves everyone over.
+
 ## apt repository (automatic once set up)
 
 `.github/workflows/apt-repo.yml` runs after "Release installers" finishes for a
@@ -30,7 +43,7 @@ is lost or replaced, everyone has to add the new public key again.
 
 To try the script on your own machine without signing:
 
-    APT_SKIP_SIGNING=1 packaging/apt/publish.sh /tmp/apt-test path/to/hybridslicecraft_0.3.0_amd64.deb
+    APT_SKIP_SIGNING=1 packaging/apt/publish.sh /tmp/apt-test path/to/hybridslicecraft-0.29.0-linux-x86_64.deb
 
 ## Flatpak file on each release
 

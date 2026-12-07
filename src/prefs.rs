@@ -41,15 +41,13 @@ impl Default for General {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Updates {
-    /// Look for a newer release at start.
+    /// Look for a newer release at start (Help › Check for updates at start).
     pub check_at_start: bool,
-    /// A release the person chose not to be told about again.
-    pub skip_version: String,
 }
 
 impl Default for Updates {
     fn default() -> Self {
-        Self { check_at_start: true, skip_version: String::new() }
+        Self { check_at_start: true }
     }
 }
 
@@ -65,7 +63,6 @@ struct OldPrefs {
     theme: Theme,
     language: String,
     no_update_check: bool,
-    skip_version: String,
 }
 
 fn parse_old(bytes: &[u8]) -> Result<Prefs, String> {
@@ -74,7 +71,7 @@ fn parse_old(bytes: &[u8]) -> Result<Prefs, String> {
     Ok(Prefs {
         appearance: Appearance { theme: old.theme, system_title_bar: false },
         general: General { language },
-        updates: Updates { check_at_start: !old.no_update_check, skip_version: old.skip_version },
+        updates: Updates { check_at_start: !old.no_update_check },
     })
 }
 
@@ -148,7 +145,6 @@ mod tests {
         assert_eq!(p.appearance.theme, Theme::Light);
         assert_eq!(p.general.language, "de");
         assert!(!p.updates.check_at_start);
-        assert_eq!(p.updates.skip_version, "0.18.0");
         let p = parse_old(b"{}").unwrap();
         assert_eq!(p.general.language, "auto");
         assert!(p.updates.check_at_start);
@@ -168,7 +164,6 @@ mod tests {
         let store = open();
         assert_eq!(store.get().appearance.theme, Theme::Light);
         assert_eq!(store.get().general.language, "fr");
-        assert_eq!(store.get().updates.skip_version, "0.18.0");
         assert!(old.exists(), "the old file stays for an older version");
         let _ = std::fs::remove_dir_all(&dir);
     }

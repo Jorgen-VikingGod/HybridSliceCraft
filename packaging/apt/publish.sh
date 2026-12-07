@@ -20,7 +20,12 @@ SUITE=${APT_SUITE:-stable}
 ARCHES=${APT_ARCHES:-amd64}
 
 mkdir -p "$repo/pool/main"
-cp -f "$@" "$repo/pool/main/"
+# Under the Debian name <package>_<version>_<arch>.deb, whatever the release calls the file
+# (hybridslicecraft-<version>-linux-x86_64.deb), so the pruning below finds each package's versions.
+for deb in "$@"; do
+  field() { dpkg-deb --field "$deb" "$1"; }
+  cp -f "$deb" "$repo/pool/main/$(field Package)_$(field Version)_$(field Architecture).deb"
+done
 
 # Keep only the newest few packages of each name.
 for name in $(ls "$repo/pool/main" | sed 's/_.*//' | sort -u); do
@@ -70,8 +75,11 @@ curl -fsSL https://jorgen-vikinggod.github.io/HybridSliceCraft/hybridslicecraft.
 echo "deb [signed-by=/etc/apt/keyrings/hybridslicecraft.gpg] https://jorgen-vikinggod.github.io/HybridSliceCraft stable main" \
   | sudo tee /etc/apt/sources.list.d/hybridslicecraft.list
 sudo apt update
-sudo apt install hybrid-slice-craft</pre>
+sudo apt install hybridslicecraft</pre>
 <p>Updates then come with the rest of your system.</p>
+<p>Up to version 0.28 the package was called <code>hybrid-slice-craft</code>. If you have it, the next
+<code>sudo apt upgrade</code> installs <code>hybridslicecraft</code> in its place; afterwards
+<code>sudo apt remove hybrid-slice-craft</code> clears away the empty package that did it.</p>
 <p><a href="https://github.com/Jorgen-VikingGod/HybridSliceCraft">Project page</a></p>
 HTML
 touch .nojekyll

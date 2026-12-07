@@ -154,13 +154,14 @@ impl App {
             FDM_CALIBRATIONS.iter().map(|(id, label)| item(id, label).into()).collect()
         };
 
-        let update = match self.updater.available() {
-            Some(v) => tr("Update to {version}…").replace("{version}", v),
+        let update = match self.updates.available() {
+            Some(v) => tr("Update to {version}…").replace("{version}", &v),
             None => tr("Check for updates…").to_string(),
         };
         let help = vec![
             item("help.shortcuts", "Keyboard shortcuts").into(),
-            Item::new(CommandRef::new("help.update"), update).into(),
+            Item::new(CommandRef::new("help.update"), update).english("Check for updates…").into(),
+            item("help.update_at_start", "Check for updates at start").check(self.prefs.updates.check_at_start).into(),
             Node::Separator,
             item("help.about", "About HybridSliceCraft").role(ItemRole::About).into(),
         ];
@@ -318,11 +319,10 @@ impl App {
             "calibrate.cornering" => self.ask_calibration(shapes::CalTest::Cornering),
             "calibrate.first_layer" => self.apply_calibration(shapes::first_layer_test()),
             "help.shortcuts" => self.show_shortcuts = true,
-            "help.update" => {
-                if self.updater.available().is_none() {
-                    self.updater.check(false);
-                }
-                self.updater.open = true;
+            "help.update" => self.updates.check_now(),
+            "help.update_at_start" => {
+                self.prefs.updates.check_at_start = !self.prefs.updates.check_at_start;
+                self.prefs.save();
             }
             "help.about" => self.show_about = true,
             _ => {}

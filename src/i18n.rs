@@ -16,12 +16,14 @@ const OFFERED: [&str; 3] = ["de", "fr", "es"];
 /// The setting that means "the system's language".
 pub const AUTO: &str = "auto";
 
-pub static I18N: LazyLock<craft_i18n::I18n> = LazyLock::new(|| {
+/// Shared, so the window's craft-ui host words the library's components (the update dialogs)
+/// from the same catalogs (`app/craft.rs`).
+pub static I18N: LazyLock<std::sync::Arc<craft_i18n::I18n>> = LazyLock::new(|| {
     let (i18n, problems) = craft_i18n::I18n::new(CRAFT_I18N, &OFFERED);
     for p in problems {
         eprintln!("translation catalog: {p}");
     }
-    i18n
+    std::sync::Arc::new(i18n)
 });
 
 static CURRENT: RwLock<Lang> = RwLock::new(Lang::EN);
