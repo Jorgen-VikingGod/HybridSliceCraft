@@ -192,7 +192,7 @@ source at the new address by itself.
 The Flatpak file installs with:
 
 ```bash
-flatpak install --user HybridSlicer-0.29.0-x86_64.flatpak
+flatpak install --user HybridSlicer-0.30.0-x86_64.flatpak
 ```
 
 **Updates.** At start the program asks GitHub once for the newest release (nothing else is sent; *Help ›
