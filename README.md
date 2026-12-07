@@ -47,7 +47,7 @@ One native program written in Rust that draws on the graphics card.
 </p>
 
 <p align="center">
-HybridSliceCraft is one of the Craft apps: it is built on <a href="https://github.com/storytold/craft-libs">craft-libs</a>,
+HybridSliceCraft is built on <a href="https://github.com/storytold/craft-libs">craft-libs</a>,
 the shared libraries of the ArtCraft community, so its window, menus and keys work like those of the other
 Craft apps.
 </p>
