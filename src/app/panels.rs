@@ -229,8 +229,16 @@ impl App {
             self.mirror_selected(k);
             return;
         }
-        ui.horizontal(|ui| {
+        // The checkbox, the percentage and "Actual size" share a row while they fit (in
+        // English they do); with longer words the checkbox goes on a line of its own.
+        let one_row = checkbox_room(ui, "Keep proportions") + 60.0 + button_room(ui, "Actual size") <= ui.available_width();
+        if !one_row {
             ui.checkbox(&mut self.lock_scale, crate::i18n::tr("Keep proportions"));
+        }
+        ui.horizontal(|ui| {
+            if one_row {
+                ui.checkbox(&mut self.lock_scale, crate::i18n::tr("Keep proportions"));
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.small_button(crate::i18n::tr("Actual size")).on_hover_text(crate::i18n::tr("Back to 100%")).clicked() {
                     want_undo = true;

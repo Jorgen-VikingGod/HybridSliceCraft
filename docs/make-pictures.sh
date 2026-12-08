@@ -7,9 +7,10 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 # The pictures don't depend on the settings of whoever runs this: a fresh settings folder,
-# English, no update check, dark theme unless a step switches to light.
+# English (German for the German website), no update check, dark theme unless a step switches to light.
 export HYBRIDSLICER_CONFIG="$TMP/config"
-mkdir -p "$HYBRIDSLICER_CONFIG"
+mkdir -p "$HYBRIDSLICER_CONFIG" "$TMP/de"
+# theme <Dark|Light> [language]
 theme() {
   cat > "$HYBRIDSLICER_CONFIG/config.toml" <<EOT
 schema_version = 1
@@ -18,7 +19,7 @@ schema_version = 1
 theme = "$1"
 
 [general]
-language = "en"
+language = "${2:-en}"
 
 [updates]
 check_at_start = false
@@ -71,6 +72,15 @@ man resin-hollow.png --resin --hollow --cut-view
 man resin-drain-holes.png --resin --hollow --tool drain-hole
 man resin-preview.png --resin --supports --hollow --slice
 man resin-cut.png --resin --supports --slice --cut-view
+
+# The German website's pictures, with the program in German (docs/de/).
+theme Dark de
+big de/fdm-prepare.png
+big de/fdm-preview.png --slice
+big de/fdm-multi-tool.png --printer "Snapmaker U1 (0.4 nozzle)" --slice --demo-paint --scheme Filament --zoom 1.6
+big de/fdm-find.png --find naht
+big de/fdm-printer-editor.png --window printer
+big de/fdm-filament-editor.png --window material
 
 # One picture in the light theme, for comparison.
 theme Light

@@ -50,7 +50,7 @@ def home(c, image_map, version, downloads, readme, **_):
          t("Several filaments: the bear painted in two colours on a four-tool printer, with its prime tower", "Mehrere Filamente: der Bär in zwei Farben bemalt, auf einem Drucker mit vier Werkzeugen, mit Reinigungsturm")),
         ("fdm-find.png", t("Find any setting", "Jede Einstellung finden"),
          t("Type a few letters in the search box and every matching setting shows up, whichever tab it is on.", "Ein paar Buchstaben ins Suchfeld tippen, und jede passende Einstellung erscheint, egal in welchem Reiter sie steht."),
-         t("Search: “seam” finds every seam setting", "Suche: „seam“ findet jede Einstellung zur Naht")),
+         t("Search: “seam” finds every seam setting", "Suche: „naht“ findet jede Einstellung zur Naht")),
     ]
     tabs, imgs = "", ""
     for i, (f, title, desc, cap) in enumerate(shots):
