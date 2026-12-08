@@ -770,3 +770,19 @@ mod tests {
         set_theme(Theme::Dark);
     }
 }
+
+/// How wide a button with this (translated) label is, with the gap before it. Rows that
+/// stretch a drop-down leave this much room, so "Bearbeiten" fits as well as "Edit".
+pub fn button_room(ui: &egui::Ui, label: &str) -> f32 {
+    text_width(ui, crate::i18n::tr(label), egui::TextStyle::Button) + 2.0 * ui.spacing().button_padding.x + ui.spacing().item_spacing.x
+}
+
+/// How wide a checkbox with this (translated) label is, with the gap before it.
+pub fn checkbox_room(ui: &egui::Ui, label: &str) -> f32 {
+    let s = ui.spacing();
+    s.icon_width + s.icon_spacing + text_width(ui, crate::i18n::tr(label), egui::TextStyle::Body) + s.item_spacing.x
+}
+
+fn text_width(ui: &egui::Ui, text: &str, style: egui::TextStyle) -> f32 {
+    ui.painter().layout_no_wrap(text.to_string(), style.resolve(ui.style()), egui::Color32::WHITE).size().x
+}

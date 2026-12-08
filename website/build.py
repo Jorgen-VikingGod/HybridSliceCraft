@@ -494,6 +494,13 @@ def build_assets():
     for f in sorted(f for f in os.listdir(manual_images) if f.endswith(".png")):
         fn, w, h = convert(os.path.join(manual_images, f), os.path.join(out, "manual"), 1400, 80)
         image_map[f] = (w, h, "/assets/manual/" + fn)
+    # The German pages show the program in German: docs/de/ holds those pictures, under the
+    # same names as the English ones they stand in for.
+    german = os.path.join(DOCS, "de")
+    os.makedirs(os.path.join(out, "shots", "de"), exist_ok=True)
+    for f in sorted(f for f in os.listdir(german) if f.endswith(".png")):
+        fn, w, h = convert(os.path.join(german, f), os.path.join(out, "shots", "de"), 1600, 82)
+        image_map["de:" + f] = (w, h, "/assets/shots/de/" + fn)
 
     icon_src = os.path.join(ROOT, "assets", "icon-256.png")
     if Image is not None:
@@ -573,11 +580,18 @@ def main():
     data = {"image_map": image_map, "manual": (manual_html, manual_heads), "version": version,
             "downloads": downloads(version), "readme": readme_parts, "releases": releases}
 
+    def images_for(lang):
+        """The pictures for pages in this language: German ones where there are any."""
+        if lang == "en":
+            return image_map
+        own = {k[3:]: v for k, v in image_map.items() if k.startswith("de:")}
+        return dict(image_map, **own, **{"shot:" + f: v for f, v in own.items()})
+
     routes = []
     for lang in LANGS:
         for path, builder in pages.ROUTES:
             c = Ctx(lang, path)
-            title, desc, body, opts = builder(c, **data)
+            title, desc, body, opts = builder(c, **dict(data, image_map=images_for(lang)))
             text = page(c, title, desc, body, **opts)
             out_path = path if lang == "en" else "/de" + path
             write(out_path, text)

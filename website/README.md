@@ -20,7 +20,7 @@ repository, so the site follows each release. Rebuild after any of these change:
 | Changelog (`/changelog/`) | every `release-notes/vX.Y.Z.md`, newest first, dated by its git tag |
 | Download links and the version | the version in `Cargo.toml`, and the file names `release.yml` gives the installers |
 | Every feature, the apt, Flatpak and checksum commands | the `## Features` and `## Download` sections of `README.md` |
-| Screenshots on the start page | `docs/*.png` and `docs/manual/images/` (made by `docs/make-pictures.sh`) |
+| Screenshots on the start page | `docs/*.png` and `docs/manual/images/`; the German pages use the pictures in `docs/de/` instead, with the program in German (all made by `docs/make-pictures.sh`) |
 | Icons and the share picture | `assets/icon-256.png`, `assets/icon-512.png` |
 | The starter bears on the start page's plate | `website/src/bear.bin`, the program's starter bear made coarser; remake it with `cargo test website_bear -- --ignored` when the bear changes |
 

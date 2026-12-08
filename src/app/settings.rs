@@ -194,7 +194,7 @@ impl App {
             ui.add(
                 egui::TextEdit::singleline(&mut self.settings_filter)
                     .hint_text(crate::i18n::tr("Find a setting…"))
-                    .desired_width(ui.available_width() - 104.0),
+                    .desired_width(ui.available_width() - checkbox_room(ui, "Advanced").max(104.0)),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.checkbox(&mut self.advanced, crate::i18n::tr("Advanced"));
@@ -286,7 +286,7 @@ impl App {
                 let mut pick = None;
                 egui::ComboBox::from_id_salt(("filament", slot))
                     .selected_text(current.clone())
-                    .width(ui.available_width() - 56.0)
+                    .width(ui.available_width() - button_room(ui, "Edit").max(56.0))
                     .show_ui(ui, |ui| {
                         for (i, n) in names.iter().enumerate() {
                         if !offer[i] {
@@ -315,7 +315,7 @@ impl App {
             let shown = if modified { format!("{current} *") } else { current.clone() };
             egui::ComboBox::from_id_salt("fdm_process")
                 .selected_text(shown)
-                .width(ui.available_width() - 56.0)
+                .width(ui.available_width() - button_room(ui, "Save").max(56.0))
                 .show_ui(ui, |ui| {
                     for (i, n) in names.iter().enumerate() {
                         if !offer[i] {
@@ -525,7 +525,7 @@ impl App {
             let mut pick = None;
             let combo = egui::ComboBox::from_id_salt("resin_mat")
                 .selected_text(self.resin_mat.short_name(&printer).to_string())
-                .width(ui.available_width() - 56.0)
+                .width(ui.available_width() - button_room(ui, "Edit").max(56.0))
                 .height(420.0)
                 .show_ui(ui, |ui| {
                     ui.checkbox(all_printers, crate::i18n::tr("Show resins tested on other printers"));
@@ -560,7 +560,7 @@ impl App {
             let shown = if modified { format!("{current} *") } else { current.clone() };
             egui::ComboBox::from_id_salt("resin_process")
                 .selected_text(shown)
-                .width(ui.available_width() - 56.0)
+                .width(ui.available_width() - button_room(ui, "Save").max(56.0))
                 .show_ui(ui, |ui| {
                     for (i, n) in names.iter().enumerate() {
                         if !offer[i] {
@@ -773,7 +773,7 @@ fn maker_and_printer(ui: &mut egui::Ui, salt: &str, names: &[String], makers: &[
     }
     all.sort_by_key(|m| m.to_lowercase());
     let mut pick = None;
-    let room = ui.available_width() - 56.0;
+    let room = ui.available_width() - button_room(ui, "Edit").max(56.0);
     egui::ComboBox::from_id_salt((salt, "make")).selected_text(now.clone()).width((room * 0.36).max(70.0)).show_ui(ui, |ui| {
         for m in &all {
             if ui.selectable_label(**m == now, m.as_str()).clicked() && **m != now {
@@ -781,7 +781,7 @@ fn maker_and_printer(ui: &mut egui::Ui, salt: &str, names: &[String], makers: &[
             }
         }
     });
-    egui::ComboBox::from_id_salt(salt).selected_text(current.to_string()).width(ui.available_width() - 56.0).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(salt).selected_text(current.to_string()).width(ui.available_width() - button_room(ui, "Edit").max(56.0)).show_ui(ui, |ui| {
         for (i, n) in names.iter().enumerate() {
             if shown[i] && makers[i] == now && ui.selectable_label(n == current, n).clicked() {
                 pick = Some(i);
