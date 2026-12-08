@@ -468,16 +468,23 @@ def build_assets():
     except ImportError:
         Image = None
 
+    def stamp(path):
+        # Pictures are kept by browsers for a year (htaccess), so their address carries a
+        # short hash of the file: a remade picture gets a new address and is fetched again.
+        import hashlib
+        with open(path, "rb") as f:
+            return "?v=" + hashlib.sha1(f.read()).hexdigest()[:8]
+
     def convert(src, dst_dir, width, quality):
         name = os.path.splitext(os.path.basename(src))[0]
         if Image is None:
             shutil.copy(src, os.path.join(dst_dir, name + ".png"))
-            return name + ".png", 1400, 875
+            return name + ".png" + stamp(src), 1400, 875
         im = Image.open(src).convert("RGB")
         if im.width > width:
             im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         im.save(os.path.join(dst_dir, name + ".webp"), "WEBP", quality=quality, method=6)
-        return name + ".webp", im.width, im.height
+        return name + ".webp" + stamp(os.path.join(dst_dir, name + ".webp")), im.width, im.height
 
     # The README's screenshots (docs/*.png) and the manual's pictures, both made by docs/make-pictures.sh.
     for f in sorted(f for f in os.listdir(DOCS) if f.endswith(".png")):
