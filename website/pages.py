@@ -37,19 +37,20 @@ def home(c, image_map, version, downloads, readme, **_):
         "plateFilament": t("Filament · 0.20 mm layers", "Filament · 0,20 mm Schichten"),
         "plateResin": t("Resin · 0.05 mm layers", "Resin · 0,05 mm Schichten"),
     }
+    # Each picture is made by docs/make-pictures.sh; keep the words to what the picture shows.
     shots = [
         ("fdm-prepare.png", t("Prepare", "Vorbereiten"),
-         t("Pick printer, material and print quality, then lay out the models on the plate.", "Drucker, Material und Druckqualität wählen, dann die Modelle auf der Platte anordnen."),
-         t("Prepare: printer and settings beside the plate", "Vorbereiten: Drucker und Einstellungen neben der Platte")),
+         t("Choose the printer, filament and print quality on the left, then place, turn and size the models on the plate.", "Links Drucker, Filament und Druckqualität wählen, dann die Modelle auf der Platte platzieren, drehen und skalieren."),
+         t("Prepare: printer, filament and settings beside the plate", "Vorbereiten: Drucker, Filament und Einstellungen neben der Platte")),
         ("fdm-preview.png", t("Preview", "Vorschau"),
-         t("Check every line type with its print time and filament use before anything reaches the printer.", "Jede Linienart mit Druckzeit und Filamentverbrauch prüfen, bevor etwas zum Drucker geht."),
-         t("Preview: line types with time and share of the print", "Vorschau: Linienarten mit Zeit und Anteil am Druck")),
-        ("fdm-painted.png", t("Multi-tool plates", "Mehrere Werkzeuge"),
-         t("Assign a filament to each part, see which nozzle prints it, and check each filament's use, prime tower included.", "Jedem Teil oder Bereich ein Filament zuweisen, die Düse dafür wählen und den Verbrauch je Filament sehen, Reinigungsturm inklusive."),
-         t("Multi-tool plates: two filaments painted on one model", "Mehrere Werkzeuge: zwei Filamente auf ein Modell gemalt")),
-        ("fdm-settings-quality.png", t("Search every setting", "Jede Einstellung finden"),
-         t("Type a few letters to jump to any setting or action instantly, in every tab and menu.", "Ein paar Buchstaben tippen, um zu jeder Einstellung in jedem Reiter zu springen, oder jeden Befehl im Hilfe-Menü finden."),
-         t("Search: find a setting in every tab", "Suche: eine Einstellung in jedem Reiter finden")),
+         t("See every line type with its print time and share of the print, before anything reaches the printer.", "Jede Linienart mit ihrer Druckzeit und ihrem Anteil am Druck sehen, bevor etwas zum Drucker geht."),
+         t("Preview: every line type with its time and share of the print", "Vorschau: jede Linienart mit Zeit und Anteil am Druck")),
+        ("fdm-multi-tool.png", t("Several filaments", "Mehrere Filamente"),
+         t("Load a filament in each tool, paint the model with them, and check every colour in the preview, prime tower included.", "Jedem Werkzeug ein Filament geben, das Modell damit bemalen und jede Farbe in der Vorschau prüfen, Reinigungsturm inklusive."),
+         t("Several filaments: the bear painted in two colours on a four-tool printer, with its prime tower", "Mehrere Filamente: der Bär in zwei Farben bemalt, auf einem Drucker mit vier Werkzeugen, mit Reinigungsturm")),
+        ("fdm-find.png", t("Find any setting", "Jede Einstellung finden"),
+         t("Type a few letters in the search box and every matching setting shows up, whichever tab it is on.", "Ein paar Buchstaben ins Suchfeld tippen, und jede passende Einstellung erscheint, egal in welchem Reiter sie steht."),
+         t("Search: “seam” finds every seam setting", "Suche: „seam“ findet jede Einstellung zur Naht")),
     ]
     tabs, imgs = "", ""
     for i, (f, title, desc, cap) in enumerate(shots):
@@ -70,7 +71,7 @@ def home(c, image_map, version, downloads, readme, **_):
         [
             (t("Z contouring", "Z-Konturierung"), t("Top surfaces and the walls under them follow the model's slope within a layer, smoothing the steps on domes and gentle slopes.", "Oberseiten und die Wände darunter folgen innerhalb einer Schicht der Neigung des Modells und glätten die Stufen auf Kuppeln und flachen Schrägen.")),
             (t("Seventeen infill patterns", "Siebzehn Füllmuster"), t("Gyroid, cubic, lightning-style, Hilbert curve and more — and other walls or infill between two heights.", "Gyroid, kubisch, Blitz-artig, Hilbert-Kurve und mehr — und andere Wände oder Füllung zwischen zwei Höhen.")),
-            (t("Built-in calibration tests", "Eingebaute Kalibriertests"), t("Temperature tower, flow, max flow, retraction, pressure advance and first layer — generated and read inside the slicer.", "Temperaturturm, Fluss, maximaler Fluss, Rückzug, Pressure Advance und erste Schicht — im Slicer erzeugt und ausgewertet.")),
+            (t("Built-in calibration tests", "Eingebaute Kalibriertests"), t("Temperature tower, flow, max flow, speed ripple, retraction, pressure advance and first layer — made from the Calibrate menu.", "Temperaturturm, Fluss, maximaler Fluss, Speed Ripple, Rückzug, Pressure Advance und erste Schicht — direkt aus dem Menü Kalibrieren.")),
             (t("Mouse-ear brims &amp; scarf seams", "Mausohr-Ränder &amp; Schalnähte"), t("Brim pads at sharp corners hold the print to the bed; the outer wall fades in and out at the seam.", "Randpads an spitzen Ecken halten den Druck auf dem Bett; die Außenwand blendet an der Naht ein und aus.")),
             (t("Bring your presets", "Eigene Profile mitbringen"), t("Import OrcaSlicer and Bambu Studio presets. Settings without a match are listed, never dropped.", "OrcaSlicer- und Bambu-Studio-Profile importieren. Einstellungen ohne Gegenstück werden aufgelistet, nie verworfen.")),
         ],
@@ -123,7 +124,7 @@ def home(c, image_map, version, downloads, readme, **_):
     <p id="plate-desc" class="visually-hidden">{t("An interactive print plate: drag to turn it, press Slice plate, then move the layer slider.", "Eine interaktive Druckplatte: zum Drehen ziehen, Platte slicen drücken, dann den Schicht-Regler bewegen.")}</p>
     <canvas class="plate-canvas" role="img" aria-describedby="plate-desc" aria-label="{t("The print plate with starter bears", "Die Druckplatte mit Starter-Bären")}"></canvas>
     <div class="plate-label" data-plate-label>{strings["plateFilament"]}</div>
-    <img class="plate-fallback" src="{image_map["fdm-prepare.png"][2]}" width="{image_map["fdm-prepare.png"][0]}" height="{image_map["fdm-prepare.png"][1]}" alt="{t("The plate in HybridSlicer with the starter bear", "Die Platte in HybridSlicer mit dem Starter-Bären")}" loading="lazy" decoding="async">
+    <img class="plate-fallback" src="{image_map["shot:fdm-prepare.png"][2]}" width="{image_map["shot:fdm-prepare.png"][0]}" height="{image_map["shot:fdm-prepare.png"][1]}" alt="{t("The plate in HybridSlicer with the starter bear", "Die Platte in HybridSlicer mit dem Starter-Bären")}" loading="lazy" decoding="async">
   </div>
   <div class="plate-panel-cell">
     <div class="plate-panel" data-print="filament" role="group" aria-label="{t("Slicer controls", "Slicer-Bedienung")}">

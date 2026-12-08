@@ -40,6 +40,10 @@ big fdm-preview.png --slice
 big fdm-painted.png --demo-paint
 big resin-preview.png --resin --supports --hollow --slice --cut-view
 big resin-prepare.png --resin --supports --hollow --cut-view
+# For the "Inside the app" screens on the website's start page.
+big fdm-prepare.png
+big fdm-multi-tool.png --printer "Snapmaker U1 (0.4 nozzle)" --slice --demo-paint --scheme Filament --zoom 1.6
+big fdm-find.png --find seam
 
 man fdm-prepare.png
 man fdm-lay-flat.png --tool lay-flat

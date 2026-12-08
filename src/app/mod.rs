@@ -432,6 +432,7 @@ pub struct StartOptions {
     // The rest set up the window for pictures in the manual.
     pub tool: Option<String>,
     pub tab: Option<usize>,
+    pub find: Option<String>,
     pub window: Option<String>,
     pub scheme: Option<String>,
     pub demo_paint: bool,
@@ -680,6 +681,9 @@ impl App {
         }
         if let Some(t) = opts.tab {
             self.settings_tab = t;
+        }
+        if let Some(f) = &opts.find {
+            self.settings_filter = f.clone();
         }
         if let Some(s) = &opts.scheme {
             if let Some(c) = ColorScheme::ALL.iter().find(|c| c.label().to_lowercase() == s.to_lowercase()) {
