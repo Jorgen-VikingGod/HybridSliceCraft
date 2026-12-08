@@ -50,6 +50,7 @@ Options:
   For pictures in the manual:
   --tool <name>             Start with a tool chosen: move, rotate, scale, lay-flat, cut, paint, measure, support-point, drain-hole
   --tab <0-4>               Start on this tab of the print settings
+  --find <text>             Start with this text in the search box of the print settings
   --window <name>           Open a window: printer, material, send, note, mixes, lists, update,
                             update-prompt (the offer of a made-up newer release), about, shortcuts
   --scheme <name>           Colour the preview by this (Feature, Speed, Flow, Layer height, Filament...)
@@ -142,6 +143,7 @@ fn parse_args() -> Result<StartOptions, String> {
                 let v = it.next().ok_or("--tab needs a number")?;
                 o.tab = Some(v.parse().map_err(|_| format!("--tab needs a number, not {v}"))?);
             }
+            "--find" => o.find = Some(it.next().ok_or("--find needs a text")?),
             "--window" => o.window = Some(it.next().ok_or("--window needs a name")?),
             "--scheme" => o.scheme = Some(it.next().ok_or("--scheme needs a name")?),
             "--demo-paint" => o.demo_paint = true,
